@@ -6,14 +6,149 @@ const BLOQUES = [
     id: 109, tipo: "tarea", nombre: "Tema 1: Tarea - Investigación SGBD", modulo: "0372", curso: "1º ASIR", ra: "1", implementado: true, temaRef: 101,
     desc: "Investiga un sistema gestor de base de datos relacional. Haz una presentación y preséntala en clase durante 5 minutos.<br><br><b>Debes tener en cuenta:</b><br>- No explicar uno de los 5 SGBD más conocidos (MariaDB, MySQL, Oracle, PostgreSQL, Microsoft SQL Server).<br>- Explica en qué se diferencia tu SGBD con alguno de los 5 más conocidos.<br>- Explica de dónde viene, algo de su historia, de sus desarrolladores...<br>- Explica para qué suele usarse, cuáles son sus características.<br>- Explica su plan de precios. ¿Cuánto vale?<br>- ¿Es software libre? ¿Qué licencia tiene?<br>- Si encuentras alguna anécdota, cuéntala.<br>- La presentación en clase debe durar 5 minutos. No 2, ni 10. Haced la presentación y calculad cuánto tardáis en exponerla.<br><br><b>Entregar:</b><br>Presentación en formato PDF que se llame <code>Tarea1_NombreSistemaGestor.pdf</code>.<br>El trabajo se realiza por parejas, excepcionalmente entre 3. TODOS los miembros del grupo deben entregar el PDF.",
     rubricaDocente: [
-      "Elección del SGBD (0.5 pts): El SGBD no es uno de los 5 más conocidos.",
-      "Historia y Creadores (1.5 pts): Explica de dónde viene, su historia y quiénes son los desarrolladores.",
-      "Características y Casos de Uso (2 pts): Detalla para qué suele usarse, sus características técnicas y puntos fuertes.",
-      "Comparativa (2 pts): Compara claramente las diferencias respecto a uno de los 5 SGBD dominantes.",
-      "Licencia y Precios (1 pt): Aclara si es software libre, el tipo de licencia y su plan de precios.",
-      "Anécdota o Curiosidad (1 pt): Cuenta de forma atractiva alguna anécdota o dato curioso del sistema.",
-      "Control del Tiempo (1 pt): La exposición oral se ajusta de forma precisa a los 5 minutos exigidos.",
-      "Entrega y Formato (1 pt): Se ha entregado en PDF con el nombre correcto por todos los miembros del grupo."
+      {
+        bloque: "Parte A: Presentación PDF (7,0 pts)",
+        codigo: "C1",
+        criterio: "Selección del SGBD y adecuación al enunciado",
+        maxPts: 0.5,
+        orientacion: "Excluye expresamente MariaDB, MySQL, Oracle, PostgreSQL y Microsoft SQL Server.",
+        niveles: [
+          { nombre: "Mal", pts: 0.0, desc: "Elige uno de los 5 grandes prohibidos (MariaDB, MySQL, Oracle, PostgreSQL, MS SQL Server) o tecnología no relacional / sin soporte SQL." },
+          { nombre: "Regular", pts: 0.15, desc: "Selecciona un motor no estrictamente relacional sin justificar su encuadre o adecuación." },
+          { nombre: "Bien", pts: 0.35, desc: "SGBD relacional o NewSQL fuera de los 5 grandes, con justificación válida." },
+          { nombre: "Muy bien", pts: 0.5, desc: "SGBD relacional/SQL de indudable pertinencia, plenamente fuera del Top 5 y bien justificado." }
+        ]
+      },
+      {
+        bloque: "Parte A: Presentación PDF (7,0 pts)",
+        codigo: "C2",
+        criterio: "Diferenciación técnica con los SGBD Top 5",
+        maxPts: 1.0,
+        orientacion: "Explica en qué se diferencia tu SGBD con alguno de los 5 más conocidos.",
+        niveles: [
+          { nombre: "Mal", pts: 0.2, desc: "No compara con ninguno de los 5 grandes o deja frases truncadas/incompletas." },
+          { nombre: "Regular", pts: 0.5, desc: "Comparativa con errores conceptuales severos (ej. Microsoft Store por Azure) o generalidades sin nombrar a ningún Top 5." },
+          { nombre: "Bien", pts: 0.75, desc: "Compara con al menos uno de los 5 grandes identificando ventajas y diferencias técnicas en puntos esquemáticos." },
+          { nombre: "Muy bien", pts: 1.0, desc: "Comparativa técnica sólida y clara frente a uno o varios del Top 5 (arquitectura, almacenamiento, streaming vs batch, concurrencia o tablas comparativas)." }
+        ]
+      },
+      {
+        bloque: "Parte A: Presentación PDF (7,0 pts)",
+        codigo: "C3",
+        criterio: "Historia, origen y desarrolladores/empresa",
+        maxPts: 1.0,
+        orientacion: "Explica de dónde viene, algo de su historia, creadores o empresa que lo mantiene.",
+        niveles: [
+          { nombre: "Mal", pts: 0.2, desc: "No aporta contexto histórico ni referencias a los creadores o empresa." },
+          { nombre: "Regular", pts: 0.5, desc: "Datos históricos incompletos u omisión de las empresas/creadores principales." },
+          { nombre: "Bien", pts: 0.75, desc: "Resume adecuadamente en viñetas el año de creación, origen y creadores o empresa impulsora." },
+          { nombre: "Muy bien", pts: 1.0, desc: "Historia sintetizada con precisión: año, fundadores/desarrolladores originales, empresa impulsora, hitos y contexto de surgimiento." }
+        ]
+      },
+      {
+        bloque: "Parte A: Presentación PDF (7,0 pts)",
+        codigo: "C4",
+        criterio: "Casos de uso y características principales",
+        maxPts: 1.25,
+        orientacion: "Explica para qué suele usarse y cuáles son sus características técnicas clave.",
+        niveles: [
+          { nombre: "Mal", pts: 0.25, desc: "No explica para qué sirve, diapositivas totalmente en blanco o solo generalidades vacías." },
+          { nombre: "Regular", pts: 0.6, desc: "Enuncia características mínimas de forma incompleta o sin identificar escenarios reales." },
+          { nombre: "Bien", pts: 0.95, desc: "Sintetiza de forma clara en viñetas las características técnicas clave y los escenarios de uso habituales." },
+          { nombre: "Muy bien", pts: 1.25, desc: "Presentación esquemática impecable de características arquitectónicas y casos de uso prácticos (con ejemplos reales de sectores, aplicaciones o empresas usuarias)." }
+        ]
+      },
+      {
+        bloque: "Parte A: Presentación PDF (7,0 pts)",
+        codigo: "C5",
+        criterio: "Plan de precios y modelo económico (\"¿Cuánto vale?\")",
+        maxPts: 0.75,
+        orientacion: "Explica su plan de precios. ¿Cuánto vale?",
+        niveles: [
+          { nombre: "Mal", pts: 0.0, desc: "Omite totalmente el plan de precios y la pregunta \"¿cuánto vale?\"." },
+          { nombre: "Regular", pts: 0.25, desc: "Se limita a indicar \"es de pago\" o \"según tamaño\" sin detallar modalidades ni tiers." },
+          { nombre: "Bien", pts: 0.5, desc: "Sintetiza los tipos de planes (Community gratis, Cloud, Enterprise) y su modelo de coste (por nodo, por uso o bajo cotización)." },
+          { nombre: "Muy bien", pts: 0.75, desc: "Detalla con precisión el modelo económico: gratuidad comunitaria/open-source, costes por núcleo/vCPU o tarifas de consumo en la nube con rangos y cifras reales contrastables." }
+        ]
+      },
+      {
+        bloque: "Parte A: Presentación PDF (7,0 pts)",
+        codigo: "C6",
+        criterio: "Tipo de software y Licencia (Open Source / Privativo)",
+        maxPts: 0.75,
+        orientacion: "¿Es software libre? ¿Qué licencia tiene?",
+        niveles: [
+          { nombre: "Mal", pts: 0.0, desc: "No aborda la naturaleza del software ni menciona la licencia." },
+          { nombre: "Regular", pts: 0.25, desc: "Cita genéricamente \"es libre\" o \"es privado\" sin especificar la licencia concreta." },
+          { nombre: "Bien", pts: 0.5, desc: "Identifica el tipo de software y menciona la licencia correspondiente (GPL, MIT, Apache 2.0, comercial propietaria)." },
+          { nombre: "Muy bien", pts: 0.75, desc: "Identifica con exactitud la licencia oficial, sus implicaciones y si coexisten licencias duales u open-core." }
+        ]
+      },
+      {
+        bloque: "Parte A: Presentación PDF (7,0 pts)",
+        codigo: "C7",
+        criterio: "Anécdota o curiosidad histórica/técnica",
+        maxPts: 0.75,
+        orientacion: "Si encuentras alguna anécdota, cuéntala.",
+        niveles: [
+          { nombre: "Mal", pts: 0.0, desc: "No incluye ninguna anécdota, curiosidad ni dato singular." },
+          { nombre: "Regular", pts: 0.25, desc: "Cita un dato menor sin trasfondo o menciona una disputa solo en la bibliografía sin narrarla." },
+          { nombre: "Bien", pts: 0.5, desc: "Aporta una curiosidad o dato técnico singular verídico y de interés." },
+          { nombre: "Muy bien", pts: 0.75, desc: "Anécdota histórica o técnica contrastada, fascinante y bien sintetizada (origen de nombres, disputas de marcas, reescrituras de código o hitos de la industria)." }
+        ]
+      },
+      {
+        bloque: "Parte A: Presentación PDF (7,0 pts)",
+        codigo: "C8",
+        criterio: "Calidad formal, diseño esquemático y entrega",
+        maxPts: 1.0,
+        orientacion: "Presentación concebida para 5 minutos: esquemática, con poco texto, en PDF, y entrega de los miembros.",
+        niveles: [
+          { nombre: "Mal", pts: 0.25, desc: "Formato incorrecto (no PDF), diapositivas descuidadas o no entregado por miembros del equipo." },
+          { nombre: "Regular", pts: 0.5, desc: "Entregado en PDF pero con fallos serios de maquetación (textos cortados, diapositivas vacías o desmaquetadas) o exceso de diapositivas repetidas." },
+          { nombre: "Bien", pts: 0.75, desc: "Buena presentación esquemática en PDF, con viñetas ágiles y poco texto, concebida adecuadamente para soporte oral." },
+          { nombre: "Muy bien", pts: 1.0, desc: "Presentación de diseño sobresaliente para apoyo oral (muy visual, jerarquía limpia, síntesis perfecta para 5 min) y entrega en PDF por los integrantes." }
+        ]
+      },
+      {
+        bloque: "Parte B: Exposición Oral (3,0 pts)",
+        codigo: "C9",
+        criterio: "Control y ajuste estricto del tiempo (5 minutos)",
+        maxPts: 1.0,
+        orientacion: "La presentación en clase debe durar 5 minutos. No 2, ni 10. Haced la presentación y calculad cuánto tardáis en exponerla.",
+        niveles: [
+          { nombre: "Mal", pts: 0.2, desc: "Menos de 3 minutos o más de 7 minutos (\"no 2, ni 10\")." },
+          { nombre: "Regular", pts: 0.5, desc: "Duración entre 3:00 y 3:59 min, o entre 6:01 y 7:00 min." },
+          { nombre: "Bien", pts: 0.75, desc: "Duración entre 4:00 y 4:29 min, o entre 5:31 y 6:00 min." },
+          { nombre: "Muy bien", pts: 1.0, desc: "Ajuste impecable al tiempo marcado: entre 4:30 y 5:30 minutos, con cierre ordenado." }
+        ]
+      },
+      {
+        bloque: "Parte B: Exposición Oral (3,0 pts)",
+        codigo: "C10",
+        criterio: "Claridad expositiva, soltura y comunicación",
+        maxPts: 1.0,
+        orientacion: "Capacidad de comunicación oral, lenguaje técnico y soltura expositiva.",
+        niveles: [
+          { nombre: "Mal", pts: 0.2, desc: "Lectura continua de las diapositivas, tono monótono, titubeos constantes o lenguaje inadecuado." },
+          { nombre: "Regular", pts: 0.5, desc: "Exposición dependiente de las notas, lenguaje técnico impreciso." },
+          { nombre: "Bien", pts: 0.75, desc: "Exposición fluida, explica con sus propias palabras apoyándose en las viñetas esquemáticas." },
+          { nombre: "Muy bien", pts: 1.0, desc: "Comunicación excelente, gran soltura, tono divulgativo y profesional, contacto visual y dominio del ritmo." }
+        ]
+      },
+      {
+        bloque: "Parte B: Exposición Oral (3,0 pts)",
+        codigo: "C11",
+        criterio: "Dominio técnico y respuesta a preguntas",
+        maxPts: 1.0,
+        orientacion: "Dominio real del tema, coordinación de equipo y solvencia ante preguntas de control del profesor.",
+        niveles: [
+          { nombre: "Mal", pts: 0.2, desc: "Incapaz de responder a las preguntas del docente; evidencia falta de comprensión de lo expuesto." },
+          { nombre: "Regular", pts: 0.5, desc: "Respuestas dubitativas o evasivas." },
+          { nombre: "Bien", pts: 0.75, desc: "Responde adecuadamente a las preguntas del profesor demostrando comprensión de los conceptos." },
+          { nombre: "Muy bien", pts: 1.0, desc: "Seguridad técnica total, respuestas precisas y razonadas, demostrando asimilación profunda del SGBD investigado." }
+        ]
+      }
     ]
   },
   { id: 102, tipo: "teoria", nombre: "Tema 2.1: Diagramas E-R", modulo: "0372", curso: "1º ASIR", ra: "2", implementado: true, desc: "Conceptos, atributos, relaciones y ejemplos de Diagramas Entidad-Relación." },

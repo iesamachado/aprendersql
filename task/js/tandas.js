@@ -80,6 +80,8 @@ async function loadTandas() {
         if (custom) {
           if (custom.nombre !== undefined) b.nombre = custom.nombre;
           if (custom.desc !== undefined) b.desc = custom.desc;
+          if (custom.rubricaDocente !== undefined) b.rubricaDocente = custom.rubricaDocente;
+          if (custom.rubricaRaw !== undefined) b.rubricaRaw = custom.rubricaRaw;
         }
       });
     }

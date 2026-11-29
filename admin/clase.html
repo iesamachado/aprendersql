@@ -491,7 +491,7 @@
   </div>
   <!-- Modal Modificar Tarea Offline -->
   <div class="modal fade" id="modalEditTareaOffline" tabindex="-1" aria-labelledby="modalEditTareaOfflineLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content bg-dark text-light border-warning">
         <div class="modal-header border-warning bg-black">
           <h5 class="modal-title text-warning" id="modalEditTareaOfflineLabel">
@@ -522,10 +522,66 @@
               <label for="edit-tarea-desc" class="form-label fw-bold text-light small">
                 Descripción / Enunciado de la Tarea <span class="text-danger">*</span>
               </label>
-              <textarea id="edit-tarea-desc" class="form-control bg-black text-white border-secondary font-monospace" rows="10" placeholder="Escribe el enunciado, requisitos e instrucciones..."></textarea>
+              <textarea id="edit-tarea-desc" class="form-control bg-black text-white border-secondary font-monospace" rows="6" placeholder="Escribe el enunciado, requisitos e instrucciones..."></textarea>
               <div class="form-text text-muted small mt-1">
                 <i class="fas fa-info-circle me-1"></i>Puedes utilizar saltos de línea normales y etiquetas HTML básicas (como <code>&lt;b&gt;</code>, <code>&lt;code&gt;</code>, <code>&lt;ul&gt;</code>, etc.).
               </div>
+            </div>
+
+            <!-- Sección Rúbrica de Evaluación -->
+            <div class="mb-3 border-top border-secondary pt-3">
+              <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                <label class="form-label fw-bold text-light small mb-0">
+                  <i class="fas fa-clipboard-check me-1 text-warning"></i>Rúbrica de Evaluación
+                </label>
+                <div class="d-flex align-items-center gap-2">
+                  <span id="edit-rubrica-status-badge" class="badge bg-secondary">Total: 0.00 pts</span>
+                  <div class="btn-group btn-group-sm" role="group">
+                    <button type="button" class="btn btn-outline-warning btn-sm active" id="tab-btn-rubrica-preview" onclick="window._switchRubricaTab('preview')">
+                      <i class="fas fa-eye me-1"></i>Vista Previa
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="tab-btn-rubrica-edit" onclick="window._switchRubricaTab('edit')">
+                      <i class="fas fa-code me-1"></i>Editar / Pegar (MD o CSV)
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 1: Vista Previa -->
+              <div id="rubrica-tab-preview" class="border border-secondary rounded p-3 bg-black">
+                <div id="rubrica-preview-container" style="max-height: 420px; overflow-y: auto;">
+                  <!-- Vista previa dinámica generada -->
+                </div>
+              </div>
+
+              <!-- Tab 2: Editor / Pegado -->
+              <div id="rubrica-tab-edit" class="d-none">
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                  <button type="button" class="btn btn-outline-info btn-sm py-0 px-2" style="font-size: 0.8rem;" onclick="window._loadRubricaTemplate('sgbd')">
+                    <i class="fas fa-file-import me-1"></i>Cargar Rúbrica SGBD
+                  </button>
+                  <button type="button" class="btn btn-outline-light btn-sm py-0 px-2" style="font-size: 0.8rem;" onclick="window._loadRubricaTemplate('md')">
+                    <i class="fab fa-markdown me-1"></i>Plantilla Markdown
+                  </button>
+                  <button type="button" class="btn btn-outline-light btn-sm py-0 px-2" style="font-size: 0.8rem;" onclick="window._loadRubricaTemplate('csv')">
+                    <i class="fas fa-file-csv me-1"></i>Plantilla CSV
+                  </button>
+                  <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 ms-auto" style="font-size: 0.8rem;" onclick="window._clearRubricaText()">
+                    <i class="fas fa-eraser me-1"></i>Limpiar
+                  </button>
+                </div>
+                <textarea id="edit-tarea-rubrica" class="form-control bg-black text-white border-secondary font-monospace" rows="12" placeholder="Pega aquí la rúbrica en formato Markdown (tabla o lista desglosada con niveles) o CSV (con ;)..." oninput="window._onRubricaInputChanged()"></textarea>
+                <div class="d-flex justify-content-between align-items-center mt-1">
+                  <div class="form-text text-muted small">
+                    <i class="fas fa-magic me-1"></i>Detecta automáticamente Markdown (tablas o encabezados con viñetas) y CSV (; o ,).
+                  </div>
+                  <button type="button" class="btn btn-warning btn-sm py-1" onclick="window._switchRubricaTab('preview')">
+                    <i class="fas fa-check me-1"></i>Procesar y Ver Vista Previa
+                  </button>
+                </div>
+              </div>
+              
+              <div id="edit-rubrica-feedback" class="mt-2 small"></div>
             </div>
 
             <div id="edit-tarea-custom-alert" class="alert alert-warning py-2 px-3 small d-none">
@@ -550,23 +606,53 @@
 
   <!-- Modal Rúbrica -->
   <div class="modal fade" id="modalRubrica" tabindex="-1">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
       <div class="modal-content bg-dark text-light border-primary">
-        <div class="modal-header bg-primary bg-opacity-10 border-primary">
-          <h5 class="modal-title text-primary"><i class="fas fa-tasks me-2"></i>Evaluar con Rúbrica</h5>
+        <div class="modal-header bg-primary bg-opacity-10 border-primary py-3">
+          <div class="d-flex align-items-center flex-grow-1 justify-content-between me-3">
+            <div>
+              <h5 class="modal-title text-primary mb-0"><i class="fas fa-clipboard-check me-2"></i>Evaluar con Rúbrica</h5>
+              <div id="rubrica-alumno-name" class="text-light opacity-75 small mt-1"></div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="text-secondary small d-none d-sm-inline">Puntuación Total:</span>
+              <span id="rubrica-total-display-badge" class="badge fs-5 bg-primary px-3 py-2">0.00 / 10 pts</span>
+            </div>
+          </div>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
-        <div class="modal-body">
-          <h6 id="rubrica-alumno-name" class="text-info mb-3"></h6>
+        <div class="modal-body p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary gap-2">
+            <div class="small text-muted">
+              Haz clic en el nivel correspondiente a cada criterio para calificar al alumno.
+            </div>
+            <div class="btn-group btn-group-sm">
+              <button type="button" class="btn btn-outline-success" onclick="window._setRubricaAllMax()">
+                <i class="fas fa-star me-1"></i>Poner todo al Máximo (10)
+              </button>
+              <button type="button" class="btn btn-outline-secondary" onclick="window._clearRubricaSelection()">
+                <i class="fas fa-undo me-1"></i>Limpiar Criterios
+              </button>
+            </div>
+          </div>
+
           <div id="rubrica-criterios-container"></div>
-          <div class="mt-3">
-            <label class="form-label">Nota Final (calculada)</label>
-            <input type="number" id="rubrica-nota-final" class="form-control bg-black text-light border-secondary w-25" step="0.1" min="0" max="10">
+          
+          <div class="card bg-black border-secondary mt-4 p-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <label for="rubrica-nota-final" class="form-label fw-bold text-light mb-1">Nota Final Asignada</label>
+                <div class="text-muted small">Calculada a partir de los criterios seleccionados (máx. 10). Puedes ajustarla manualmente si lo deseas.</div>
+              </div>
+              <input type="number" id="rubrica-nota-final" class="form-control bg-dark text-white border-warning fw-bold fs-4 text-center" style="width: 110px;" step="0.01" min="0" max="10">
+            </div>
           </div>
         </div>
-        <div class="modal-footer border-primary">
+        <div class="modal-footer border-primary bg-black d-flex justify-content-between">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="btn btn-primary" onclick="window._saveRubricaGrade()">Guardar Nota</button>
+          <button type="button" class="btn btn-primary px-4 fw-bold" onclick="window._saveRubricaGrade()">
+            <i class="fas fa-save me-1"></i>Guardar Nota
+          </button>
         </div>
       </div>
     </div>

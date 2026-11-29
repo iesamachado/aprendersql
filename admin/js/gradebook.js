@@ -1326,6 +1326,13 @@ window._showRaDetails = function(studentName, ra, raScore, critDataStr) {
 };
 
 
+// Almacenamiento local de desgloses de rúbrica para recordar selecciones por alumno
+let rubricaBreakdowns = {};
+try {
+  const stored = localStorage.getItem('gradebook_rubrica_breakdowns');
+  if (stored) rubricaBreakdowns = JSON.parse(stored);
+} catch (e) {}
+
 window._updateRubricaTotal = function() {
   const inputs = document.querySelectorAll('.rubrica-pt-input');
   let total = 0;
@@ -1333,26 +1340,163 @@ window._updateRubricaTotal = function() {
     const v = parseFloat(inp.value);
     if (!isNaN(v)) total += v;
   });
-  // Cap at 10 just in case
   if (total > 10) total = 10;
-  document.getElementById('rubrica-nota-final').value = parseFloat(total.toFixed(2));
+  const finalVal = parseFloat(total.toFixed(2));
+  const finalInput = document.getElementById('rubrica-nota-final');
+  if (finalInput) finalInput.value = finalVal;
+  
+  const displayBadge = document.getElementById('rubrica-total-display-badge');
+  if (displayBadge) {
+    displayBadge.innerText = `${finalVal.toFixed(2)} / 10 pts`;
+    if (finalVal >= 9) {
+      displayBadge.className = 'badge fs-5 bg-success px-3 py-2';
+    } else if (finalVal >= 5) {
+      displayBadge.className = 'badge fs-5 bg-primary px-3 py-2';
+    } else {
+      displayBadge.className = 'badge fs-5 bg-danger px-3 py-2';
+    }
+  }
+};
+
+window._selectRubricaLevel = function(critIdx, lvlIdx, pts) {
+  const inputEl = document.getElementById(`rubrica-val-${critIdx}`);
+  if (inputEl) inputEl.value = pts;
+  
+  const rowEl = document.getElementById(`rubrica-row-${critIdx}`);
+  if (rowEl) {
+    const cards = rowEl.querySelectorAll('.rubrica-level-card');
+    cards.forEach((card, idx) => {
+      if (idx === lvlIdx) {
+        card.classList.add('border-primary', 'bg-primary', 'bg-opacity-25', 'shadow-sm');
+        card.classList.remove('border-secondary', 'bg-opacity-10');
+      } else {
+        card.classList.remove('border-primary', 'bg-primary', 'bg-opacity-25', 'shadow-sm');
+        card.classList.add('border-secondary', 'bg-opacity-10');
+      }
+    });
+    const ptsBadge = rowEl.querySelector('.rubrica-selected-pts');
+    if (ptsBadge) ptsBadge.innerText = `${Number(pts).toFixed(2)} pts`;
+  }
+  
+  window._updateRubricaTotal();
+};
+
+window._setRubricaRowGrade = function(rowIdx, val, clickedBox) {
+  const rowEl = document.getElementById(`rubrica-row-${rowIdx}`);
+  const inputEl = document.getElementById(`rubrica-val-${rowIdx}`);
+  if (inputEl) inputEl.value = val;
+  
+  if (rowEl) {
+    const boxes = rowEl.querySelectorAll('.rubrica-box');
+    boxes.forEach(box => {
+      const boxVal = parseFloat(box.getAttribute('data-val') || 0);
+      if (boxVal <= val && boxVal > 0) {
+        box.classList.remove('text-muted', 'border-secondary', 'bg-dark');
+        box.classList.add('bg-primary', 'text-white', 'border-primary');
+      } else if (boxVal === 0 && val === 0) {
+        box.classList.remove('text-muted', 'border-secondary', 'bg-dark');
+        box.classList.add('bg-danger', 'text-white', 'border-danger');
+      } else {
+        box.classList.add('text-muted', 'border-secondary');
+        box.classList.remove('bg-primary', 'bg-danger', 'text-white', 'border-primary', 'border-danger');
+      }
+    });
+  }
+  
+  window._updateRubricaTotal();
+};
+
+window._setRubricaAllMax = function() {
+  const ctx = window.currentRubricaContext;
+  if (!ctx) return;
+  const bId = ctx.taskId.split(':')[1];
+  const bDef = window.BLOQUES.find(x => x.id == bId);
+  if (!bDef || !bDef.rubricaDocente) return;
+  
+  const isStructured = typeof bDef.rubricaDocente[0] === 'object';
+  if (isStructured) {
+    bDef.rubricaDocente.forEach((c, idx) => {
+      const highestNivelIdx = (c.niveles && c.niveles.length > 0) ? (c.niveles.length - 1) : -1;
+      const pts = highestNivelIdx !== -1 ? c.niveles[highestNivelIdx].pts : c.maxPts;
+      window._selectRubricaLevel(idx, highestNivelIdx, pts);
+    });
+  } else {
+    bDef.rubricaDocente.forEach((r, idx) => {
+      let maxPts = 10;
+      const match = r.match(/\((\d+(?:\.\d+)?)\s*pts?\)/i);
+      if (match) maxPts = parseFloat(match[1]);
+      const rowEl = document.getElementById(`rubrica-row-${idx}`);
+      const lastBox = rowEl ? rowEl.querySelector(`.rubrica-box[data-val="${maxPts}"]`) : null;
+      window._setRubricaRowGrade(idx, maxPts, lastBox);
+    });
+  }
+};
+
+window._clearRubricaSelection = function() {
+  const ctx = window.currentRubricaContext;
+  if (!ctx) return;
+  const bId = ctx.taskId.split(':')[1];
+  const bDef = window.BLOQUES.find(x => x.id == bId);
+  if (!bDef || !bDef.rubricaDocente) return;
+  
+  const isStructured = typeof bDef.rubricaDocente[0] === 'object';
+  if (isStructured) {
+    bDef.rubricaDocente.forEach((c, idx) => {
+      const inputEl = document.getElementById(`rubrica-val-${idx}`);
+      if (inputEl) inputEl.value = 0;
+      const rowEl = document.getElementById(`rubrica-row-${idx}`);
+      if (rowEl) {
+        rowEl.querySelectorAll('.rubrica-level-card').forEach(card => {
+          card.classList.remove('border-primary', 'bg-primary', 'bg-opacity-25', 'shadow-sm');
+          card.classList.add('border-secondary', 'bg-opacity-10');
+        });
+        const ptsBadge = rowEl.querySelector('.rubrica-selected-pts');
+        if (ptsBadge) ptsBadge.innerText = '0.00 pts';
+      }
+    });
+  } else {
+    bDef.rubricaDocente.forEach((r, idx) => {
+      const rowEl = document.getElementById(`rubrica-row-${idx}`);
+      const firstBox = rowEl ? rowEl.querySelector(`.rubrica-box:first-child`) : null;
+      window._setRubricaRowGrade(idx, 0, firstBox);
+    });
+  }
+  window._updateRubricaTotal();
 };
 
 window._saveRubricaGrade = async function() {
   const ctx = window.currentRubricaContext;
   if (!ctx) return;
-  const finalScore = document.getElementById('rubrica-nota-final').value;
-  if (!finalScore) return;
+  const finalScore = document.getElementById('rubrica-nota-final')?.value;
+  if (finalScore === undefined || finalScore === '') return;
+  
+  // Guardar estado del desglose de criterios para este alumno
+  const breakdown = {};
+  document.querySelectorAll('.rubrica-pt-input').forEach((inp, idx) => {
+    breakdown[idx] = parseFloat(inp.value) || 0;
+  });
+  if (!rubricaBreakdowns[ctx.uid]) rubricaBreakdowns[ctx.uid] = {};
+  rubricaBreakdowns[ctx.uid][ctx.taskId] = breakdown;
+  try {
+    localStorage.setItem('gradebook_rubrica_breakdowns', JSON.stringify(rubricaBreakdowns));
+  } catch(e) {}
   
   const inputEl = document.querySelector(`input.grade-input[data-uid="${ctx.uid}"][data-tid="${ctx.taskId}"]`);
   if (inputEl) {
     inputEl.value = finalScore;
     inputEl.classList.add('border-warning');
+    if (window._saveManualGrade) {
+       window._saveManualGrade(inputEl);
+    } else {
+       inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+       inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+    }
   }
   
   const modal = bootstrap.Modal.getInstance(document.getElementById('modalRubrica'));
-  modal.hide();
+  if (modal) modal.hide();
 };
+
 window.currentRubricaContext = null;
 
 window._openRubricaModal = function(uid, taskId, stNombre) {
@@ -1365,108 +1509,135 @@ window._openRubricaModal = function(uid, taskId, stNombre) {
   document.getElementById('rubrica-alumno-name').innerText = `Alumno: ${stNombre} | Tarea: ${bDef.nombre}`;
   
   const container = document.getElementById('rubrica-criterios-container');
+  const isStructured = Array.isArray(bDef.rubricaDocente) && typeof bDef.rubricaDocente[0] === 'object';
+  
+  // Desglose previamente guardado para este alumno
+  const savedBreakdown = rubricaBreakdowns[uid]?.[taskId] || null;
+  const existingGrade = document.querySelector(`input.grade-input[data-uid="${uid}"][data-tid="${taskId}"]`)?.value || '';
+  
   let html = '';
-  bDef.rubricaDocente.forEach((r, idx) => {
-    let maxPts = 10;
-    const match = r.match(/\((\d+(?:\.\d+)?)\s*pts?\)/i);
-    if (match) {
-      maxPts = parseFloat(match[1]);
-    }
-    
-    const numBoxes = Math.round(maxPts / 0.25);
-    
-    let boxesHtml = '';
-    // Un box inicial para nota 0
-    boxesHtml += `<div class="rubrica-box text-muted border border-secondary rounded-1 d-inline-block text-center me-1 mb-1" 
-                       style="width: 30px; height: 30px; line-height: 28px; cursor: pointer; font-size: 0.8rem;"
-                       onclick="window._setRubricaRowGrade(${idx}, 0, this)" title="0 pts">0</div>`;
-                       
-    for(let i=1; i<=numBoxes; i++) {
-      const val = i * 0.25;
-      boxesHtml += `<div class="rubrica-box text-muted border border-secondary rounded-1 d-inline-block text-center me-1 mb-1" 
-                         style="width: 35px; height: 30px; line-height: 28px; cursor: pointer; font-size: 0.8rem;"
-                         data-val="${val}"
-                         onclick="window._setRubricaRowGrade(${idx}, ${val}, this)" title="${val} pts">${val}</div>`;
-    }
-    
-    html += `
-      <div class="mb-3 border-bottom border-secondary pb-2 rubrica-row" id="rubrica-row-${idx}">
-        <label class="form-label text-light mb-1">${r}</label>
-        <div class="d-flex flex-wrap align-items-center mt-1">
-          ${boxesHtml}
-          <input type="hidden" class="rubrica-pt-input" id="rubrica-val-${idx}" value="0">
+  
+  if (isStructured) {
+    let lastBloque = null;
+    bDef.rubricaDocente.forEach((c, idx) => {
+      if (c.bloque && c.bloque !== lastBloque) {
+        html += `
+          <div class="bg-primary bg-opacity-25 text-info fw-bold px-3 py-2 rounded mt-3 mb-2 border border-primary border-opacity-25 d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-layer-group me-2"></i>${c.bloque}</span>
+          </div>
+        `;
+        lastBloque = c.bloque;
+      }
+      
+      const cod = c.codigo || `C${idx + 1}`;
+      const savedPt = savedBreakdown ? (savedBreakdown[idx] ?? 0) : 0;
+      
+      let nivelesCardsHtml = '';
+      if (c.niveles && c.niveles.length > 0) {
+        nivelesCardsHtml = `
+          <div class="row row-cols-1 row-cols-md-4 g-2 mt-2">
+            ${c.niveles.map((n, nIdx) => {
+              const isSelected = savedBreakdown ? (Math.abs(n.pts - savedPt) < 0.001) : false;
+              let badgeColor = 'bg-secondary';
+              const nl = n.nombre.toLowerCase();
+              if (nl.includes('mal')) badgeColor = 'bg-danger';
+              else if (nl.includes('reg')) badgeColor = 'bg-warning text-dark';
+              else if (nl.includes('muy') || nl.includes('excel')) badgeColor = 'bg-success';
+              else if (nl.includes('bien') || nl.includes('logrado')) badgeColor = 'bg-info text-dark';
+              
+              const activeClass = isSelected ? 'border-primary bg-primary bg-opacity-25 shadow-sm' : 'border-secondary bg-opacity-10';
+              
+              return `
+                <div class="col">
+                  <div class="p-2 rounded border bg-dark rubrica-level-card ${activeClass} h-100" 
+                       style="cursor: pointer; transition: all 0.2s;"
+                       onclick="window._selectRubricaLevel(${idx}, ${nIdx}, ${n.pts})"
+                       title="Seleccionar ${n.nombre} (${n.pts} pts)">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="badge ${badgeColor}">${n.nombre}</span>
+                      <span class="fw-bold text-light">${Number(n.pts).toFixed(2)} pts</span>
+                    </div>
+                    <div class="text-light opacity-75 small" style="font-size: 0.8rem; line-height: 1.3;">
+                      ${n.desc || '—'}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+      
+      html += `
+        <div class="card bg-dark bg-opacity-25 border-secondary mb-3 p-3 rubrica-row" id="rubrica-row-${idx}">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <span class="badge bg-secondary me-2">${cod}</span>
+              <strong class="text-light">${c.criterio}</strong>
+              ${c.orientacion ? `<div class="text-muted small mt-1 fst-italic"><i class="fas fa-info-circle me-1"></i>${c.orientacion}</div>` : ''}
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-dark border border-secondary text-warning fs-6 rubrica-selected-pts">${Number(savedPt).toFixed(2)} pts</span>
+              <span class="badge bg-secondary opacity-75 small">máx ${Number(c.maxPts).toFixed(2)}</span>
+            </div>
+          </div>
+          ${nivelesCardsHtml}
+          <input type="hidden" class="rubrica-pt-input" id="rubrica-val-${idx}" value="${savedPt}">
         </div>
-      </div>
-    `;
-  });
+      `;
+    });
+  } else {
+    // Formato clásico con casillas 0, 0.25, 0.50...
+    bDef.rubricaDocente.forEach((r, idx) => {
+      let maxPts = 10;
+      const match = r.match(/\((\d+(?:\.\d+)?)\s*pts?\)/i);
+      if (match) {
+        maxPts = parseFloat(match[1]);
+      }
+      const numBoxes = Math.round(maxPts / 0.25);
+      
+      let boxesHtml = '';
+      boxesHtml += `<div class="rubrica-box text-muted border border-secondary rounded-1 d-inline-block text-center me-1 mb-1" 
+                         style="width: 30px; height: 30px; line-height: 28px; cursor: pointer; font-size: 0.8rem;"
+                         onclick="window._setRubricaRowGrade(${idx}, 0, this)" title="0 pts">0</div>`;
+                         
+      for(let i=1; i<=numBoxes; i++) {
+        const val = i * 0.25;
+        boxesHtml += `<div class="rubrica-box text-muted border border-secondary rounded-1 d-inline-block text-center me-1 mb-1" 
+                           style="width: 35px; height: 30px; line-height: 28px; cursor: pointer; font-size: 0.8rem;"
+                           data-val="${val}"
+                           onclick="window._setRubricaRowGrade(${idx}, ${val}, this)" title="${val} pts">${val}</div>`;
+      }
+      
+      const savedPt = savedBreakdown ? (savedBreakdown[idx] ?? 0) : 0;
+      
+      html += `
+        <div class="mb-3 border-bottom border-secondary pb-2 rubrica-row" id="rubrica-row-${idx}">
+          <label class="form-label text-light mb-1">${r}</label>
+          <div class="d-flex flex-wrap align-items-center mt-1">
+            ${boxesHtml}
+            <input type="hidden" class="rubrica-pt-input" id="rubrica-val-${idx}" value="${savedPt}">
+          </div>
+        </div>
+      `;
+    });
+  }
   
   container.innerHTML = html;
   
-  // No podemos saber los subtotales individuales porque solo guardamos la nota final, 
-  // así que por defecto empezarán en 0 a no ser que implementemos almacenamiento por criterio de rúbrica.
-  // Pero dejaremos la nota final tal como estaba, aunque si tocan un botón se recalculará desde 0.
-  const existingGrade = document.querySelector(`input.grade-input[data-uid="${uid}"][data-tid="${taskId}"]`).value;
-  document.getElementById('rubrica-nota-final').value = existingGrade || '';
-  
-  const modal = new bootstrap.Modal(document.getElementById('modalRubrica'));
-  modal.show();
-};
-
-window._setRubricaRowGrade = function(rowIdx, val, clickedBox) {
-  const rowEl = document.getElementById(`rubrica-row-${rowIdx}`);
-  const inputEl = document.getElementById(`rubrica-val-${rowIdx}`);
-  inputEl.value = val;
-  
-  // Estilizar boxes
-  const boxes = rowEl.querySelectorAll('.rubrica-box');
-  boxes.forEach(box => {
-    const boxVal = parseFloat(box.getAttribute('data-val') || 0);
-    if (boxVal <= val && boxVal > 0) {
-      box.classList.remove('text-muted', 'border-secondary', 'bg-dark');
-      box.classList.add('bg-primary', 'text-white', 'border-primary');
-    } else if (boxVal === 0 && val === 0) {
-      box.classList.remove('text-muted', 'border-secondary', 'bg-dark');
-      box.classList.add('bg-danger', 'text-white', 'border-danger');
-    } else {
-      box.classList.add('text-muted', 'border-secondary');
-      box.classList.remove('bg-primary', 'bg-danger', 'text-white', 'border-primary', 'border-danger');
-    }
-  });
+  const finalInput = document.getElementById('rubrica-nota-final');
+  if (finalInput) finalInput.value = existingGrade || '';
   
   window._updateRubricaTotal();
-};
-
-window._updateRubricaTotal = function() {
-  const inputs = document.querySelectorAll('.rubrica-pt-input');
-  let total = 0;
-  inputs.forEach(inp => {
-    const v = parseFloat(inp.value);
-    if (!isNaN(v)) total += v;
-  });
-  // Cap at 10 just in case
-  if (total > 10) total = 10;
-  document.getElementById('rubrica-nota-final').value = parseFloat(total.toFixed(2));
-};
-
-window._saveRubricaGrade = async function() {
-  const ctx = window.currentRubricaContext;
-  if (!ctx) return;
-  const finalScore = document.getElementById('rubrica-nota-final').value;
-  if (!finalScore) return;
-  
-  const inputEl = document.querySelector(`input.grade-input[data-uid="${ctx.uid}"][data-tid="${ctx.taskId}"]`);
-  if (inputEl) {
-    inputEl.value = finalScore;
-    inputEl.classList.add('border-warning');
-    if (window._saveManualGrade) {
-       window._saveManualGrade(inputEl);
-    } else {
-       inputEl.dispatchEvent(new Event('change'));
-    }
+  if (existingGrade && (!savedBreakdown || Object.keys(savedBreakdown).length === 0)) {
+    // Si tenía nota pero sin desglose previo, mantener la nota asignada
+    if (finalInput) finalInput.value = existingGrade;
+    const displayBadge = document.getElementById('rubrica-total-display-badge');
+    if (displayBadge) displayBadge.innerText = `${parseFloat(existingGrade).toFixed(2)} / 10 pts`;
   }
   
-  const modal = bootstrap.Modal.getInstance(document.getElementById('modalRubrica'));
-  modal.hide();
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalRubrica'));
+  modal.show();
 };
 
 // ============================================================================

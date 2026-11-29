@@ -1,5 +1,6 @@
 import { initAdminPage, showAdminToast } from './shared.js';
 import { initGradebook } from './gradebook.js?v=7';
+import { parseRubricaInput, rubricaToMarkdown, rubricaToCSV, validateRubrica } from './rubrica-parser.js';
 
 // Exponer funciones globales para onclick inmediatamente (evita errores si el usuario hace click muy rápido)
 window._syncPendingStudents = syncPendingStudents;
@@ -14,6 +15,10 @@ window._openEditTareaModalSelector = openEditTareaModalSelector;
 window._onTareaSelectChanged = onTareaSelectChanged;
 window._saveTareaOfflineChanges = saveTareaOfflineChanges;
 window._resetTareaOfflineOriginal = resetTareaOfflineOriginal;
+window._switchRubricaTab = switchRubricaTab;
+window._loadRubricaTemplate = loadRubricaTemplate;
+window._clearRubricaText = clearRubricaText;
+window._onRubricaInputChanged = onRubricaInputChanged;
 
 let db, fb;
 const claseId = new URLSearchParams(window.location.search).get('id');
@@ -28,9 +33,9 @@ let currentTandasIds = [];
 let claseCurriculum = null;
 let currentEditingTareaId = null;
 
-// Backup de bloques originales para poder restablecer
+// Backup de bloques originales para poder restablecer (clonación profunda)
 if (!window._ORIGINAL_BLOQUES && window.BLOQUES) {
-  window._ORIGINAL_BLOQUES = window.BLOQUES.map(b => ({ ...b }));
+  window._ORIGINAL_BLOQUES = JSON.parse(JSON.stringify(window.BLOQUES));
 }
 
 function applyTareasOfflineConfig(config = {}) {
@@ -41,10 +46,14 @@ function applyTareasOfflineConfig(config = {}) {
     if (config && config[b.id]) {
       b.nombre = config[b.id].nombre !== undefined ? config[b.id].nombre : orig.nombre;
       b.desc = config[b.id].desc !== undefined ? config[b.id].desc : orig.desc;
+      b.rubricaDocente = config[b.id].rubricaDocente !== undefined ? config[b.id].rubricaDocente : (orig.rubricaDocente ? JSON.parse(JSON.stringify(orig.rubricaDocente)) : undefined);
+      b.rubricaRaw = config[b.id].rubricaRaw !== undefined ? config[b.id].rubricaRaw : orig.rubricaRaw;
       b.isCustomized = true;
     } else {
       b.nombre = orig.nombre;
       b.desc = orig.desc;
+      b.rubricaDocente = orig.rubricaDocente ? JSON.parse(JSON.stringify(orig.rubricaDocente)) : undefined;
+      b.rubricaRaw = orig.rubricaRaw;
       b.isCustomized = false;
     }
   });
@@ -319,7 +328,11 @@ window._copyTaskToClipboard = (bloqueId) => {
   if (bloque.rubricaDocente && bloque.rubricaDocente.length > 0) {
     text += `✅ RÚBRICA / OBJETIVOS:\n`;
     bloque.rubricaDocente.forEach(r => {
-      text += `• ${r}\n`;
+      if (typeof r === 'object' && r.criterio) {
+        text += `• [${r.codigo || '•'}] ${r.criterio} (${Number(r.maxPts).toFixed(2)} pts)\n`;
+      } else {
+        text += `• ${r}\n`;
+      }
     });
     text += `\n`;
   }
@@ -666,12 +679,26 @@ function renderBloques(clase) {
           `;
 
           if (bloque.rubricaDocente && bloque.rubricaDocente.length > 0) {
+            const isStructured = typeof bloque.rubricaDocente[0] === 'object';
+            let rubricaContent = '';
+            if (isStructured) {
+              let currentB = null;
+              rubricaContent = bloque.rubricaDocente.map(c => {
+                let bHeader = '';
+                if (c.bloque && c.bloque !== currentB) {
+                  currentB = c.bloque;
+                  bHeader = `<div class="text-warning fw-bold mt-2 mb-1 border-bottom border-secondary pb-1"><i class="fas fa-layer-group me-1"></i>${c.bloque}</div>`;
+                }
+                const orient = c.orientacion ? `<div class="text-muted small fst-italic ms-3 mb-1"><i class="fas fa-info-circle me-1"></i>${c.orientacion}</div>` : '';
+                return `${bHeader}<div class="mb-1 text-light small d-flex justify-content-between align-items-center"><div><span class="badge bg-secondary me-1">${c.codigo || '•'}</span> <strong>${c.criterio}</strong></div><span class="badge bg-dark border border-secondary text-warning">${Number(c.maxPts).toFixed(2)} pts</span></div>${orient}`;
+              }).join('');
+            } else {
+              rubricaContent = `<ul class="mb-0 ps-3 mt-2 text-light opacity-75" style="list-style-type: square;">${bloque.rubricaDocente.map(r => `<li class="mb-1">${r}</li>`).join('')}</ul>`;
+            }
             rubricaHtml += `
               <div class="mb-3 small">
                 <strong class="text-warning"><i class="fas fa-clipboard-check me-1"></i> Rúbrica sugerida:</strong>
-                <ul class="mb-0 ps-3 mt-2 text-light opacity-75" style="list-style-type: square;">
-                  ${bloque.rubricaDocente.map(r => `<li class="mb-1">${r}</li>`).join('')}
-                </ul>
+                <div class="mt-2">${rubricaContent}</div>
               </div>
             `;
           }
@@ -820,6 +847,118 @@ function populateEditTareaSelect(selectedId) {
   }).join('');
 }
 
+const SGBD_RUBRICA_TEMPLATE_MD = `# Rúbrica de Evaluación: Investigación y Presentación de SGBD
+
+**Módulo**: Gestión de Bases de Datos (1º ASIR)  
+**Actividad**: Tema 1 - Tarea: Investigación y Presentación de SGBD Relacional Alternativo  
+**Puntuación Total**: 10,00 Puntos  
+- **Parte A: Documento / Presentación PDF (7,00 Puntos)**  
+- **Parte B: Exposición Oral en Clase (3,00 Puntos)**
+
+---
+
+## 1. Estructura General y Ponderación por Niveles
+
+| Bloque | Criterio | Mal | Regular | Bien | Muy bien | Peso Máx. |
+|---|---|:---:|:---:|:---:|:---:|:---:|
+| **A. Presentación PDF (7,0 pts)** | **C1.** Selección del SGBD y adecuación al enunciado | 0,00 | 0,15 | 0,35 | 0,50 | **0,50 pts** |
+| | **C2.** Diferenciación técnica con los SGBD Top 5 | 0,20 | 0,50 | 0,75 | 1,00 | **1,00 pt** |
+| | **C3.** Historia, origen y desarrolladores/empresa | 0,20 | 0,50 | 0,75 | 1,00 | **1,00 pt** |
+| | **C4.** Casos de uso y características principales | 0,25 | 0,60 | 0,95 | 1,25 | **1,25 pts** |
+| | **C5.** Plan de precios y modelo económico ("¿Cuánto vale?") | 0,00 | 0,25 | 0,50 | 0,75 | **0,75 pts** |
+| | **C6.** Tipo de software y Licencia (Open Source / Privativo) | 0,00 | 0,25 | 0,50 | 0,75 | **0,75 pts** |
+| | **C7.** Anécdota o curiosidad histórica/técnica | 0,00 | 0,25 | 0,50 | 0,75 | **0,75 pts** |
+| | **C8.** Calidad formal, diseño esquemático y entrega | 0,25 | 0,50 | 0,75 | 1,00 | **1,00 pt** |
+| **B. Exposición Oral (3,0 pts)** | **C9.** Control y ajuste estricto del tiempo (5 minutos) | 0,20 | 0,50 | 0,75 | 1,00 | **1,00 pt** |
+| | **C10.** Claridad expositiva, soltura y comunicación | 0,20 | 0,50 | 0,75 | 1,00 | **1,00 pt** |
+| | **C11.** Dominio técnico y respuesta a preguntas | 0,20 | 0,50 | 0,75 | 1,00 | **1,00 pt** |
+| **TOTAL** | | | | | | **10,00 pts** |
+
+---
+
+## 2. Desglose Cualitativo de los Criterios
+
+### PARTE A: Presentación en Formato PDF (7,00 Puntos)
+
+#### Criterio 1: Selección del SGBD y adecuación al enunciado (0,50 pts)
+*El enunciado exige investigar un SGBD relacional y excluye expresamente a los 5 más conocidos (MariaDB, MySQL, Oracle, PostgreSQL, Microsoft SQL Server).*
+- **Mal (0,00 pts)**: Elige uno de los 5 grandes prohibidos o una tecnología no relacional/sin soporte SQL.
+- **Regular (0,15 pts)**: Selecciona un motor no estrictamente relacional sin justificar su encuadre o adecuación.
+- **Bien (0,35 pts)**: SGBD relacional o NewSQL fuera de los 5 grandes, con justificación válida.
+- **Muy bien (0,50 pts)**: SGBD relacional/SQL de indudable pertinencia, plenamente fuera del Top 5 y bien justificado.
+
+#### Criterio 2: Diferenciación técnica con los SGBD Top 5 (1,00 pt)
+*Explica en qué se diferencia tu SGBD con alguno de los 5 más conocidos.*
+- **Mal (0,20 pts)**: No compara con ninguno de los 5 grandes o deja frases truncadas/incompletas.
+- **Regular (0,50 pts)**: Comparativa con errores conceptuales severos (ej. citar "Microsoft Store" por Azure) o generalidades sin nombrar a ningún Top 5.
+- **Bien (0,75 pts)**: Compara con al menos uno de los 5 grandes identificando ventajas y diferencias técnicas en puntos esquemáticos.
+- **Muy bien (1,00 pt)**: Comparativa técnica sólida y clara frente a uno o varios del Top 5 (arquitectura, almacenamiento, streaming vs batch, concurrencia o tablas comparativas directas).
+
+#### Criterio 3: Historia, origen y desarrolladores/empresa (1,00 pt)
+*Explica de dónde viene, algo de su historia, creadores o empresa que lo mantiene.*
+- **Mal (0,20 pts)**: No aporta contexto histórico ni referencias a los creadores o empresa.
+- **Regular (0,50 pts)**: Datos históricos incompletos u omisión de las empresas/creadores principales.
+- **Bien (0,75 pts)**: Resume adecuadamente en viñetas el año de creación, origen y creadores o empresa impulsora.
+- **Muy bien (1,00 pt)**: Historia sintetizada con precisión: año, fundadores/desarrolladores originales, empresa impulsora, hitos y contexto de surgimiento.
+
+#### Criterio 4: Casos de uso y características principales (1,25 pts)
+*Explica para qué suele usarse y cuáles son sus características técnicas clave.*
+- **Mal (0,25 pts)**: No explica para qué sirve, diapositivas totalmente en blanco o solo generalidades vacías.
+- **Regular (0,60 pts)**: Enuncia características mínimas de forma incompleta o sin identificar escenarios reales.
+- **Bien (0,95 pts)**: Sintetiza de forma clara en viñetas las características técnicas clave y los escenarios de uso habituales.
+- **Muy bien (1,25 pts)**: Presentación esquemática impecable de características arquitectónicas y casos de uso prácticos (con ejemplos reales de sectores, aplicaciones o empresas usuarias).
+
+#### Criterio 5: Plan de precios y modelo económico ("¿Cuánto vale?") (0,75 pts)
+*Explica su plan de precios. ¿Cuánto vale?*
+- **Mal (0,00 pts)**: Omite totalmente el plan de precios y la pregunta "¿cuánto vale?".
+- **Regular (0,25 pts)**: Se limita a indicar "es de pago" o "según tamaño" sin detallar modalidades ni tiers.
+- **Bien (0,50 pts)**: Sintetiza los tipos de planes (Community gratis, Cloud, Enterprise) y su modelo de coste (por nodo, por uso o bajo cotización).
+- **Muy bien (0,75 pts)**: Detalla con precisión el modelo económico: gratuidad comunitaria/open-source, costes por núcleo/vCPU o tarifas de consumo en la nube con rangos y cifras reales contrastables.
+
+#### Criterio 6: Tipo de software y Licencia (0,75 pts)
+*¿Es software libre? ¿Qué licencia tiene?*
+- **Mal (0,00 pts)**: No aborda la naturaleza del software ni menciona la licencia.
+- **Regular (0,25 pts)**: Cita genéricamente "es libre" o "es privado" sin especificar la licencia concreta.
+- **Bien (0,50 pts)**: Identifica el tipo de software y menciona la licencia correspondiente (GPL, MIT, Apache 2.0, comercial propietaria).
+- **Muy bien (0,75 pts)**: Identifica con exactitud la licencia oficial, sus implicaciones y si coexisten licencias duales u open-core.
+
+#### Criterio 7: Anécdota o curiosidad histórica/técnica (0,75 pts)
+*Si encuentras alguna anécdota, cuéntala.*
+- **Mal (0,00 pts)**: No incluye ninguna anécdota, curiosidad ni dato singular.
+- **Regular (0,25 pts)**: Cita un dato menor sin trasfondo o menciona una disputa solo en la bibliografía sin narrarla.
+- **Bien (0,50 pts)**: Aporta una curiosidad o dato técnico singular verídico y de interés.
+- **Muy bien (0,75 pts)**: Anécdota histórica o técnica contrastada, fascinante y bien sintetizada (origen de nombres, disputas de marcas, reescrituras de código o hitos de la industria).
+
+#### Criterio 8: Calidad formal, diseño esquemático y entrega (1,00 pt)
+*Presentación concebida para 5 minutos: esquemática, con poco texto, en PDF, y entrega de los miembros.*
+- **Mal (0,25 pts)**: Formato incorrecto (no PDF), diapositivas descuidadas o no entregado por miembros del equipo.
+- **Regular (0,50 pts)**: Entregado en PDF pero con fallos serios de maquetación (textos cortados, diapositivas vacías o desmaquetadas) o exceso de diapositivas repetidas.
+- **Bien (0,75 pts)**: Buena presentación esquemática en PDF, con viñetas ágiles y poco texto, concebida adecuadamente para soporte oral.
+- **Muy bien (1,00 pt)**: Presentación de diseño sobresaliente para apoyo oral (muy visual, jerarquía limpia, síntesis perfecta para 5 min) y entrega en PDF por los integrantes.
+
+### PARTE B: Exposición Oral en Clase (3,00 Puntos)
+
+#### Criterio 9: Control y ajuste estricto del tiempo (5 minutos) (1,00 pt)
+*El enunciado remarca: "La presentación en clase debe durar 5 minutos. No 2, ni 10. Haced la presentación y calculad cuánto tardáis en exponerla."*
+- **Mal (0,20 pts)**: Menos de 3 minutos o más de 7 minutos ("no 2, ni 10").
+- **Regular (0,50 pts)**: Duración entre 3:00 y 3:59 min, o entre 6:01 y 7:00 min.
+- **Bien (0,75 pts)**: Duración entre 4:00 y 4:29 min, o entre 5:31 y 6:00 min.
+- **Muy bien (1,00 pt)**: Ajuste impecable al tiempo marcado: entre 4:30 y 5:30 minutos, con cierre ordenado.
+
+#### Criterio 10: Claridad expositiva, soltura y comunicación (1,00 pt)
+*Capacidad de comunicación oral, lenguaje técnico y soltura expositiva.*
+- **Mal (0,20 pts)**: Lectura continua de las diapositivas, tono monótono, titubeos constantes o lenguaje inadecuado.
+- **Regular (0,50 pts)**: Exposición dependiente de las notas, lenguaje técnico impreciso.
+- **Bien (0,75 pts)**: Exposición fluida, explica con sus propias palabras apoyándose en las viñetas esquemáticas.
+- **Muy bien (1,00 pt)**: Comunicación excelente, gran soltura, tono divulgativo y profesional, contacto visual y dominio del ritmo.
+
+#### Criterio 11: Dominio técnico y respuesta a preguntas (1,00 pt)
+*Dominio real del tema, coordinación de equipo y solvencia ante preguntas de control del profesor.*
+- **Mal (0,20 pts)**: Incapaz de responder a las preguntas del docente; evidencia falta de comprensión de lo expuesto.
+- **Regular (0,50 pts)**: Respuestas dubitativas o evasivas.
+- **Bien (0,75 pts)**: Responde adecuadamente a las preguntas del profesor demostrando comprensión de los conceptos.
+- **Muy bien (1,00 pt)**: Seguridad técnica total, respuestas precisas y razonadas, demostrando asimilación profunda del SGBD investigado.`;
+
 function loadTareaIntoEditModal(bloqueId) {
   currentEditingTareaId = parseInt(bloqueId);
   const bloque = (window.BLOQUES || []).find(b => b.id === currentEditingTareaId);
@@ -827,6 +966,7 @@ function loadTareaIntoEditModal(bloqueId) {
   
   const nombreInput = document.getElementById('edit-tarea-nombre');
   const descInput = document.getElementById('edit-tarea-desc');
+  const rubricaInput = document.getElementById('edit-tarea-rubrica');
   const customAlert = document.getElementById('edit-tarea-custom-alert');
   const resetBtn = document.getElementById('btn-reset-tarea-offline');
   
@@ -835,6 +975,22 @@ function loadTareaIntoEditModal(bloqueId) {
     let formattedDesc = (bloque.desc || '').replace(/<br\s*[\/]?>/gi, '\n');
     descInput.value = formattedDesc;
   }
+  
+  // Cargar Rúbrica en el área de edición
+  let initialRubricaRaw = '';
+  if (bloque.rubricaRaw) {
+    initialRubricaRaw = bloque.rubricaRaw;
+  } else if (bloque.rubricaDocente && bloque.rubricaDocente.length > 0) {
+    if (typeof bloque.rubricaDocente[0] === 'object') {
+      initialRubricaRaw = rubricaToMarkdown(bloque.rubricaDocente, { title: `Rúbrica: ${bloque.nombre}` });
+    } else {
+      initialRubricaRaw = bloque.rubricaDocente.join('\n');
+    }
+  }
+  if (rubricaInput) rubricaInput.value = initialRubricaRaw;
+  
+  switchRubricaTab('preview');
+  onRubricaInputChanged();
   
   const isCustom = !!(claseActual?.tareasOfflineConfig?.[bloque.id]);
   if (customAlert) {
@@ -850,13 +1006,183 @@ function onTareaSelectChanged(newId) {
   loadTareaIntoEditModal(newId);
 }
 
+function switchRubricaTab(tab) {
+  const previewTab = document.getElementById('rubrica-tab-preview');
+  const editTab = document.getElementById('rubrica-tab-edit');
+  const btnPreview = document.getElementById('tab-btn-rubrica-preview');
+  const btnEdit = document.getElementById('tab-btn-rubrica-edit');
+  
+  if (tab === 'preview') {
+    previewTab?.classList.remove('d-none');
+    editTab?.classList.add('d-none');
+    btnPreview?.classList.add('active', 'btn-outline-warning');
+    btnPreview?.classList.remove('btn-outline-secondary');
+    btnEdit?.classList.remove('active', 'btn-outline-warning');
+    btnEdit?.classList.add('btn-outline-secondary');
+    
+    // Generar vista previa con el contenido actual
+    const text = document.getElementById('edit-tarea-rubrica')?.value || '';
+    const criteria = parseRubricaInput(text);
+    renderRubricaPreviewInModal(criteria);
+  } else {
+    previewTab?.classList.add('d-none');
+    editTab?.classList.remove('d-none');
+    btnEdit?.classList.add('active', 'btn-outline-warning');
+    btnEdit?.classList.remove('btn-outline-secondary');
+    btnPreview?.classList.remove('active', 'btn-outline-warning');
+    btnPreview?.classList.add('btn-outline-secondary');
+  }
+}
+
+function loadRubricaTemplate(type) {
+  const rubricaInput = document.getElementById('edit-tarea-rubrica');
+  if (!rubricaInput) return;
+  
+  if (type === 'sgbd') {
+    rubricaInput.value = SGBD_RUBRICA_TEMPLATE_MD;
+  } else if (type === 'md') {
+    rubricaInput.value = `# Rúbrica de Evaluación\n\n### Parte A: Trabajo Escrito (6,0 pts)\n\n#### C1: Calidad del Contenido (3,00 pts)\n*Enfoque y profundidad técnica del documento.*\n- **Mal (0,00 pts)**: Contenido incompleto o erróneo.\n- **Regular (1,00 pts)**: Tratamiento superficial con fallos menores.\n- **Bien (2,00 pts)**: Contenido correcto y bien explicado.\n- **Muy bien (3,00 pts)**: Riguroso, exhaustivo y bien estructurado.\n\n#### C2: Formato y Presentación (3,00 pts)\n- **Mal (0,00 pts)**: Desordenado y sin maquetar.\n- **Regular (1,00 pts)**: Formato básico mejorable.\n- **Bien (2,00 pts)**: Buena estructura y legibilidad.\n- **Muy bien (3,00 pts)**: Impecable, limpio y profesional.\n\n### Parte B: Exposición Oral (4,0 pts)\n\n#### C3: Claridad y Soltura (4,00 pts)\n- **Mal (0,50 pts)**: Lectura continua y sin comprensión.\n- **Regular (2,00 pts)**: Exposición con dudas frecuentes.\n- **Bien (3,00 pts)**: Fluido y ordenado.\n- **Muy bien (4,00 pts)**: Comunicación excelente y dominio total.`;
+  } else if (type === 'csv') {
+    rubricaInput.value = `Bloque;Codigo;Criterio;Peso_Maximo;Puntos_Mal;Desc_Mal;Puntos_Regular;Desc_Regular;Puntos_Bien;Desc_Bien;Puntos_Muy_Bien;Desc_Muy_Bien;Orientacion_Enunciado\nParte A (6,0 pts);C1;Calidad del Contenido;3,00;0,00;Incompleto;1,00;Superficial;2,00;Correcto;3,00;Exhaustivo;Enfoque técnico\nParte A (6,0 pts);C2;Formato y Presentación;3,00;0,00;Desordenado;1,00;Básico;2,00;Bueno;3,00;Profesional;Entrega en PDF\nParte B (4,0 pts);C3;Exposición Oral;4,00;0,50;Lectura;2,00;Dudas;3,00;Fluido;4,00;Excelente;Soltura y tiempo`;
+  }
+  
+  onRubricaInputChanged();
+  switchRubricaTab('preview');
+}
+
+function clearRubricaText() {
+  const rubricaInput = document.getElementById('edit-tarea-rubrica');
+  if (rubricaInput) {
+    rubricaInput.value = '';
+    onRubricaInputChanged();
+    switchRubricaTab('preview');
+  }
+}
+
+function onRubricaInputChanged() {
+  const text = document.getElementById('edit-tarea-rubrica')?.value || '';
+  const badge = document.getElementById('edit-rubrica-status-badge');
+  const feedback = document.getElementById('edit-rubrica-feedback');
+  
+  if (!text.trim()) {
+    if (badge) { badge.className = 'badge bg-secondary'; badge.innerText = 'Sin rúbrica personalizada'; }
+    if (feedback) feedback.innerHTML = '<span class="text-muted"><i class="fas fa-info-circle me-1"></i>No hay rúbrica definida (se usará la original si existe).</span>';
+    return;
+  }
+  
+  const criteria = parseRubricaInput(text);
+  const val = validateRubrica(criteria);
+  
+  if (badge) {
+    badge.innerText = `Total: ${val.total.toFixed(2)} pts (${criteria.length} criterios)`;
+    if (Math.abs(val.total - 10) < 0.01) {
+      badge.className = 'badge bg-success';
+    } else {
+      badge.className = 'badge bg-warning text-dark';
+    }
+  }
+  
+  if (feedback) {
+    let msg = '';
+    if (val.errors.length > 0) {
+      msg += `<div class="text-danger"><i class="fas fa-exclamation-triangle me-1"></i>${val.errors.join('<br>')}</div>`;
+    }
+    if (val.warnings.length > 0) {
+      msg += `<div class="text-warning"><i class="fas fa-exclamation-circle me-1"></i>${val.warnings.join('<br>')}</div>`;
+    }
+    if (val.valid && val.warnings.length === 0) {
+      msg = `<div class="text-success"><i class="fas fa-check-circle me-1"></i>Rúbrica válida: suma exactamente 10,00 pts con ${criteria.length} criterios.</div>`;
+    }
+    feedback.innerHTML = msg;
+  }
+}
+
+function renderRubricaPreviewInModal(criteria) {
+  const container = document.getElementById('rubrica-preview-container');
+  if (!container) return;
+  
+  if (!criteria || criteria.length === 0) {
+    container.innerHTML = `
+      <div class="text-center py-4 text-muted">
+        <i class="fas fa-clipboard-list fa-2x mb-2 opacity-50"></i>
+        <div>No hay rúbrica configurada para esta tarea.</div>
+        <div class="small mt-1">Haz clic en <b>"Editar / Pegar"</b> para introducirla en Markdown o CSV.</div>
+      </div>
+    `;
+    return;
+  }
+  
+  let html = '';
+  let lastBloque = null;
+  
+  criteria.forEach((c, idx) => {
+    if (c.bloque && c.bloque !== lastBloque) {
+      html += `
+        <div class="bg-primary bg-opacity-25 text-info fw-bold px-3 py-2 rounded mt-3 mb-2 border border-primary border-opacity-25 d-flex justify-content-between align-items-center">
+          <span><i class="fas fa-layer-group me-2"></i>${c.bloque}</span>
+        </div>
+      `;
+      lastBloque = c.bloque;
+    }
+    
+    const cod = c.codigo || `C${idx + 1}`;
+    const hasLevels = c.niveles && c.niveles.length > 0;
+    
+    let nivelesHtml = '';
+    if (hasLevels) {
+      nivelesHtml = `
+        <div class="row row-cols-1 row-cols-md-4 g-2 mt-2">
+          ${c.niveles.map(n => {
+            let badgeColor = 'bg-secondary';
+            const nl = n.nombre.toLowerCase();
+            if (nl.includes('mal')) badgeColor = 'bg-danger';
+            else if (nl.includes('reg')) badgeColor = 'bg-warning text-dark';
+            else if (nl.includes('muy') || nl.includes('excel')) badgeColor = 'bg-success';
+            else if (nl.includes('bien') || nl.includes('logrado')) badgeColor = 'bg-info text-dark';
+            
+            return `
+              <div class="col">
+                <div class="p-2 rounded border border-secondary bg-dark bg-opacity-50 h-100" style="font-size: 0.8rem;">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="badge ${badgeColor}">${n.nombre}</span>
+                    <span class="fw-bold text-light">${Number(n.pts).toFixed(2)} pts</span>
+                  </div>
+                  <div class="text-light opacity-75">${n.desc || '—'}</div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+    
+    html += `
+      <div class="card bg-dark bg-opacity-25 border-secondary mb-3 p-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <span class="badge bg-secondary me-2">${cod}</span>
+            <strong class="text-light">${c.criterio}</strong>
+            ${c.orientacion ? `<div class="text-muted small mt-1 fst-italic"><i class="fas fa-info-circle me-1"></i>${c.orientacion}</div>` : ''}
+          </div>
+          <span class="badge bg-warning text-dark fs-6">${Number(c.maxPts).toFixed(2)} pts</span>
+        </div>
+        ${nivelesHtml}
+      </div>
+    `;
+  });
+  
+  container.innerHTML = html;
+}
+
 async function saveTareaOfflineChanges() {
   if (!currentEditingTareaId) return;
   const nombreInput = document.getElementById('edit-tarea-nombre');
   const descInput = document.getElementById('edit-tarea-desc');
+  const rubricaInput = document.getElementById('edit-tarea-rubrica');
   
   const nombre = (nombreInput ? nombreInput.value : '').trim();
   let desc = (descInput ? descInput.value : '').trim();
+  const rubricaText = (rubricaInput ? rubricaInput.value : '').trim();
   
   if (!nombre) {
     showAdminToast('⚠️', 'El título de la tarea no puede estar vacío', 'warning');
@@ -868,6 +1194,11 @@ async function saveTareaOfflineChanges() {
     desc = desc.replace(/\r\n/g, '\n').replace(/\n/g, '<br>');
   }
   
+  let parsedRubrica = null;
+  if (rubricaText) {
+    parsedRubrica = parseRubricaInput(rubricaText);
+  }
+  
   const saveBtn = document.getElementById('btn-save-tarea-offline');
   const originalHtml = saveBtn ? saveBtn.innerHTML : '';
   if (saveBtn) {
@@ -877,10 +1208,20 @@ async function saveTareaOfflineChanges() {
   
   try {
     if (!claseActual.tareasOfflineConfig) claseActual.tareasOfflineConfig = {};
-    claseActual.tareasOfflineConfig[String(currentEditingTareaId)] = {
+    const taskConfig = {
       nombre: nombre,
       desc: desc
     };
+    
+    if (parsedRubrica && parsedRubrica.length > 0) {
+      taskConfig.rubricaDocente = parsedRubrica;
+      taskConfig.rubricaRaw = rubricaText;
+    } else if (rubricaText === '') {
+      taskConfig.rubricaDocente = [];
+      taskConfig.rubricaRaw = '';
+    }
+    
+    claseActual.tareasOfflineConfig[String(currentEditingTareaId)] = taskConfig;
     
     await fb.updateDoc(fb.doc(db, 'clases', claseId), {
       tareasOfflineConfig: claseActual.tareasOfflineConfig
@@ -920,7 +1261,7 @@ async function resetTareaOfflineOriginal() {
   const orig = (window._ORIGINAL_BLOQUES || []).find(b => b.id === currentEditingTareaId);
   if (!orig) return;
   
-  if (!confirm(`¿Restablecer el título y descripción originales para "${orig.nombre}"?`)) {
+  if (!confirm(`¿Restablecer el título, descripción y rúbrica originales para "${orig.nombre}"?`)) {
     return;
   }
   

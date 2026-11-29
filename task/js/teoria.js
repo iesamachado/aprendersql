@@ -48,7 +48,9 @@ async function loadTeoria() {
           bloqueData = {
             ...bloqueData,
             nombre: custom.nombre !== undefined ? custom.nombre : bloqueData.nombre,
-            desc: custom.desc !== undefined ? custom.desc : bloqueData.desc
+            desc: custom.desc !== undefined ? custom.desc : bloqueData.desc,
+            rubricaDocente: custom.rubricaDocente !== undefined ? custom.rubricaDocente : bloqueData.rubricaDocente,
+            rubricaRaw: custom.rubricaRaw !== undefined ? custom.rubricaRaw : bloqueData.rubricaRaw
           };
         }
       }
@@ -61,13 +63,92 @@ async function loadTeoria() {
   
   // Si es una tarea offline (no tiene archivo de teoría propio)
   if (bloqueData.tipo === 'tarea') {
+    let rubricaHtml = '';
+    if (bloqueData.rubricaDocente && bloqueData.rubricaDocente.length > 0) {
+      const isStructured = typeof bloqueData.rubricaDocente[0] === 'object';
+      let rubricaBody = '';
+      if (isStructured) {
+        let lastB = null;
+        rubricaBody = bloqueData.rubricaDocente.map((c, idx) => {
+          let bHeader = '';
+          if (c.bloque && c.bloque !== lastB) {
+            lastB = c.bloque;
+            bHeader = `<div class="bg-primary bg-opacity-25 text-info fw-bold px-3 py-2 rounded mt-3 mb-2 border border-primary border-opacity-25"><i class="fas fa-layer-group me-2"></i>${c.bloque}</div>`;
+          }
+          const cod = c.codigo || `C${idx + 1}`;
+          let nivelesHtml = '';
+          if (c.niveles && c.niveles.length > 0) {
+            nivelesHtml = `
+              <div class="row row-cols-1 row-cols-md-4 g-2 mt-2">
+                ${c.niveles.map(n => {
+                  let badgeColor = 'bg-secondary';
+                  const nl = n.nombre.toLowerCase();
+                  if (nl.includes('mal')) badgeColor = 'bg-danger';
+                  else if (nl.includes('reg')) badgeColor = 'bg-warning text-dark';
+                  else if (nl.includes('muy') || nl.includes('excel')) badgeColor = 'bg-success';
+                  else if (nl.includes('bien') || nl.includes('logrado')) badgeColor = 'bg-info text-dark';
+                  return `
+                    <div class="col">
+                      <div class="p-2 rounded border border-secondary bg-dark bg-opacity-50 h-100" style="font-size: 0.85rem;">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                          <span class="badge ${badgeColor}">${n.nombre}</span>
+                          <span class="fw-bold text-light">${Number(n.pts).toFixed(2)} pts</span>
+                        </div>
+                        <div class="text-light opacity-75">${n.desc || '—'}</div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `;
+          }
+          return `
+            ${bHeader}
+            <div class="card bg-black border-secondary mb-3 p-3">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <span class="badge bg-secondary me-2">${cod}</span>
+                  <strong class="text-light">${c.criterio}</strong>
+                  ${c.orientacion ? `<div class="text-muted small mt-1 fst-italic"><i class="fas fa-info-circle me-1"></i>${c.orientacion}</div>` : ''}
+                </div>
+                <span class="badge bg-warning text-dark fs-6">${Number(c.maxPts).toFixed(2)} pts</span>
+              </div>
+              ${nivelesHtml}
+            </div>
+          `;
+        }).join('');
+      } else {
+        rubricaBody = `
+          <ul class="list-group list-group-flush bg-transparent">
+            ${bloqueData.rubricaDocente.map(r => `<li class="list-group-item bg-transparent text-light border-secondary"><i class="fas fa-check-circle text-warning me-2"></i>${r}</li>`).join('')}
+          </ul>
+        `;
+      }
+      
+      rubricaHtml = `
+        <div class="card bg-black text-light border-warning mt-4 shadow">
+          <div class="card-header bg-warning bg-opacity-10 border-warning text-warning fw-bold d-flex justify-content-between align-items-center py-3">
+            <span><i class="fas fa-clipboard-check me-2"></i>Rúbrica de Evaluación de la Tarea</span>
+            <span class="badge bg-warning text-dark fs-6">10,00 Puntos</span>
+          </div>
+          <div class="card-body p-4">
+            ${rubricaBody}
+          </div>
+        </div>
+      `;
+    }
+
     document.getElementById('teoria-wrapper').innerHTML = `
       <div class="container-fluid py-2">
-        <div class="card bg-black text-light border-secondary">
+        <div class="card bg-black text-light border-secondary mb-4 shadow">
+          <div class="card-header bg-dark border-secondary text-info fw-bold py-3">
+            <i class="fas fa-tasks me-2"></i>Instrucciones y Enunciado
+          </div>
           <div class="card-body fs-5 px-md-5 py-md-4" style="line-height: 1.6;">
             ${bloqueData.desc}
           </div>
         </div>
+        ${rubricaHtml}
       </div>
     `;
     return;
