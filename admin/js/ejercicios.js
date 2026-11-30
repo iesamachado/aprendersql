@@ -4,7 +4,7 @@ import {
   adaptSqlScriptForSqlite, 
   adaptSqlForSqlite, 
   compareResults 
-} from '../../js/sql-engine-utils.js?v=5';
+} from '../../js/sql-engine-utils.js?v=6';
 
 
 const { db, user, userDoc, fb } = await initAdminPage();

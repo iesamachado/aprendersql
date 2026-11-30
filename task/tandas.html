@@ -85,5 +85,30 @@
     </div>
   </div>
 </div>
+
+<!-- Modal Rúbrica Alumno -->
+<div class="modal fade" id="modal-student-rubrica" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content" style="background:#0f172a; border-color:#334155;">
+      <div class="modal-header border-bottom border-secondary">
+        <div>
+          <h5 class="modal-title text-info mb-1"><i class="fas fa-clipboard-check me-2"></i>Rúbrica de Evaluación</h5>
+          <div class="text-secondary small" id="student-rubrica-tarea-nombre">Tarea</div>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-3" id="student-rubrica-body">
+        <div class="p-4 text-center text-muted"><i class="fas fa-spinner fa-spin"></i> Cargando rúbrica...</div>
+      </div>
+      <div class="modal-footer border-top border-secondary d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+          <span class="text-secondary small">Calificación obtenida:</span>
+          <span class="badge fs-5 bg-primary px-3 py-2" id="student-rubrica-total-badge">-- / 10 pts</span>
+        </div>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
 </body>
 </html>

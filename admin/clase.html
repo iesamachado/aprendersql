@@ -63,6 +63,44 @@
       padding-right: 4px !important;
       font-variant-numeric: tabular-nums;
     }
+
+    /* Estilos mejorados y de alta visibilidad para tarjetas de rúbrica */
+    .rubrica-level-card {
+      position: relative;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1.5px solid rgba(255, 255, 255, 0.12) !important;
+      background: rgba(15, 23, 42, 0.6) !important;
+      border-radius: 8px;
+    }
+    .rubrica-level-card:hover {
+      border-color: rgba(13, 202, 240, 0.5) !important;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    .rubrica-level-card.selected {
+      border: 2.5px solid #0dcaf0 !important;
+      background: linear-gradient(145deg, rgba(13, 110, 253, 0.35), rgba(13, 202, 240, 0.18)) !important;
+      box-shadow: 0 0 16px rgba(13, 202, 240, 0.55), inset 0 0 10px rgba(13, 202, 240, 0.2) !important;
+      transform: translateY(-2px) scale(1.02);
+      z-index: 2;
+    }
+    .rubrica-check-badge {
+      display: none;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #0dcaf0;
+      background: rgba(13, 202, 240, 0.18);
+      border: 1px solid rgba(13, 202, 240, 0.5);
+      padding: 1px 6px;
+      border-radius: 4px;
+      text-shadow: 0 0 6px rgba(13, 202, 240, 0.5);
+    }
+    .rubrica-level-card.selected .rubrica-check-badge {
+      display: inline-flex;
+      align-items: center;
+    }
   </style>
 <script src="../js/theme-switcher.js"></script>
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -125,10 +163,10 @@
           <div class="table-responsive">
             <table class="table table-dark table-sm mb-0 table-hover align-middle">
               <thead>
-                <tr><th>Alumno</th><th>Puntos</th><th>Progreso</th><th>Acciones</th></tr>
+                <tr><th>Alumno</th><th>Gremio</th><th>Puntos</th><th>Progreso</th><th>Acciones</th></tr>
               </thead>
               <tbody id="clase-detalle-alumnos">
-                <tr><td colspan="4" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando...</td></tr>
+                <tr><td colspan="5" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando...</td></tr>
               </tbody>
             </table>
           </div>
@@ -390,6 +428,64 @@
   </div>
 </div>
 
+<!-- Modal Editar Alumno (Nombre y Apellidos separados) -->
+<div class="modal fade" id="modal-edit-alumno" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content bg-dark text-light border-primary">
+      <div class="modal-header bg-primary bg-opacity-10 border-primary">
+        <h5 class="modal-title text-primary"><i class="fas fa-user-edit me-2"></i>Editar Datos del Alumno</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-alumno-uid">
+        
+        <div class="mb-3">
+          <label class="form-label text-light small fw-bold">Correo Electrónico:</label>
+          <input type="text" id="edit-alumno-email" class="form-control dark-input bg-black opacity-75 text-muted" readonly>
+        </div>
+        
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            <label for="edit-alumno-nombre" class="form-label text-light small fw-bold">
+              Nombre de Pila:
+            </label>
+            <input type="text" id="edit-alumno-nombre" class="form-control dark-input text-white" placeholder="Ej: Axel Gabriel">
+            <div class="form-text text-muted" style="font-size:0.75rem;">Nombre propio del alumno.</div>
+          </div>
+          <div class="col-md-6">
+            <label for="edit-alumno-apellidos" class="form-label text-light small fw-bold">
+              Apellidos:
+            </label>
+            <input type="text" id="edit-alumno-apellidos" class="form-control dark-input text-white" placeholder="Ej: Balme Villagómez">
+            <div class="form-text text-muted" style="font-size:0.75rem;">Primer y segundo apellido.</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label text-light small fw-bold">Gremio / Facción:</label>
+          <div id="edit-alumno-gremio-badge" class="p-2 rounded bg-black border border-secondary text-light small d-flex align-items-center gap-2">
+            <span id="edit-alumno-gremio-icon">🛡️</span>
+            <span id="edit-alumno-gremio-name">Sin gremio</span>
+          </div>
+        </div>
+
+        <div class="alert alert-info py-2 px-3 small border-info bg-opacity-10 d-flex align-items-center gap-2">
+          <i class="fas fa-info-circle text-info fs-5"></i>
+          <div>
+            Separar nombre y apellidos permite ordenar la lista y el cuaderno docente alfabéticamente tanto por apellidos como por nombre.
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-secondary">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary fw-bold" onclick="window._saveAlumnoEdit()">
+          <i class="fas fa-save me-1"></i>Guardar Cambios
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Modal Sincronizar Classroom -->
 <div class="modal fade" id="classroom-sync-modal" tabindex="-1">
   <div class="modal-dialog">
@@ -615,6 +711,7 @@
               <div id="rubrica-alumno-name" class="text-light opacity-75 small mt-1"></div>
             </div>
             <div class="d-flex align-items-center gap-2">
+              <div id="rubrica-modal-vis-container"></div>
               <span class="text-secondary small d-none d-sm-inline">Puntuación Total:</span>
               <span id="rubrica-total-display-badge" class="badge fs-5 bg-primary px-3 py-2">0.00 / 10 pts</span>
             </div>

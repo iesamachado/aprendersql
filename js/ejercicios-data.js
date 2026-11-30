@@ -172,12 +172,117 @@ const BLOQUES = [
 
   // --- TAREAS OFFLINE (Módulo 0372) ---
   { 
-    id: 110, tipo: "tarea", nombre: "Tema 2: Tarea - 5 Diagramas E-R", modulo: "0372", curso: "1º ASIR", ra: "2", implementado: true, 
-    desc: "Selecciona 5 de los 9 enunciados finales del tema. Extrae las entidades, atributos y relaciones (con cardinalidades). Dibuja los Diagramas E-R (en draw.io o similar) y entrégalos en un PDF.",
+    id: 110, tipo: "tarea", nombre: "Tema 2: Tarea - 3 Diagramas E-R", modulo: "0372", curso: "1º ASIR", ra: "2", implementado: true, 
+    desc: "Selecciona 3 de los 9 enunciados finales del tema. Extrae las entidades, atributos y relaciones (con cardinalidades). Dibuja los Diagramas E-R (en draw.io o similar) y entrégalos en un único documento PDF.",
     rubricaDocente: [
-      "Entidades y Atributos (3 pts): Identificación correcta, claves principales definidas.",
-      "Relaciones (4 pts): Identificación de verbos lógicos entre entidades.",
-      "Cardinalidad (3 pts): Lógica correcta en las cardinalidades (1:1, 1:N, N:M) y participación total/parcial."
+      {
+        bloque: "Ejercicio 1 (3,33 pts)",
+        codigo: "E1.1",
+        criterio: "Entidades y Atributos",
+        maxPts: 1.0,
+        orientacion: "Identifica las entidades del enunciado, atributos requeridos y subraya la clave primaria (PK).",
+        niveles: [
+          { nombre: "Mal", pts: 0.20, desc: "Entidades confusas, faltan atributos esenciales o no define clave primaria." },
+          { nombre: "Regular", pts: 0.60, desc: "Identifica entidades pero faltan atributos secundarios o la clave primaria elegida es dudosa/incompleta." },
+          { nombre: "Bien", pts: 1.00, desc: "Entidades y atributos identificados correctamente, con clave primaria adecuada y subrayada." }
+        ]
+      },
+      {
+        bloque: "Ejercicio 1 (3,33 pts)",
+        codigo: "E1.2",
+        criterio: "Relaciones semánticas",
+        maxPts: 1.0,
+        orientacion: "Representa las asociaciones entre entidades mediante rombos con verbos claros en minúscula.",
+        niveles: [
+          { nombre: "Mal", pts: 0.20, desc: "Faltan relaciones clave, conecta entidades sin rombo o usa nombres incorrectos." },
+          { nombre: "Regular", pts: 0.60, desc: "Relaciones presentes pero algunas mal orientadas o verbos poco descriptivos." },
+          { nombre: "Bien", pts: 1.00, desc: "Todas las relaciones identificadas correctamente con rombos y verbos significativos." }
+        ]
+      },
+      {
+        bloque: "Ejercicio 1 (3,33 pts)",
+        codigo: "E1.3",
+        criterio: "Cardinalidades y Participación",
+        maxPts: 1.33,
+        orientacion: "Determina las cardinalidades máximas (1:1, 1:N, N:M) y la participación (mínimas 0 ó 1).",
+        niveles: [
+          { nombre: "Mal", pts: 0.30, desc: "Cardinalidades erróneas o invertidas en la mayoría de relaciones." },
+          { nombre: "Regular", pts: 0.80, desc: "Cardinalidades máximas correctas pero fallos en cardinalidades mínimas/participación." },
+          { nombre: "Bien", pts: 1.33, desc: "Lógica de cardinalidades impecable (1:1, 1:N, N:M) y participación coherente con el enunciado." }
+        ]
+      },
+      {
+        bloque: "Ejercicio 2 (3,33 pts)",
+        codigo: "E2.1",
+        criterio: "Entidades y Atributos",
+        maxPts: 1.0,
+        orientacion: "Identifica las entidades del enunciado, atributos requeridos y subraya la clave primaria (PK).",
+        niveles: [
+          { nombre: "Mal", pts: 0.20, desc: "Entidades confusas, faltan atributos esenciales o no define clave primaria." },
+          { nombre: "Regular", pts: 0.60, desc: "Identifica entidades pero faltan atributos secundarios o la clave primaria elegida es dudosa/incompleta." },
+          { nombre: "Bien", pts: 1.00, desc: "Entidades y atributos identificados correctamente, con clave primaria adecuada y subrayada." }
+        ]
+      },
+      {
+        bloque: "Ejercicio 2 (3,33 pts)",
+        codigo: "E2.2",
+        criterio: "Relaciones semánticas",
+        maxPts: 1.0,
+        orientacion: "Representa las asociaciones entre entidades mediante rombos con verbos claros en minúscula.",
+        niveles: [
+          { nombre: "Mal", pts: 0.20, desc: "Faltan relaciones clave, conecta entidades sin rombo o usa nombres incorrectos." },
+          { nombre: "Regular", pts: 0.60, desc: "Relaciones presentes pero algunas mal orientadas o verbos poco descriptivos." },
+          { nombre: "Bien", pts: 1.00, desc: "Todas las relaciones identificadas correctamente con rombos y verbos significativos." }
+        ]
+      },
+      {
+        bloque: "Ejercicio 2 (3,33 pts)",
+        codigo: "E2.3",
+        criterio: "Cardinalidades y Participación",
+        maxPts: 1.33,
+        orientacion: "Determina las cardinalidades máximas (1:1, 1:N, N:M) y la participación (mínimas 0 ó 1).",
+        niveles: [
+          { nombre: "Mal", pts: 0.30, desc: "Cardinalidades erróneas o invertidas en la mayoría de relaciones." },
+          { nombre: "Regular", pts: 0.80, desc: "Cardinalidades máximas correctas pero fallos en cardinalidades mínimas/participación." },
+          { nombre: "Bien", pts: 1.33, desc: "Lógica de cardinalidades impecable (1:1, 1:N, N:M) y participación coherente con el enunciado." }
+        ]
+      },
+      {
+        bloque: "Ejercicio 3 (3,34 pts)",
+        codigo: "E3.1",
+        criterio: "Entidades y Atributos",
+        maxPts: 1.0,
+        orientacion: "Identifica las entidades del enunciado, atributos requeridos y subraya la clave primaria (PK).",
+        niveles: [
+          { nombre: "Mal", pts: 0.20, desc: "Entidades confusas, faltan atributos esenciales o no define clave primaria." },
+          { nombre: "Regular", pts: 0.60, desc: "Identifica entidades pero faltan atributos secundarios o la clave primaria elegida es dudosa/incompleta." },
+          { nombre: "Bien", pts: 1.00, desc: "Entidades y atributos identificados correctamente, con clave primaria adecuada y subrayada." }
+        ]
+      },
+      {
+        bloque: "Ejercicio 3 (3,34 pts)",
+        codigo: "E3.2",
+        criterio: "Relaciones semánticas",
+        maxPts: 1.0,
+        orientacion: "Representa las asociaciones entre entidades mediante rombos con verbos claros en minúscula.",
+        niveles: [
+          { nombre: "Mal", pts: 0.20, desc: "Faltan relaciones clave, conecta entidades sin rombo o usa nombres incorrectos." },
+          { nombre: "Regular", pts: 0.60, desc: "Relaciones presentes pero algunas mal orientadas o verbos poco descriptivos." },
+          { nombre: "Bien", pts: 1.00, desc: "Todas las relaciones identificadas correctamente con rombos y verbos significativos." }
+        ]
+      },
+      {
+        bloque: "Ejercicio 3 (3,34 pts)",
+        codigo: "E3.3",
+        criterio: "Cardinalidades y Participación",
+        maxPts: 1.34,
+        orientacion: "Determina las cardinalidades máximas (1:1, 1:N, N:M) y la participación (mínimas 0 ó 1).",
+        niveles: [
+          { nombre: "Mal", pts: 0.30, desc: "Cardinalidades erróneas o invertidas en la mayoría de relaciones." },
+          { nombre: "Regular", pts: 0.80, desc: "Cardinalidades máximas correctas pero fallos en cardinalidades mínimas/participación." },
+          { nombre: "Bien", pts: 1.34, desc: "Lógica de cardinalidades impecable (1:1, 1:N, N:M) y participación coherente con el enunciado." }
+        ]
+      }
     ]
   },
   { 
@@ -214,12 +319,116 @@ const BLOQUES = [
   },
   { 
     id: 111, tipo: "tarea", nombre: "Tema 2: Tarea - Paso a Tablas (Modelo Relacional)", modulo: "0372", curso: "1º ASIR", ra: "2", implementado: true, 
-    desc: "Partiendo de tus 5 Diagramas E-R anteriores (corrigiendo los fallos comentados), aplica las reglas de transformación al Modelo Relacional. Entrega el esquema lógico completo de cada ejercicio.",
+    desc: "Partiendo de tus 3 Diagramas E-R anteriores (corrigiendo los fallos comentados), aplica las reglas de transformación al Modelo Relacional. Entrega el esquema lógico completo de cada uno de los 3 ejercicios.",
     rubricaDocente: [
-      "Transformación 1:N (3 pts): Propagación correcta de claves primarias a foráneas.",
-      "Transformación N:M (3 pts): Creación correcta de tablas intermedias con PK compuestas.",
-      "Evolución (2 pts): Aplicó las correcciones del feedback anterior de los E-R.",
-      "Normalización (2 pts): Esbozo de tipos de datos lógicos y tablas en 3FN."
+      {
+        bloque: "Ejercicio 1 (3,33 pts)",
+        codigo: "T1.1",
+        criterio: "Entidades y Claves Primarias (PK)",
+        maxPts: 1.0,
+        orientacion: "Transformación de entidades en tablas con sus atributos y clave primaria (PK) subrayada continua.",
+        niveles: [
+          { nombre: "Mal", pts: 0.20, desc: "Olvida entidades, asigna claves primarias erróneas o no subraya la PK." },
+          { nombre: "Regular", pts: 0.60, desc: "Tablas creadas pero faltan atributos o la clave primaria elegida es dudosa/incompleta." },
+          { nombre: "Bien", pts: 1.00, desc: "Transformación correcta de entidades a tablas con claves primarias adecuadas y subrayadas." }
+        ]
+      },
+      {
+        bloque: "Ejercicio 1 (3,33 pts)",
+        codigo: "T1.2",
+        criterio: "Transformación de Relaciones 1:N (Claves Foráneas - FK)",
+        maxPts: 1.0,
+        orientacion: "Propagación de la clave primaria del lado 1 a la tabla del lado N como clave foránea (FK subrayada discontinuo).",
+        niveles: [
+          { nombre: "Mal", pts: 0.20, desc: "Propagación invertida (de N a 1) o no incluye la clave foránea." },
+          { nombre: "Regular", pts: 0.60, desc: "Propaga la clave pero no marca la FK o duplica campos innecesariamente." },
+          { nombre: "Bien", pts: 1.00, desc: "Propagación impecable de la PK al lado N, debidamente identificada como FK." }
+        ]
+      },
+      {
+        bloque: "Ejercicio 1 (3,33 pts)",
+        codigo: "T1.3",
+        criterio: "Transformación de Relaciones N:M",
+        maxPts: 1.33,
+        orientacion: "Creación de tabla intermedia/puente con clave primaria compuesta (ambas FKs) y atributos propios de la relación.",
+        niveles: [
+          { nombre: "Mal", pts: 0.30, desc: "No crea tabla intermedia para relaciones N:M o pierde la clave compuesta." },
+          { nombre: "Regular", pts: 0.80, desc: "Crea la tabla intermedia pero omite atributos de la relación o la PK no es compuesta." },
+          { nombre: "Bien", pts: 1.33, desc: "Tabla intermedia perfectamente definida con clave primaria compuesta (FK1 + FK2) y sus atributos." }
+        ]
+      },
+      {
+        bloque: "Ejercicio 2 (3,33 pts)",
+        codigo: "T2.1",
+        criterio: "Entidades y Claves Primarias (PK)",
+        maxPts: 1.0,
+        orientacion: "Transformación de entidades en tablas con sus atributos y clave primaria (PK) subrayada continua.",
+        niveles: [
+          { nombre: "Mal", pts: 0.20, desc: "Olvida entidades, asigna claves primarias erróneas o no subraya la PK." },
+          { nombre: "Regular", pts: 0.60, desc: "Tablas creadas pero faltan atributos o la clave primaria elegida es dudosa/incompleta." },
+          { nombre: "Bien", pts: 1.00, desc: "Transformación correcta de entidades a tablas con claves primarias adecuadas y subrayadas." }
+        ]
+      },
+      {
+        bloque: "Ejercicio 2 (3,33 pts)",
+        codigo: "T2.2",
+        criterio: "Transformación de Relaciones 1:N (Claves Foráneas - FK)",
+        maxPts: 1.0,
+        orientacion: "Propagación de la clave primaria del lado 1 a la tabla del lado N como clave foránea (FK subrayada discontinuo).",
+        niveles: [
+          { nombre: "Mal", pts: 0.20, desc: "Propagación invertida (de N a 1) o no incluye la clave foránea." },
+          { nombre: "Regular", pts: 0.60, desc: "Propaga la clave pero no marca la FK o duplica campos innecesariamente." },
+          { nombre: "Bien", pts: 1.00, desc: "Propagación impecable de la PK al lado N, debidamente identificada como FK." }
+        ]
+      },
+      {
+        bloque: "Ejercicio 2 (3,33 pts)",
+        codigo: "T2.3",
+        criterio: "Transformación de Relaciones N:M",
+        maxPts: 1.33,
+        orientacion: "Creación de tabla intermedia/puente con clave primaria compuesta (ambas FKs) y atributos propios de la relación.",
+        niveles: [
+          { nombre: "Mal", pts: 0.30, desc: "No crea tabla intermedia para relaciones N:M o pierde la clave compuesta." },
+          { nombre: "Regular", pts: 0.80, desc: "Crea la tabla intermedia pero omite atributos de la relación o la PK no es compuesta." },
+          { nombre: "Bien", pts: 1.33, desc: "Tabla intermedia perfectamente definida con clave primaria compuesta (FK1 + FK2) y sus atributos." }
+        ]
+      },
+      {
+        bloque: "Ejercicio 3 (3,34 pts)",
+        codigo: "T3.1",
+        criterio: "Entidades y Claves Primarias (PK)",
+        maxPts: 1.0,
+        orientacion: "Transformación de entidades en tablas con sus atributos y clave primaria (PK) subrayada continua.",
+        niveles: [
+          { nombre: "Mal", pts: 0.20, desc: "Olvida entidades, asigna claves primarias erróneas o no subraya la PK." },
+          { nombre: "Regular", pts: 0.60, desc: "Tablas creadas pero faltan atributos o la clave primaria elegida es dudosa/incompleta." },
+          { nombre: "Bien", pts: 1.00, desc: "Transformación correcta de entidades a tablas con claves primarias adecuadas y subrayadas." }
+        ]
+      },
+      {
+        bloque: "Ejercicio 3 (3,34 pts)",
+        codigo: "T3.2",
+        criterio: "Transformación de Relaciones 1:N (Claves Foráneas - FK)",
+        maxPts: 1.0,
+        orientacion: "Propagación de la clave primaria del lado 1 a la tabla del lado N como clave foránea (FK subrayada discontinuo).",
+        niveles: [
+          { nombre: "Mal", pts: 0.20, desc: "Propagación invertida (de N a 1) o no incluye la clave foránea." },
+          { nombre: "Regular", pts: 0.60, desc: "Propaga la clave pero no marca la FK o duplica campos innecesariamente." },
+          { nombre: "Bien", pts: 1.00, desc: "Propagación impecable de la PK al lado N, debidamente identificada como FK." }
+        ]
+      },
+      {
+        bloque: "Ejercicio 3 (3,34 pts)",
+        codigo: "T3.3",
+        criterio: "Transformación de Relaciones N:M",
+        maxPts: 1.34,
+        orientacion: "Creación de tabla intermedia/puente con clave primaria compuesta (ambas FKs) y atributos propios de la relación.",
+        niveles: [
+          { nombre: "Mal", pts: 0.30, desc: "No crea tabla intermedia para relaciones N:M o pierde la clave compuesta." },
+          { nombre: "Regular", pts: 0.80, desc: "Crea la tabla intermedia pero omite atributos de la relación o la PK no es compuesta." },
+          { nombre: "Bien", pts: 1.34, desc: "Tabla intermedia perfectamente definida con clave primaria compuesta (FK1 + FK2) y sus atributos." }
+        ]
+      }
     ]
   },
   { 

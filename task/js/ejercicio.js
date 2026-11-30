@@ -4,18 +4,40 @@ import {
   registerCustomFunctions, 
   adaptSqlScriptForSqlite, 
   adaptSqlForSqlite, 
-  compareResults 
-} from '../../js/sql-engine-utils.js?v=5';
+  compareResults,
+  compareAlter,
+  hasSqlSyntaxTypos
+} from '../../js/sql-engine-utils.js?v=6';
 
 
 let user, userDoc, db, fb;
 let currentClase = null;
 let currentClaseId = null;
 let currentTanda = null;
+let currentTandaRestarts = 0;
 let currentModo = 'practica'; // o 'examen'
 let currentEjercicios = [];
 let currentDatabaseName = '';
 let currentExId = null;
+
+function getSafeTandaKey(tandaId) {
+  if (!tandaId) return 'default_tanda';
+  return String(tandaId)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9_-]/g, '_')
+    .toLowerCase();
+}
+
+function calculateTandaXP(basePts, restartCount) {
+  if (!restartCount || restartCount <= 0) return basePts;
+  let pts = basePts;
+  for (let i = 0; i < restartCount; i++) {
+    pts = Math.floor(pts / 2);
+    if (pts <= 0) return 0;
+  }
+  return pts;
+}
 
 let isExamSubmitted = false;
 let isConfirmingSubmit = false;
@@ -161,11 +183,33 @@ async function initEditorPage() {
     } catch(e) { console.error('Error cargando examen previo:', e); }
   }
 
+  // Calcular reinicios previos de esta tanda para reducción progresiva de XP
+  const safeTandaKey = getSafeTandaKey(currentTanda);
+  currentTandaRestarts = 0;
+  if (userDoc?.tandasReinicios && typeof userDoc.tandasReinicios[safeTandaKey] === 'number') {
+    currentTandaRestarts = userDoc.tandasReinicios[safeTandaKey];
+  } else if (userDoc?.rol === 'alumno') {
+    try {
+      const qSnap = fb.query(
+        fb.collection(db, 'usuarios', user.uid, 'examenes'),
+        fb.where('tandaId', '==', currentTanda),
+        fb.where('tipoRegistro', '==', 'practica')
+      );
+      const snap = await fb.getDocs(qSnap);
+      currentTandaRestarts = snap.size;
+      if (!userDoc.tandasReinicios) userDoc.tandasReinicios = {};
+      userDoc.tandasReinicios[safeTandaKey] = currentTandaRestarts;
+    } catch (e) {
+      currentTandaRestarts = 0;
+    }
+  }
+
   // El reinicio SOLO está disponible en modo práctica
   const btnReiniciar = document.getElementById('btn-reiniciar-tanda');
   if (btnReiniciar) {
     if (currentModo === 'practica') {
       btnReiniciar.style.display = 'inline-block';
+      btnReiniciar.disabled = true; // Se activará en updateProgressUI si la tanda está 100% completada
       const btnReiniciarText = document.getElementById('btn-reiniciar-tanda-text');
       if (btnReiniciarText) btnReiniciarText.textContent = 'Reiniciar Tanda';
       btnReiniciar.onclick = reiniciarTandaPractica;
@@ -204,10 +248,26 @@ async function initEditorPage() {
 }
 
 async function reiniciarTandaPractica() {
-  const tieneProgreso = currentEjercicios.some(e => e._superado);
-  const msg = tieneProgreso
-    ? '¿Deseas volver a iniciar esta tanda de práctica desde cero? Tu progreso anterior quedará guardado en tu historial.'
-    : '¿Deseas reiniciar esta tanda de ejercicios de práctica?';
+  const isAlumno = userDoc?.rol === 'alumno';
+  const completados = currentEjercicios.filter(e => e._superado).length;
+  const total = currentEjercicios.length;
+  const isComplete = total > 0 && completados === total;
+
+  if (isAlumno && !isComplete) {
+    alert(`Solo puedes reiniciar la tanda cuando la hayas completado al 100% (${completados}/${total} ejercicios completados).`);
+    return;
+  }
+
+  const nextRestarts = currentTandaRestarts + 1;
+  const nextXP = calculateTandaXP(10, nextRestarts);
+  const tieneProgreso = completados > 0;
+  const msg = isAlumno
+    ? (nextXP > 0
+        ? `¿Deseas volver a iniciar esta tanda desde cero? Al ser el reinicio #${nextRestarts}, la experiencia que ganarás por ejercicio se reducirá a la mitad (+${nextXP} XP por ejercicio).`
+        : `¿Deseas volver a iniciar esta tanda desde cero? Al haber completado esta tanda varias veces, este nuevo intento otorgará 0 XP.`)
+    : (tieneProgreso
+        ? '¿Deseas volver a iniciar esta tanda de práctica desde cero? Tu progreso anterior quedará guardado en tu historial.'
+        : '¿Deseas reiniciar esta tanda de ejercicios de práctica?');
 
   if (!confirm(msg)) return;
 
@@ -267,6 +327,20 @@ async function reiniciarTandaPractica() {
       } catch (eIntentos) {
         console.warn('intentos_tandas no disponible en cloud:', eIntentos?.message);
       }
+
+      // 1.5. Incrementar y persistir contador de reinicios de esta tanda
+      const safeKey = getSafeTandaKey(currentTanda);
+      currentTandaRestarts++;
+      if (!userDoc.tandasReinicios) userDoc.tandasReinicios = {};
+      userDoc.tandasReinicios[safeKey] = currentTandaRestarts;
+
+      try {
+        await fb.setDoc(fb.doc(db, 'usuarios', user.uid), {
+          tandasReinicios: userDoc.tandasReinicios
+        }, { merge: true });
+      } catch (eDoc) {
+        console.warn('Error guardando tandasReinicios en usuarios:', eDoc?.message);
+      }
     }
 
     // 2. Limpiar superado y respuesta_sql en Firestore para los ejercicios de esta tanda
@@ -313,12 +387,14 @@ async function reiniciarTandaPractica() {
       await loadExercise(currentEjercicios[0].id);
     }
 
-    showToast('🔄', 'Tanda reiniciada. Se ha registrado tu progreso anterior en el historial.', 'success');
+    const nextXP = calculateTandaXP(10, currentTandaRestarts);
+    const xpMsg = nextXP > 0 ? `XP por ejercicio ahora: +${nextXP} XP` : 'Límite de XP alcanzado (0 XP)';
+    showToast('🔄', `Tanda reiniciada (intento #${currentTandaRestarts + 1}). ${xpMsg}.`, 'success');
   } catch (err) {
     console.error('Error al reiniciar tanda:', err);
     alert('Error al reiniciar la tanda: ' + err.message);
   } finally {
-    if (btnReiniciar) btnReiniciar.disabled = false;
+    // El estado disabled del botón lo actualiza updateProgressUI
   }
 }
 
@@ -367,7 +443,29 @@ async function updateProgressUI() {
 
   const total = currentEjercicios.length;
   document.getElementById('tanda-counter').textContent = `${completados}/${total}`;
-  document.getElementById('tanda-progress-bar').style.width = `${(completados/total)*100}%`;
+  document.getElementById('tanda-progress-bar').style.width = `${total > 0 ? (completados/total)*100 : 0}%`;
+
+  const btnReiniciar = document.getElementById('btn-reiniciar-tanda');
+  if (btnReiniciar && currentModo === 'practica') {
+    const isAlumno = userDoc?.rol === 'alumno';
+    const isComplete = total > 0 && completados === total;
+    const canRestart = !isAlumno || isComplete;
+    btnReiniciar.disabled = !canRestart;
+    if (canRestart) {
+      btnReiniciar.classList.remove('opacity-50', 'disabled');
+      btnReiniciar.style.cursor = 'pointer';
+      const nextXP = calculateTandaXP(10, currentTandaRestarts + 1);
+      btnReiniciar.title = isComplete
+        ? (nextXP > 0
+            ? `Tanda completada al 100%. Haz clic para reiniciar (el próximo intento otorgará +${nextXP} XP por ejercicio).`
+            : `Tanda completada al 100%. Haz clic para reiniciar (este nuevo intento otorgará 0 XP).`)
+        : 'Reiniciar tanda de práctica (Modo profesor/admin)';
+    } else {
+      btnReiniciar.classList.add('opacity-50', 'disabled');
+      btnReiniciar.style.cursor = 'not-allowed';
+      btnReiniciar.title = `Debes completar todos los ejercicios de la tanda (${completados}/${total}) para poder reiniciarla.`;
+    }
+  }
   
   const totalPts = userDoc.puntosTotal || 0;
   document.getElementById('puntos-actuales').textContent = totalPts;
@@ -720,6 +818,11 @@ async function runQuery() {
 
   btnRun.disabled = true;
   try {
+    // 0. Detectar errores tipográficos frecuentes en NOT NULL (nou null, no null, not nul...)
+    if (hasSqlSyntaxTypos(query)) {
+      throw new Error("Error de sintaxis: se ha detectado un error tipográfico en la cláusula 'NOT NULL' (ej. 'nou null').");
+    }
+
     // 1. Ejecutar query del alumno
     let resAlumno = [];
     const adaptedQuery = adaptSqlForSqlite(query);
@@ -729,8 +832,16 @@ async function runQuery() {
         resAlumno = [{ columns: ['Resultado'], values: [['Comando ejecutado correctamente']] }];
       } catch (err) {
         if (/^\s*ALTER\s+TABLE\s+\w+\s+(MODIFY|CHANGE|ALTER\s+COLUMN|RENAME\s+COLUMN|ADD\s+(CONSTRAINT|CHECK|FOREIGN\s+KEY|PRIMARY\s+KEY|UNIQUE)|DROP\s+(PRIMARY\s+KEY|FOREIGN\s+KEY|CONSTRAINT|INDEX)|ADD\s+.*,)/i.test(query) || (err.message && err.message.includes('in foreign key definition'))) {
-          resAlumno = [{ columns: ['Resultado', 'Aviso'], values: [['Comando aceptado', 'El comando es válido en MariaDB/MySQL, pero no se modificará la tabla por limitación del motor de SQLite en el navegador.']] }];
-          showToast('⚠️', 'Comando correcto. No se modifica la BD por limitación del motor.', 'warning');
+          // Validar semánticamente contra la solución oficial o sus variaciones
+          const solutions = [ex.query_solucion, ...(ex.variaciones || []).map(v => v.query_solucion)].filter(Boolean);
+          const isAlterValid = solutions.some(sol => compareAlter(query, sol));
+          if (isAlterValid) {
+            resAlumno = [{ columns: ['Resultado', 'Aviso'], values: [['Comando aceptado', 'El comando es válido en MariaDB/MySQL, pero no se modificará la tabla por limitación del motor de SQLite en el navegador.']] }];
+            showToast('⚠️', 'Comando correcto. No se modifica la BD por limitación del motor.', 'warning');
+          } else {
+            window._lastSqlError = true;
+            throw new Error(err.message || 'Error de sintaxis o parámetros incorrectos en la sentencia ALTER TABLE');
+          }
         } else {
           window._lastSqlError = true;
           throw err;
@@ -763,7 +874,14 @@ async function runQuery() {
     
     if (currentModo === 'practica') {
       if (isCorrect) {
-        showFeedback(true, '¡Consulta Correcta!', 'Buen trabajo.');
+        let msgSuccess = 'Buen trabajo.';
+        if (currentTandaRestarts > 0) {
+          const xpGained = calculateTandaXP(ex.puntos || 10, currentTandaRestarts);
+          msgSuccess = xpGained > 0
+            ? `Tanda rejugada (${currentTandaRestarts}ª repetición): +${xpGained} XP conseguidos.`
+            : `Tanda rejugada: Has alcanzado el límite de XP de esta tanda (+0 XP).`;
+        }
+        showFeedback(true, '¡Consulta Correcta!', msgSuccess);
         if (!ex._superado && userDoc.rol === 'alumno') {
           await registerAttempt(true);
           showConfetti();
@@ -842,10 +960,11 @@ window._lastExId = window._lastExId || null;
 
 async function registerAttempt(isSuccess) {
   try {
-    const pts = isSuccess ? 10 : 0; // simplificado
+    const ex = currentEjercicios.find(e => e.id === currentExId);
+    const basePts = ex?.puntos || 10;
+    const pts = isSuccess ? calculateTandaXP(basePts, currentTandaRestarts) : 0;
     const ts = fb.serverTimestamp();
     const queryTxt = sqlEditor.value.trim();
-    const ex = currentEjercicios.find(e => e.id === currentExId);
     
     // Seguimiento para rachas
     if (window._lastExId !== currentExId) {
@@ -898,11 +1017,21 @@ async function registerAttempt(isSuccess) {
       await fb.setDoc(exRef, { superado: true, puntosObtenidos: pts, fecha: ts, respuesta_sql: sqlEditor.value.trim() }, { merge:true });
       
       const incrPts = (userDoc.puntosTotal || 0) + pts;
-      const incrExs = (userDoc.ejerciciosOK || 0) + 1;
+      const incrExs = (userDoc.ejerciciosOK || 0) + (currentTandaRestarts === 0 ? 1 : 0);
       await fb.updateDoc(fb.doc(db, 'usuarios', user.uid), { puntosTotal: incrPts, ejerciciosOK: incrExs });
       
       userDoc.puntosTotal = incrPts; userDoc.ejerciciosOK = incrExs;
       await updateProgressUI(); // refrescar ui
+
+      if (pts > 0) {
+        if (currentTandaRestarts > 0) {
+          showToast('⭐', `¡+${pts} XP conseguidos! (intento #${currentTandaRestarts + 1}, XP reducido al 50%)`, 'success');
+        } else {
+          showToast('⭐', `¡+${pts} XP conseguidos!`, 'success');
+        }
+      } else {
+        showToast('ℹ️', 'Has alcanzado el límite de XP para esta tanda rejugada (+0 XP).', 'info');
+      }
     }
   } catch(e) { console.error('Error registrando intento:', e); }
 }

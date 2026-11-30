@@ -227,9 +227,25 @@ function showFinished(msgOverride) {
   const aciertosNetos = Math.max(0, cRight - (cWrong / 3));
   const nota = (aciertosNetos / examen.preguntas.length) * 10;
   
-  document.getElementById('grade-container').classList.remove('d-none');
+  const gradeContainer = document.getElementById('grade-container');
+  gradeContainer.classList.remove('d-none');
+  const gradeTitle = gradeContainer.querySelector('h5');
+  if (nota < 5) {
+    gradeContainer.classList.replace('border-success', 'border-danger');
+    if (gradeTitle) {
+      gradeTitle.className = 'text-danger mb-2';
+      gradeTitle.innerHTML = '<i class="fas fa-times-circle me-1"></i> Suspenso (0 XP)';
+    }
+    document.getElementById('final-aciertos').innerText = 'Debes obtener al menos un 5.00 para conseguir XP.';
+  } else {
+    gradeContainer.classList.replace('border-danger', 'border-success');
+    if (gradeTitle) {
+      gradeTitle.className = 'text-success mb-2';
+      gradeTitle.innerHTML = '<i class="fas fa-check-circle me-1"></i> ¡Aprobado!';
+    }
+    document.getElementById('final-aciertos').innerText = 'Tu nota de práctica';
+  }
   document.getElementById('final-grade').innerText = nota.toFixed(2);
-  document.getElementById('final-aciertos').innerText = `Tu nota de práctica`;
   
   document.getElementById('stats-summary').style.setProperty('display', 'flex', 'important');
   document.getElementById('stat-correct').innerText = cRight;
@@ -250,7 +266,7 @@ async function procesarGamificacion(nota) {
   const testKey = `${examen.modulo}_${examen.ra}`;
   const practicasRealizadas = userDoc.practicasRealizadas || [];
   
-  let xpGanado = 2; // participation / failing grade
+  let xpGanado = 0; // Suspenso (nota < 5): 0 XP
   if (nota >= 5) {
     if (!practicasRealizadas.includes(testKey)) {
       xpGanado = 5; // pass first time
@@ -306,13 +322,18 @@ async function procesarGamificacion(nota) {
     if (logrosNuevos.length > 0) {
        // Show toast for the first new medal
        const l = logrosNuevos[0];
-       showToast(l.icon, `¡Logro desbloqueado! ${l.name} (+${xpGanado} XP)`, 'success');
+       const xpText = xpGanado > 0 ? ` (+${xpGanado} XP)` : '';
+       showToast(l.icon, `¡Logro desbloqueado! ${l.name}${xpText}`, 'success');
        // If multiple, show extra toast or just let them discover in profile
        if (logrosNuevos.length > 1) {
            setTimeout(() => showToast('🏅', `¡Has desbloqueado ${logrosNuevos.length} logros nuevos!`, 'success'), 3000);
        }
     } else {
-       showToast('⭐', `+${xpGanado} XP por práctica de repaso`, 'success');
+       if (xpGanado > 0) {
+         showToast('⭐', `+${xpGanado} XP por práctica de repaso`, 'success');
+       } else {
+         showToast('⚠️', 'Test de repaso suspenso (nota < 5): no otorga XP. ¡Repasa el tema y vuelve a intentarlo!', 'warning');
+       }
     }
   } catch(e) {
     console.error("Error updating gamification", e);

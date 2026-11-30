@@ -182,6 +182,7 @@ window._showMyGrades = async function() {
     // Fetch manual grades
     const manualSnap = await fb.getDoc(fb.doc(db, 'clases', claseId, 'notas', user.uid));
     const manualGrades = manualSnap.exists() ? manualSnap.data() : {};
+    window.myStudentNotas = manualGrades;
     
     // Fetch tanda grades
     const tandaGrades = {};
@@ -203,6 +204,18 @@ window._showMyGrades = async function() {
       }
     });
 
+    // Fetch completed exercises for practice mode
+    const userExsSnap = await fb.getDocs(fb.collection(db, 'usuarios', user.uid, 'ejercicios')).catch(e => ({ empty: true, docs: [] }));
+    const completedExIds = new Set();
+    if (userExsSnap && !userExsSnap.empty) {
+      userExsSnap.forEach(d => {
+        if (d.data().superado) {
+          completedExIds.add(String(d.id));
+          completedExIds.add(Number(d.id));
+        }
+      });
+    }
+
     // Determine active tasks (similar to gradebook)
     const activeTasks = [];
     const currentTandasIds = claseData.tandasIds || [];
@@ -210,7 +223,66 @@ window._showMyGrades = async function() {
     currentTandasIds.forEach(tId => {
       const [b, bd] = tId.split(':');
       const modo = currentTandasModo[tId] || 'practica';
-      activeTasks.push({ id: `tanda:${tId}`, mappedId: `tanda:${b}:${modo}`, type: 'tanda' });
+      activeTasks.push({ id: `tanda:${tId}`, mappedId: `tanda:${b}:${modo}`, type: 'tanda', b: b, bd: bd, modo: modo });
+    });
+    
+    // Add default web practices for 0372 if not already added
+    if (claseModulo !== '0377') {
+      const webPractices = [
+        { b: '1', ra: 3 },
+        { b: '2', ra: 4 },
+        { b: '3', ra: 4 },
+        { b: '4', ra: 4 }
+      ];
+      webPractices.forEach(wp => {
+        if (!activeTasks.some(t => t.type === 'tanda' && t.b === wp.b && t.modo === 'practica')) {
+          activeTasks.push({
+            id: `tanda:${wp.b}:practica`,
+            mappedId: `tanda:${wp.b}:practica`,
+            type: 'tanda',
+            b: wp.b,
+            bd: null,
+            modo: 'practica'
+          });
+        }
+      });
+    }
+
+    // Calculate grades for web practices
+    activeTasks.forEach(t => {
+      if (t.type === 'tanda' && t.modo === 'practica') {
+        const bNum = parseInt(t.b);
+        let targetExercises = [];
+        if (t.bd) {
+          targetExercises = (window.EJERCICIOS || []).filter(e => e.bloque_id === bNum && (e.bd === t.bd || e.tanda === t.bd));
+        } else {
+          const classBd = (claseData.tandasIds || [])
+            .map(tid => tid.split(':'))
+            .find(([b]) => b === String(bNum))?.[1];
+          if (classBd) {
+            targetExercises = (window.EJERCICIOS || []).filter(e => e.bloque_id === bNum && (e.bd === classBd || e.tanda === classBd));
+          } else {
+            targetExercises = (window.EJERCICIOS || []).filter(e => e.bloque_id === bNum);
+          }
+        }
+        let totalRequired = 15;
+        if (t.bd && targetExercises.length > 0) totalRequired = targetExercises.length;
+
+        let completedCount = 0;
+        if (t.bd || (claseData.tandasIds || []).some(tid => tid.startsWith(`${bNum}:`))) {
+          completedCount = targetExercises.filter(e => completedExIds.has(e.id) || completedExIds.has(String(e.id))).length;
+        } else {
+          completedCount = targetExercises.filter(e => completedExIds.has(e.id) || completedExIds.has(String(e.id))).length;
+        }
+
+        if (completedCount === 0) {
+          tandaGrades[t.id] = null;
+        } else if (completedCount >= totalRequired) {
+          tandaGrades[t.id] = 10;
+        } else {
+          tandaGrades[t.id] = parseFloat(((completedCount / totalRequired) * 10).toFixed(2));
+        }
+      }
     });
     
     const currentBloquesActivos = claseData.bloquesActivos || [];
@@ -221,7 +293,36 @@ window._showMyGrades = async function() {
     }
     
     // Add custom mapped tasks
-      [claseModulo].forEach(mod => {
+    if (curriculum && curriculum['0372'] && curriculum['0372'].mapeo) {
+      const cMapeo = curriculum['0372'].mapeo;
+      const defaultWebMappings = {
+        'tanda:1:practica': { ra: '3', crits: ['b', 'c', 'd', 'e', 'h'] },
+        'tanda:2:practica': { ra: '4', crits: ['a', 'b'] },
+        'tanda:3:practica': { ra: '4', crits: ['c', 'd', 'e'] },
+        'tanda:4:practica': { ra: '4', crits: ['f'] }
+      };
+      for (const [taskId, def] of Object.entries(defaultWebMappings)) {
+        let isAlreadyMapped = false;
+        for (const ra in cMapeo) {
+          for (const crit in cMapeo[ra]) {
+            if (cMapeo[ra][crit]?.includes(taskId)) {
+              isAlreadyMapped = true;
+              break;
+            }
+          }
+          if (isAlreadyMapped) break;
+        }
+        if (!isAlreadyMapped) {
+          if (!cMapeo[def.ra]) cMapeo[def.ra] = {};
+          def.crits.forEach(c => {
+            if (!cMapeo[def.ra][c]) cMapeo[def.ra][c] = [];
+            if (!cMapeo[def.ra][c].includes(taskId)) cMapeo[def.ra][c].push(taskId);
+          });
+        }
+      }
+    }
+
+    [claseModulo].forEach(mod => {
       if (curriculum[mod] && curriculum[mod].mapeo) {
         for (const ra in curriculum[mod].mapeo) {
           for (const c in curriculum[mod].mapeo[ra]) {
@@ -363,7 +464,7 @@ window._showMyGrades = async function() {
               } else {
                 const autoScore = t.type === 'tanda' ? tandaGrades[t.id] : undefined;
                 if (manScore !== undefined && manScore !== '') gradesForCrit.push(parseFloat(manScore));
-                else if (autoScore !== undefined) gradesForCrit.push(parseFloat(autoScore));
+                else if (autoScore !== undefined && autoScore !== null) gradesForCrit.push(parseFloat(autoScore));
               }
             }
           });
@@ -460,7 +561,7 @@ window._showMyGrades = async function() {
           const manScore = manualGrades[t.id];
           let displayScore = '-';
           if (manScore !== undefined && manScore !== '') displayScore = parseFloat(manScore).toFixed(2);
-          else if (autoScore !== undefined) displayScore = parseFloat(autoScore).toFixed(2);
+          else if (autoScore !== undefined && autoScore !== null) displayScore = parseFloat(autoScore).toFixed(2);
           
           // Only show tasks that evaluate THIS RA
           let evaluatesThisRa = false;
@@ -474,12 +575,18 @@ window._showMyGrades = async function() {
           let taskDisplayName = t.id;
           let taskIcon = 'fa-tasks';
           if (t.id.startsWith('tanda:')) {
-            // tanda:101:arepazo → buscar nombre en BLOQUES por bloque_id numérico
-            const parts = t.id.split(':'); // ['tanda','101','arepazo']
+            const parts = t.id.split(':'); // ['tanda','1','practica'] or ['tanda','1','arepazo']
             const bloqueId = parseInt(parts[1]);
             const bloque = (window.BLOQUES || []).find(b => b.id === bloqueId);
-            taskDisplayName = bloque ? bloque.nombre : `Tanda ${parts[1]}`;
-            taskIcon = 'fa-layer-group text-info';
+            let bName = bloque ? bloque.nombre : `Bloque ${parts[1]}`;
+            if (parts[2] === 'practica') {
+              taskDisplayName = `Práctica Web: ${bName}`;
+            } else if (parts[2] === 'examen') {
+              taskDisplayName = `Examen Web: ${bName}`;
+            } else {
+              taskDisplayName = `Tanda ${bName} (${parts[2]})`;
+            }
+            taskIcon = 'fa-laptop-code text-info';
           } else if (t.id.startsWith('bloque:')) {
             const bloqueId = parseInt(t.id.split(':')[1]);
             const bloque = (window.BLOQUES || []).find(b => b.id === bloqueId);
@@ -500,9 +607,18 @@ window._showMyGrades = async function() {
             }
           }
 
+          let rubricaBtn = '';
+          if (t.id.startsWith('bloque:')) {
+            const bId = parseInt(t.id.split(':')[1]);
+            const bloque = (window.BLOQUES || []).find(b => b.id === bId);
+            if (bloque && bloque.rubricaDocente) {
+              rubricaBtn = `<button class="btn btn-sm btn-outline-info ms-2 py-0 px-2" style="font-size:0.75rem" onclick="window._openStudentRubricaModal('${t.id}')" title="Ver rúbrica evaluada"><i class="fas fa-clipboard-check me-1"></i>Rúbrica</button>`;
+            }
+          }
+
           return `
             <div class="d-flex justify-content-between align-items-center small py-1 border-top border-secondary mt-1">
-              <span class="text-secondary"><i class="fas ${taskIcon} me-1"></i> ${taskDisplayName}</span>
+              <span class="text-secondary"><i class="fas ${taskIcon} me-1"></i> ${taskDisplayName} ${rubricaBtn}</span>
               <span class="text-light fw-bold">${displayScore}</span>
             </div>
           `;
@@ -536,7 +652,7 @@ window._showMyGrades = async function() {
       const manScore = manualGrades[t.id];
       let displayScore = '-';
       if (manScore !== undefined && manScore !== '') displayScore = parseFloat(manScore).toFixed(2);
-      else if (autoScore !== undefined) displayScore = parseFloat(autoScore).toFixed(2);
+      else if (autoScore !== undefined && autoScore !== null) displayScore = parseFloat(autoScore).toFixed(2);
 
       // Nombre de la tarea
       let taskDisplayName = t.id;
@@ -544,8 +660,15 @@ window._showMyGrades = async function() {
       if (t.id.startsWith('tanda:')) {
         const parts = t.id.split(':');
         const bloque = (window.BLOQUES || []).find(b => b.id === parseInt(parts[1]));
-        taskDisplayName = bloque ? bloque.nombre : `Tanda ${parts[1]}`;
-        taskIcon = 'fa-layer-group';
+        let bName = bloque ? bloque.nombre : `Bloque ${parts[1]}`;
+        if (parts[2] === 'practica') {
+          taskDisplayName = `Práctica Web: ${bName}`;
+        } else if (parts[2] === 'examen') {
+          taskDisplayName = `Examen Web: ${bName}`;
+        } else {
+          taskDisplayName = `Tanda ${bName} (${parts[2]})`;
+        }
+        taskIcon = 'fa-laptop-code text-info';
       } else if (t.id.startsWith('bloque:')) {
         const bloque = (window.BLOQUES || []).find(b => b.id === parseInt(t.id.split(':')[1]));
         taskDisplayName = bloque ? bloque.nombre : `Tarea ${t.id.split(':')[1]}`;
@@ -561,9 +684,18 @@ window._showMyGrades = async function() {
         if (testExam) { taskDisplayName = testExam.titulo; taskIcon = 'fa-list-check'; }
       }
 
+      let rubricaBtn = '';
+      if (t.id.startsWith('bloque:')) {
+        const bId = parseInt(t.id.split(':')[1]);
+        const bloque = (window.BLOQUES || []).find(b => b.id === bId);
+        if (bloque && bloque.rubricaDocente) {
+          rubricaBtn = `<button class="btn btn-sm btn-outline-info ms-2 py-0 px-2" style="font-size:0.75rem" onclick="window._openStudentRubricaModal('${t.id}')" title="Ver rúbrica evaluada"><i class="fas fa-clipboard-check me-1"></i>Rúbrica</button>`;
+        }
+      }
+
       noCountHtmlParts.push(`
         <div class="d-flex justify-content-between align-items-center small py-1 border-top border-secondary mt-1">
-          <span class="text-muted"><i class="fas ${taskIcon} me-1"></i> ${taskDisplayName}</span>
+          <span class="text-muted"><i class="fas ${taskIcon} me-1"></i> ${taskDisplayName} ${rubricaBtn}</span>
           <span class="text-muted fw-bold">${displayScore}</span>
         </div>
       `);
@@ -683,9 +815,14 @@ function loadActiveTestExams() {
           const { doc, getDoc } = module;
           const visSnap = await getDoc(doc(db, 'clases', targetClaseId, 'config', 'visibilidad'));
           window.visConfig = visSnap.exists() ? visSnap.data() : {};
+          if (user && user.uid) {
+            const notasSnap = await getDoc(doc(db, 'clases', targetClaseId, 'notas', user.uid));
+            window.myStudentNotas = notasSnap.exists() ? notasSnap.data() : {};
+          }
         } catch(err) {
-          console.error("Error loading visibility config", err);
+          console.error("Error loading visibility config or student notas", err);
           window.visConfig = {};
+          window.myStudentNotas = {};
         }
 
         if (window.userSubmittedExams.size === 0) {
@@ -1091,6 +1228,16 @@ function renderAllTandasUI() {
                 <i class="fas fa-eye me-1"></i> Revisar
               </button>
             ` : `
+              ${isTask && visConfig['bloque:' + bloque.id] === true && window.myStudentNotas && window.myStudentNotas['bloque:' + bloque.id] !== undefined ? `
+                <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 py-2 px-3 fw-bold">
+                  Nota: ${parseFloat(window.myStudentNotas['bloque:' + bloque.id]).toFixed(2)} / 10
+                </span>
+                ${bloque.rubricaDocente ? `
+                  <button class="btn btn-sm btn-outline-info text-nowrap" onclick="window._openStudentRubricaModal('bloque:${bloque.id}')">
+                    <i class="fas fa-clipboard-check me-1"></i> Ver Rúbrica
+                  </button>
+                ` : ''}
+              ` : ''}
               <button class="btn btn-sm ${btnClass} text-nowrap" onclick="window.location.href='${linkHref}'">
                 <i class="fas ${bloque.isLegacyTanda && bloque.modo === 'examen' ? 'fa-play' : 'fa-eye'} me-1"></i> ${btnText}
               </button>
@@ -1126,3 +1273,124 @@ function renderAllTandasUI() {
     });
   });
 }
+
+window._openStudentRubricaModal = function(taskId) {
+  const bId = parseInt(taskId.split(':')[1]);
+  const bDef = (window.BLOQUES || []).find(b => b.id === bId);
+  if (!bDef) return;
+
+  const clase = window.currentClase;
+  let rubricaDocente = bDef.rubricaDocente;
+  let nombreTarea = bDef.nombre;
+  if (clase && clase.tareasOfflineConfig && clase.tareasOfflineConfig[bId]) {
+    const custom = clase.tareasOfflineConfig[bId];
+    if (custom.rubricaDocente !== undefined) rubricaDocente = custom.rubricaDocente;
+    if (custom.nombre !== undefined) nombreTarea = custom.nombre;
+  }
+  if (!rubricaDocente || rubricaDocente.length === 0) return;
+
+  const titleEl = document.getElementById('student-rubrica-tarea-nombre');
+  if (titleEl) titleEl.innerText = nombreTarea;
+
+  const notas = window.myStudentNotas || {};
+  const studentGrade = notas[taskId] !== undefined ? notas[taskId] : null;
+  const studentBreakdown = (notas._rubricas && notas._rubricas[taskId]) ? notas._rubricas[taskId] : null;
+
+  const totalBadge = document.getElementById('student-rubrica-total-badge');
+  if (totalBadge) {
+    if (studentGrade !== null) {
+      const gNum = parseFloat(studentGrade);
+      totalBadge.innerText = `${gNum.toFixed(2)} / 10 pts`;
+      totalBadge.className = gNum >= 9 ? 'badge fs-5 bg-success px-3 py-2' : gNum >= 5 ? 'badge fs-5 bg-primary px-3 py-2' : 'badge fs-5 bg-danger px-3 py-2';
+    } else {
+      totalBadge.innerText = 'Sin calificar';
+      totalBadge.className = 'badge fs-5 bg-secondary px-3 py-2';
+    }
+  }
+
+  const container = document.getElementById('student-rubrica-body');
+  if (!container) return;
+
+  const isStructured = Array.isArray(rubricaDocente) && typeof rubricaDocente[0] === 'object';
+  let html = '';
+
+  if (isStructured) {
+    let lastBloque = null;
+    rubricaDocente.forEach((c, idx) => {
+      if (c.bloque && c.bloque !== lastBloque) {
+        html += `
+          <div class="bg-primary bg-opacity-25 text-info fw-bold px-3 py-2 rounded mt-3 mb-2 border border-primary border-opacity-25 d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-layer-group me-2"></i>${c.bloque}</span>
+          </div>
+        `;
+        lastBloque = c.bloque;
+      }
+      
+      const cod = c.codigo || `C${idx + 1}`;
+      const savedPt = studentBreakdown ? (studentBreakdown[idx] ?? null) : null;
+      
+      let nivelesCardsHtml = '';
+      if (c.niveles && c.niveles.length > 0) {
+        nivelesCardsHtml = `
+          <div class="row row-cols-1 row-cols-md-4 g-2 mt-2">
+            ${c.niveles.map(n => {
+              const isSelected = (savedPt !== null) && (Math.abs(n.pts - savedPt) < 0.001);
+              let badgeColor = 'bg-secondary';
+              const nl = n.nombre.toLowerCase();
+              if (nl.includes('mal')) badgeColor = 'bg-danger';
+              else if (nl.includes('reg')) badgeColor = 'bg-warning text-dark';
+              else if (nl.includes('muy') || nl.includes('excel')) badgeColor = 'bg-success';
+              else if (nl.includes('bien') || nl.includes('logrado')) badgeColor = 'bg-info text-dark';
+              
+              const activeClass = isSelected ? 'selected' : 'border-secondary bg-opacity-10';
+              
+              return `
+                <div class="col">
+                  <div class="p-2 rounded border bg-dark rubrica-level-card ${activeClass} h-100" style="font-size: 0.85rem;">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <div class="d-flex align-items-center gap-1">
+                        <span class="badge ${badgeColor}">${n.nombre}</span>
+                        <span class="rubrica-check-badge"><i class="fas fa-check-circle me-1"></i>Obtenido</span>
+                      </div>
+                      <span class="fw-bold text-light">${Number(n.pts).toFixed(2)} pts</span>
+                    </div>
+                    <div class="text-light opacity-75 small" style="font-size: 0.8rem; line-height: 1.3;">
+                      ${n.desc || '—'}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+      
+      html += `
+        <div class="card bg-dark bg-opacity-25 border-secondary mb-3 p-3">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <span class="badge bg-secondary me-2">${cod}</span>
+              <strong class="text-light">${c.criterio}</strong>
+              ${c.orientacion ? `<div class="text-muted small mt-1 fst-italic"><i class="fas fa-info-circle me-1"></i>${c.orientacion}</div>` : ''}
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              ${savedPt !== null ? `<span class="badge bg-dark border border-secondary text-warning fs-6">${Number(savedPt).toFixed(2)} pts</span>` : ''}
+              <span class="badge bg-secondary opacity-75 small">máx ${Number(c.maxPts).toFixed(2)}</span>
+            </div>
+          </div>
+          ${nivelesCardsHtml}
+        </div>
+      `;
+    });
+  } else {
+    html = `
+      <ul class="list-group list-group-flush bg-transparent">
+        ${rubricaDocente.map(r => `<li class="list-group-item bg-dark border-secondary text-light"><i class="fas fa-check-circle text-info me-2"></i>${r}</li>`).join('')}
+      </ul>
+    `;
+  }
+
+  container.innerHTML = html;
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('modal-student-rubrica'));
+  modal.show();
+};

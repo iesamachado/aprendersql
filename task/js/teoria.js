@@ -63,6 +63,34 @@ async function loadTeoria() {
   
   // Si es una tarea offline (no tiene archivo de teoría propio)
   if (bloqueData.tipo === 'tarea') {
+    let isGradeVisible = false;
+    let studentGrade = null;
+    let studentRubrica = null;
+
+    if (claseId && user && user.uid) {
+      try {
+        const [visSnap, notasSnap] = await Promise.all([
+          fb.getDoc(fb.doc(db, 'clases', claseId, 'config', 'visibilidad')),
+          fb.getDoc(fb.doc(db, 'clases', claseId, 'notas', user.uid))
+        ]);
+        const visConfig = visSnap.exists() ? visSnap.data() : {};
+        if (visConfig[`bloque:${bloqueId}`] === true) {
+          isGradeVisible = true;
+          if (notasSnap.exists()) {
+            const notasData = notasSnap.data();
+            if (notasData[`bloque:${bloqueId}`] !== undefined) {
+              studentGrade = notasData[`bloque:${bloqueId}`];
+            }
+            if (notasData._rubricas && notasData._rubricas[`bloque:${bloqueId}`]) {
+              studentRubrica = notasData._rubricas[`bloque:${bloqueId}`];
+            }
+          }
+        }
+      } catch(e) {
+        console.warn("No se pudieron cargar notas del alumno en teoría:", e);
+      }
+    }
+
     let rubricaHtml = '';
     if (bloqueData.rubricaDocente && bloqueData.rubricaDocente.length > 0) {
       const isStructured = typeof bloqueData.rubricaDocente[0] === 'object';
@@ -76,6 +104,8 @@ async function loadTeoria() {
             bHeader = `<div class="bg-primary bg-opacity-25 text-info fw-bold px-3 py-2 rounded mt-3 mb-2 border border-primary border-opacity-25"><i class="fas fa-layer-group me-2"></i>${c.bloque}</div>`;
           }
           const cod = c.codigo || `C${idx + 1}`;
+          const savedPt = (isGradeVisible && studentRubrica) ? (studentRubrica[idx] ?? null) : null;
+
           let nivelesHtml = '';
           if (c.niveles && c.niveles.length > 0) {
             nivelesHtml = `
@@ -87,14 +117,21 @@ async function loadTeoria() {
                   else if (nl.includes('reg')) badgeColor = 'bg-warning text-dark';
                   else if (nl.includes('muy') || nl.includes('excel')) badgeColor = 'bg-success';
                   else if (nl.includes('bien') || nl.includes('logrado')) badgeColor = 'bg-info text-dark';
+                  
+                  const isSelected = (savedPt !== null) && (Math.abs(n.pts - savedPt) < 0.001);
+                  const activeClass = isSelected ? 'selected' : '';
+
                   return `
                     <div class="col">
-                      <div class="p-2 rounded border border-secondary bg-dark bg-opacity-50 h-100" style="font-size: 0.85rem;">
+                      <div class="p-2 rounded border bg-dark rubrica-level-card ${activeClass} h-100" style="font-size: 0.85rem;">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                          <span class="badge ${badgeColor}">${n.nombre}</span>
+                          <div class="d-flex align-items-center gap-1">
+                            <span class="badge ${badgeColor}">${n.nombre}</span>
+                            <span class="rubrica-check-badge"><i class="fas fa-check-circle me-1"></i>Obtenido</span>
+                          </div>
                           <span class="fw-bold text-light">${Number(n.pts).toFixed(2)} pts</span>
                         </div>
-                        <div class="text-light opacity-75">${n.desc || '—'}</div>
+                        <div class="text-light opacity-75 small" style="line-height: 1.3;">${n.desc || '—'}</div>
                       </div>
                     </div>
                   `;
@@ -111,7 +148,10 @@ async function loadTeoria() {
                   <strong class="text-light">${c.criterio}</strong>
                   ${c.orientacion ? `<div class="text-muted small mt-1 fst-italic"><i class="fas fa-info-circle me-1"></i>${c.orientacion}</div>` : ''}
                 </div>
-                <span class="badge bg-warning text-dark fs-6">${Number(c.maxPts).toFixed(2)} pts</span>
+                <div class="d-flex align-items-center gap-2">
+                  ${savedPt !== null ? `<span class="badge bg-dark border border-secondary text-warning fs-6">${Number(savedPt).toFixed(2)} pts</span>` : ''}
+                  <span class="badge bg-secondary opacity-75 small">máx ${Number(c.maxPts).toFixed(2)}</span>
+                </div>
               </div>
               ${nivelesHtml}
             </div>
@@ -125,11 +165,15 @@ async function loadTeoria() {
         `;
       }
       
+      const badgeHeader = (isGradeVisible && studentGrade !== null) 
+        ? `<span class="badge bg-success fs-6">Nota Obtenida: ${parseFloat(studentGrade).toFixed(2)} / 10 pts</span>`
+        : `<span class="badge bg-warning text-dark fs-6">10,00 Puntos</span>`;
+
       rubricaHtml = `
         <div class="card bg-black text-light border-warning mt-4 shadow">
           <div class="card-header bg-warning bg-opacity-10 border-warning text-warning fw-bold d-flex justify-content-between align-items-center py-3">
             <span><i class="fas fa-clipboard-check me-2"></i>Rúbrica de Evaluación de la Tarea</span>
-            <span class="badge bg-warning text-dark fs-6">10,00 Puntos</span>
+            ${badgeHeader}
           </div>
           <div class="card-body p-4">
             ${rubricaBody}
@@ -138,8 +182,31 @@ async function loadTeoria() {
       `;
     }
 
+    let studentGradeBanner = '';
+    if (isGradeVisible && studentGrade !== null) {
+      const gNum = parseFloat(studentGrade);
+      const gradeBadgeClass = gNum >= 9 ? 'bg-success' : gNum >= 5 ? 'bg-primary' : 'bg-danger';
+      studentGradeBanner = `
+        <div class="alert alert-info border-info d-flex justify-content-between align-items-center mb-4 p-3 shadow-sm rounded-3" style="background: rgba(13, 202, 240, 0.1);">
+          <div class="d-flex align-items-center gap-3">
+            <div class="display-6 text-info"><i class="fas fa-award"></i></div>
+            <div>
+              <h5 class="mb-0 fw-bold text-light">Tu Calificación: <span class="text-info">${gNum.toFixed(2)} / 10</span></h5>
+              <span class="text-secondary small">Evaluado según la rúbrica mostrada a continuación</span>
+            </div>
+          </div>
+          <div>
+            <span class="badge fs-5 ${gradeBadgeClass} px-3 py-2">
+              ${gNum >= 5 ? 'Superado' : 'No superado'}
+            </span>
+          </div>
+        </div>
+      `;
+    }
+
     document.getElementById('teoria-wrapper').innerHTML = `
       <div class="container-fluid py-2">
+        ${studentGradeBanner}
         <div class="card bg-black text-light border-secondary mb-4 shadow">
           <div class="card-header bg-dark border-secondary text-info fw-bold py-3">
             <i class="fas fa-tasks me-2"></i>Instrucciones y Enunciado

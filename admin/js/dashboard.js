@@ -199,14 +199,13 @@ if (btnSync) {
             if (data.puntuacion !== undefined) {
                 repasosCount++;
                 let nota = data.puntuacion / 10;
-                calculatedXp += 2; // base participation
                 if (nota >= 5) {
                     if (!repasosAprobados.has(data.tandaId)) {
-                        calculatedXp += 3; // pass first time
+                        calculatedXp += 5; // pass first time
                         if (nota >= 9) calculatedXp += 5; // excellent first time
                         repasosAprobados.add(data.tandaId);
                     } else {
-                        calculatedXp += 1; // pass repetition
+                        calculatedXp += 3; // pass repetition
                     }
                 }
             }

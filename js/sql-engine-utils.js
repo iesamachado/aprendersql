@@ -255,23 +255,23 @@ export function parseSqlType(type) {
   if (!type) return { category: '', len: null, isLargeVarchar: false, raw: '' };
   const t = String(type).trim().toLowerCase();
 
-  if (/^(int|integer|tinyint|smallint|mediumint|bigint|boolean|bool)/.test(t)) {
+  if (/^(int|integer|tinyint|smallint|mediumint|bigint|boolean|bool)(\s*\(\s*\d+\s*\))?(\s+unsigned)?$/i.test(t)) {
     return { category: 'integer', len: null, isLargeVarchar: false, raw: t };
   }
-  if (/^(decimal|numeric|float|double|real)/.test(t)) {
+  if (/^(decimal|numeric|float|double|real)(\s*\(\s*\d+(?:\s*,\s*\d+)?\s*\))?(\s+unsigned)?$/i.test(t)) {
     return { category: 'real', len: null, isLargeVarchar: false, raw: t };
   }
   // DATE, DATETIME y TIMESTAMP se normalizan al tipo temporal 'datetime'
-  if (/^(date|datetime|timestamp)/.test(t)) {
+  if (/^(date|datetime|timestamp)$/i.test(t)) {
     return { category: 'datetime', len: null, isLargeVarchar: false, raw: t };
   }
-  if (/^(time)/.test(t)) {
+  if (/^(time)$/i.test(t)) {
     return { category: 'time', len: null, isLargeVarchar: false, raw: t };
   }
-  if (/^(text|longtext|mediumtext|tinytext)/.test(t)) {
+  if (/^(text|longtext|mediumtext|tinytext)$/i.test(t)) {
     return { category: 'text', len: null, isLargeVarchar: false, raw: t };
   }
-  const m = t.match(/^(?:varchar|char)\s*(?:\(\s*(\d+)\s*\))?/);
+  const m = t.match(/^(?:varchar|char)\s*(?:\(\s*(\d+)\s*\))?$/i);
   if (m) {
     const len = m[1] ? parseInt(m[1], 10) : null;
     const isLarge = (len === null || len >= 190);
@@ -330,6 +330,221 @@ function normalizeDefaultValue(val) {
   if (s === 'false') return '0';
   if (/^(now\(\)|current_timestamp\(\)|current_timestamp)$/i.test(s)) return 'current_timestamp';
   return s;
+}
+
+/**
+ * Detecta errores tipográficos frecuentes en sentencias SQL que SQLite acepta erróneamente
+ * por su tipado dinámico o permisivo (ej. 'nou null', 'no null', 'not nul' en lugar de 'NOT NULL').
+ */
+export function hasSqlSyntaxTypos(sql) {
+  if (!sql) return false;
+  return /\b(?:nou|no|non)\s+null\b/i.test(sql) || /\bnot\s+nul\b/i.test(sql) || /\bnot\s+null{2,}\b/i.test(sql);
+}
+
+/**
+ * Parsea una acción individual de un comando ALTER TABLE.
+ */
+function parseSingleAction(actionStr) {
+  const rest = actionStr.trim();
+  let match;
+
+  // 1. ADD CONSTRAINT / ADD CHECK / ADD FOREIGN KEY / ADD PRIMARY KEY / ADD UNIQUE
+  match = rest.match(/^ADD\s+CONSTRAINT\s+(CHECK|FOREIGN\s+KEY|PRIMARY\s+KEY|UNIQUE)\s*(.*)$/i);
+  if (match) {
+    const cType = match[1].toUpperCase().replace(/\s+/g, ' ');
+    const body = match[2].trim().toLowerCase().replace(/\s+/g, ' ');
+    return { kind: 'ADD_CONSTRAINT', cName: null, cType, body };
+  }
+
+  match = rest.match(/^ADD\s+CONSTRAINT\s+([`"'\w]+)\s+(CHECK|FOREIGN\s+KEY|PRIMARY\s+KEY|UNIQUE)\s*(.*)$/i);
+  if (match) {
+    const cName = match[1].replace(/[`"'\s]/g, '').toLowerCase();
+    const cType = match[2].toUpperCase().replace(/\s+/g, ' ');
+    const body = match[3].trim().toLowerCase().replace(/\s+/g, ' ');
+    return { kind: 'ADD_CONSTRAINT', cName, cType, body };
+  }
+
+  match = rest.match(/^ADD\s+(CHECK|FOREIGN\s+KEY|PRIMARY\s+KEY|UNIQUE)\s*(.*)$/i);
+  if (match) {
+    const cType = match[1].toUpperCase().replace(/\s+/g, ' ');
+    const body = match[2].trim().toLowerCase().replace(/\s+/g, ' ');
+    return { kind: 'ADD_CONSTRAINT', cName: null, cType, body };
+  }
+
+  // 2. DROP FOREIGN KEY / DROP CONSTRAINT / DROP CHECK / DROP INDEX
+  match = rest.match(/^DROP\s+(FOREIGN\s+KEY|CONSTRAINT|CHECK|INDEX)\s+([`"'\w]+)$/i);
+  if (match) {
+    const dropType = match[1].toUpperCase().replace(/\s+/g, ' ');
+    const target = match[2].replace(/[`"']/g, '').toLowerCase();
+    return { kind: 'DROP_CONSTRAINT', dropType, target };
+  }
+
+  if (/^DROP\s+PRIMARY\s+KEY$/i.test(rest)) {
+    return { kind: 'DROP_PK' };
+  }
+
+  // 3. DROP COLUMN
+  match = rest.match(/^DROP(?:\s+COLUMN)?\s+([`"'\w]+)$/i);
+  if (match) {
+    return { kind: 'DROP_COLUMN', colName: match[1].replace(/[`"']/g, '').toLowerCase() };
+  }
+
+  // 4. RENAME COLUMN old TO new
+  match = rest.match(/^RENAME\s+COLUMN\s+([`"'\w]+)\s+TO\s+([`"'\w]+)$/i);
+  if (match) {
+    return {
+      kind: 'RENAME_COLUMN',
+      oldCol: match[1].replace(/[`"']/g, '').toLowerCase(),
+      newCol: match[2].replace(/[`"']/g, '').toLowerCase()
+    };
+  }
+
+  // 5. ALTER COLUMN col SET DEFAULT val
+  match = rest.match(/^ALTER(?:\s+COLUMN)?\s+([`"'\w]+)\s+SET\s+DEFAULT\s+(.*)$/i);
+  if (match) {
+    return {
+      kind: 'SET_DEFAULT',
+      colName: match[1].replace(/[`"']/g, '').toLowerCase(),
+      defaultVal: match[2].trim().replace(/^['"]|['"]$/g, '').toLowerCase()
+    };
+  }
+
+  // 6. CHANGE [COLUMN] old new type ...
+  match = rest.match(/^CHANGE(?:\s+COLUMN)?\s+([`"'\w]+)\s+([`"'\w]+)\s+([^;]+)$/i);
+  if (match) {
+    const oldCol = match[1].replace(/[`"']/g, '').toLowerCase();
+    const newCol = match[2].replace(/[`"']/g, '').toLowerCase();
+    const typeRest = match[3].trim();
+    const notNull = /\bNOT\s+NULL\b/i.test(typeRest);
+    let defaultVal = null;
+    const defM = typeRest.match(/\bDEFAULT\s+('([^']*)'|"([^"]*)"|(\S+))/i);
+    if (defM) defaultVal = (defM[2] || defM[3] || defM[4]).toLowerCase();
+    const colType = typeRest.replace(/\bNOT\s+NULL\b/gi, '').replace(/\bNULL\b/gi, '').replace(/\bDEFAULT\s+('([^']*)'|"([^"]*)"|(\S+))/gi, '').trim();
+    return { kind: 'CHANGE_COLUMN', oldCol, newCol, colType, notNull, defaultVal };
+  }
+
+  // 7. MODIFY [COLUMN] col type ...
+  match = rest.match(/^MODIFY(?:\s+COLUMN)?\s+([`"'\w]+)\s+([^;]+)$/i);
+  if (match) {
+    const colName = match[1].replace(/[`"']/g, '').toLowerCase();
+    const typeRest = match[2].trim();
+    const notNull = /\bNOT\s+NULL\b/i.test(typeRest);
+    let defaultVal = null;
+    const defM = typeRest.match(/\bDEFAULT\s+('([^']*)'|"([^"]*)"|(\S+))/i);
+    if (defM) defaultVal = (defM[2] || defM[3] || defM[4]).toLowerCase();
+    const colType = typeRest.replace(/\bNOT\s+NULL\b/gi, '').replace(/\bNULL\b/gi, '').replace(/\bDEFAULT\s+('([^']*)'|"([^"]*)"|(\S+))/gi, '').trim();
+    return { kind: 'MODIFY_COLUMN', colName, colType, notNull, defaultVal };
+  }
+
+  // 8. ADD [COLUMN] col type ...
+  match = rest.match(/^ADD(?:\s+COLUMN)?\s+([`"'\w]+)\s+([^;]+)$/i);
+  if (match) {
+    const colName = match[1].replace(/[`"']/g, '').toLowerCase();
+    const typeRest = match[2].trim();
+    const notNull = /\bNOT\s+NULL\b/i.test(typeRest);
+    let defaultVal = null;
+    const defM = typeRest.match(/\bDEFAULT\s+('([^']*)'|"([^"]*)"|(\S+))/i);
+    if (defM) defaultVal = (defM[2] || defM[3] || defM[4]).toLowerCase();
+    const colType = typeRest.replace(/\bNOT\s+NULL\b/gi, '').replace(/\bNULL\b/gi, '').replace(/\bDEFAULT\s+('([^']*)'|"([^"]*)"|(\S+))/gi, '').trim();
+    return { kind: 'ADD_COLUMN', colName, colType, notNull, defaultVal };
+  }
+
+  return { kind: 'RAW', raw: rest };
+}
+
+/**
+ * Descompone una sentencia ALTER TABLE en su tabla y lista de acciones.
+ */
+export function parseAlter(sql) {
+  if (!sql) return null;
+  const clean = sql.trim().replace(/;+$/, '').trim();
+  const m = clean.match(/^\s*ALTER\s+TABLE\s+([`"'\w]+)\s+(.+)$/is);
+  if (!m) return null;
+  const table = m[1].replace(/[`"']/g, '').toLowerCase();
+  const actionsStr = m[2].trim();
+
+  const parts = [];
+  let depth = 0;
+  let cur = '';
+  for (let i = 0; i < actionsStr.length; i++) {
+    const ch = actionsStr[i];
+    if (ch === '(') depth++;
+    else if (ch === ')') depth--;
+    if (ch === ',' && depth === 0) {
+      parts.push(cur.trim());
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.trim()) parts.push(cur.trim());
+
+  const actions = parts.map(parseSingleAction);
+  return { table, actions };
+}
+
+function compareAction(actA, actS) {
+  if (actA.kind !== actS.kind) return false;
+  if (actA.kind === 'MODIFY_COLUMN' || actA.kind === 'ADD_COLUMN') {
+    if (actA.colName !== actS.colName) return false;
+    if (actA.notNull !== actS.notNull) return false;
+    if (!areTypesCompatible(actA.colType, actS.colType)) return false;
+    if (actS.defaultVal !== null) {
+      if (normalizeDefaultValue(actA.defaultVal) !== normalizeDefaultValue(actS.defaultVal)) return false;
+    }
+    return true;
+  }
+  if (actA.kind === 'CHANGE_COLUMN') {
+    if (actA.oldCol !== actS.oldCol || actA.newCol !== actS.newCol) return false;
+    if (actA.notNull !== actS.notNull) return false;
+    if (!areTypesCompatible(actA.colType, actS.colType)) return false;
+    if (actS.defaultVal !== null) {
+      if (normalizeDefaultValue(actA.defaultVal) !== normalizeDefaultValue(actS.defaultVal)) return false;
+    }
+    return true;
+  }
+  if (actA.kind === 'DROP_COLUMN') {
+    return actA.colName === actS.colName;
+  }
+  if (actA.kind === 'RENAME_COLUMN') {
+    return actA.oldCol === actS.oldCol && actA.newCol === actS.newCol;
+  }
+  if (actA.kind === 'DROP_PK') {
+    return true;
+  }
+  if (actA.kind === 'DROP_CONSTRAINT') {
+    return actA.target === actS.target;
+  }
+  if (actA.kind === 'SET_DEFAULT') {
+    return actA.colName === actS.colName && normalizeDefaultValue(actA.defaultVal) === normalizeDefaultValue(actS.defaultVal);
+  }
+  if (actA.kind === 'ADD_CONSTRAINT') {
+    if (actS.cType && actA.cType && actS.cType !== actA.cType) return false;
+    if (actS.cName && actA.cName && actS.cName !== actA.cName) return false;
+    const bodyA = (actA.body || '').replace(/[`"'\s]/g, '').toLowerCase();
+    const bodyS = (actS.body || '').replace(/[`"'\s]/g, '').toLowerCase();
+    return bodyA === bodyS;
+  }
+  return (actA.raw || '').replace(/\s+/g, ' ').toLowerCase() === (actS.raw || '').replace(/\s+/g, ' ').toLowerCase();
+}
+
+/**
+ * Compara semánticamente dos sentencias ALTER TABLE (query alumno vs solución).
+ * Valida tipo de acción, nombre de tabla, columnas, restricciones NOT NULL y DEFAULT, tipos compatibles.
+ */
+export function compareAlter(queryAlumno, querySolucion) {
+  if (!queryAlumno || !querySolucion) return false;
+  if (hasSqlSyntaxTypos(queryAlumno)) return false;
+
+  const pA = parseAlter(queryAlumno);
+  const pS = parseAlter(querySolucion);
+  if (!pA || !pS) return false;
+  if (pA.table !== pS.table) return false;
+  if (pA.actions.length !== pS.actions.length) return false;
+  for (let i = 0; i < pS.actions.length; i++) {
+    if (!compareAction(pA.actions[i], pS.actions[i])) return false;
+  }
+  return true;
 }
 
 /**
@@ -414,6 +629,7 @@ function getTableInfo(db, tableName) {
  */
 export function compareDDL(dbAlumno, querySolucion, alumnoQuery) {
   if (!dbAlumno || !querySolucion) return false;
+  if (alumnoQuery && hasSqlSyntaxTypos(alumnoQuery)) return false;
 
   // 1. Validar que la acción DDL solicitada coincida con la ejecutada por el alumno
   if (alumnoQuery) {
@@ -440,8 +656,11 @@ export function compareDDL(dbAlumno, querySolucion, alumnoQuery) {
     dbSol.exec(adaptedSol);
   } catch (e) {
     console.warn('Ejecución solución DDL en SQLite falló (posible sintaxis MySQL/MariaDB no soportada):', e);
-    // Si la solución oficial no puede ejecutarse en SQLite pero el alumno la ejecutó, se asume correcta
-    return true;
+    // Si la solución oficial no puede ejecutarse en SQLite pero es un ALTER TABLE, comparar semánticamente
+    if (/^\s*ALTER\s+TABLE/i.test(querySolucion)) {
+      return compareAlter(alumnoQuery, querySolucion);
+    }
+    return false;
   }
 
   // 3. Comparar las tablas completas en ambas bases de datos
@@ -496,9 +715,10 @@ export function compareDDL(dbAlumno, querySolucion, alumnoQuery) {
  * isDML: la query es DML puro (INSERT/UPDATE/DELETE); se acepta si no hay error SQL.
  */
 export function compareResults(resA, resS, isDML, isDDL, dbAlumno, querySolucion, queryAlumno) {
+  if (queryAlumno && hasSqlSyntaxTypos(queryAlumno)) return false;
   if (isDDL) {
     if (resA && resA.length && resA[0].values && resA[0].values.length && resA[0].values[0][0] === 'Comando aceptado') {
-      return true;
+      return compareAlter(queryAlumno, querySolucion);
     }
     return compareDDL(dbAlumno, querySolucion, queryAlumno);
   }
@@ -545,6 +765,9 @@ if (typeof window !== 'undefined') {
     parseSqlType,
     normalizeSqlType,
     areTypesCompatible,
+    hasSqlSyntaxTypos,
+    parseAlter,
+    compareAlter,
     compareDDL,
     compareResults
   };

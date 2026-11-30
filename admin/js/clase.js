@@ -377,6 +377,14 @@ async function loadClase() {
     } catch(e) { console.error("Could not load curriculum template", e); }
   }
 
+  // Cargar configuración de visibilidad de notas y rúbricas
+  try {
+    const visSnap = await fb.getDoc(fb.doc(db, 'clases', claseId, 'config', 'visibilidad'));
+    window.claseVisibilidad = visSnap.exists() ? visSnap.data() : {};
+  } catch(e) {
+    window.claseVisibilidad = {};
+  }
+
   document.getElementById('clase-detalle-titulo').textContent = claseActual.nombre;
   document.getElementById('clase-detalle-id').value = claseId;
 
@@ -438,23 +446,40 @@ async function renderAlumnos(clase) {
   }
 
   listaAlumnosRegistrados.sort((a, b) => {
-    const nameA = a.nombre || a.email || '';
-    const nameB = b.nombre || b.email || '';
-    return nameA.localeCompare(nameB, 'es', { sensitivity: 'base' });
+    let keyA = a.apellidos ? `${a.apellidos} ${a.nombre || ''}` : (a.nombre || a.email || '');
+    let keyB = b.apellidos ? `${b.apellidos} ${b.nombre || ''}` : (b.nombre || b.email || '');
+    return keyA.trim().localeCompare(keyB.trim(), 'es', { sensitivity: 'base' });
   });
+
+  window.currentListaAlumnosRegistrados = listaAlumnosRegistrados;
 
   for (const alumno of listaAlumnosRegistrados) {
     const uid = alumno.uid;
     const tr = document.createElement('tr');
+    
+    let displayNameHtml = '';
+    if (alumno.apellidos && alumno.nombre) {
+      displayNameHtml = `<span class="fw-bold text-info">${alumno.apellidos}</span>, <span class="text-light">${alumno.nombre}</span>`;
+    } else {
+      displayNameHtml = `<span class="fw-bold text-info">${alumno.nombre || '—'}</span>`;
+    }
+
+    const gremioBadge = alumno.gremio 
+      ? `<span class="badge bg-black border border-secondary text-light py-1 px-2 d-inline-flex align-items-center gap-1" title="Gremio: ${alumno.gremio}"><span class="fs-6">${alumno.gremioIcono || '🛡️'}</span><span>${alumno.gremio}</span></span>`
+      : `<span class="badge bg-secondary bg-opacity-25 text-muted" style="font-size:0.75rem;">Sin gremio</span>`;
+
     tr.innerHTML = `
       <td>
         <div class="d-flex align-items-center gap-2">
-          ${alumno.foto ? `<img src="${alumno.foto}" style="width:28px;height:28px;border-radius:50%">` : '<div style="width:28px;height:28px;border-radius:50%;background:#1e293b;display:flex;align-items:center;justify-content:center">👤</div>'}
+          ${alumno.foto ? `<img src="${alumno.foto}" style="width:30px;height:30px;border-radius:50%">` : '<div style="width:30px;height:30px;border-radius:50%;background:#1e293b;display:flex;align-items:center;justify-content:center">👤</div>'}
           <div>
-            <div class="small fw-bold text-info">${alumno.nombre || '—'}</div>
+            <div class="small">${displayNameHtml}</div>
             <div class="text-muted" style="font-size:0.7rem">${alumno.email}</div>
           </div>
         </div>
+      </td>
+      <td>
+        ${gremioBadge}
       </td>
       <td>
         <span class="badge bg-warning text-dark me-1" title="Puntos Totales">⭐ ${alumno.puntosTotal || 0}</span>
@@ -463,6 +488,7 @@ async function renderAlumnos(clase) {
       <td class="small"><span class="badge bg-success">${alumno.ejerciciosOK || 0} ej. superados</span></td>
       <td>
         <a class="btn btn-sm btn-outline-info me-1" href="alumno.html?uid=${uid}&claseId=${clase.id}" title="Ver perfil y ejercicios completados"><i class="fas fa-eye"></i></a>
+        <button class="btn btn-sm btn-outline-primary me-1" onclick="window._openEditAlumnoModal('${uid}')" title="Editar Nombre y Apellidos"><i class="fas fa-edit"></i></button>
         <button class="btn btn-sm btn-outline-warning me-1" onclick="window._showMedallas('${uid}')" title="Ver Medallas"><i class="fas fa-medal"></i></button>
         <button class="btn btn-sm btn-outline-danger" onclick="window._removeFromClass('${uid}')" title="Eliminar alumno de la clase"><i class="fas fa-trash"></i></button>
       </td>
@@ -475,13 +501,13 @@ async function renderAlumnos(clase) {
 
   if (pendingEmails.length > 0) {
     const pendingRow = document.createElement('tr');
-    pendingRow.innerHTML = `<td colspan="4" class="bg-dark text-muted small fw-bold py-2"><i class="fas fa-envelope me-2"></i>Pendientes de registro (${pendingEmails.length}):</td>`;
+    pendingRow.innerHTML = `<td colspan="5" class="bg-dark text-muted small fw-bold py-2"><i class="fas fa-envelope me-2"></i>Pendientes de registro (${pendingEmails.length}):</td>`;
     container.appendChild(pendingRow);
     
     pendingEmails.forEach(email => {
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td colspan="4">
+        <td colspan="5">
           <div class="d-flex align-items-center justify-content-between">
             <div class="d-flex align-items-center gap-2">
               <div style="width:28px;height:28px;border-radius:50%;background:#334155;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:0.7rem"><i class="fas fa-envelope"></i></div>
@@ -743,6 +769,16 @@ function renderBloques(clase) {
         const customBadge = bloque.isCustomized ? 
           `<span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50" style="font-size:0.65rem;" title="Esta tarea ha sido modificada para esta clase"><i class="fas fa-pen me-1"></i>Modificada</span>` : '';
 
+        const taskId = `bloque:${bloque.id}`;
+        const isVis = (window.claseVisibilidad && window.claseVisibilidad[taskId] === true);
+        const visBtn = (isTaskMode) ? 
+          `<button class="btn btn-sm ${isVis ? 'btn-success text-white' : 'btn-outline-secondary text-light'} text-nowrap ms-2 btn-task-vis" 
+                   data-task-id="${taskId}" 
+                   onclick="window._toggleTaskVisibility('${taskId}')" 
+                   title="${isVis ? 'Rúbrica y notas VISIBLES para alumnos (clic para ocultar)' : 'Rúbrica y notas OCULTAS para alumnos (clic para mostrar)'}">
+             <i class="fas ${isVis ? 'fa-eye' : 'fa-eye-slash'} me-1"></i> ${isVis ? 'Rúbrica Visible' : 'Rúbrica Oculta'}
+           </button>` : '';
+
         html += `
           <div class="list-group-item ${activeClass} ${disabled} border-start border-4 mb-2 rounded d-flex flex-column flex-md-row justify-content-between align-items-md-center p-3" style="transition: all 0.2s;">
             <div class="flex-grow-1 pe-3 mb-3 mb-md-0" ${isRepaso ? 'style="font-size: 0.85rem; opacity: 0.85;"' : ''}>
@@ -759,6 +795,7 @@ function renderBloques(clase) {
               ${previewBtn}
               ${classroomBtn}
               ${editBtn}
+              ${visBtn}
               <div class="form-check form-switch m-0 fs-4 ms-2">
                 <input class="form-check-input block-toggle-input" type="checkbox" role="switch" 
                        value="${bloque.id}" ${isActive ? 'checked' : ''} ${disabled}
@@ -2081,5 +2118,138 @@ window._showMedallas = async function(uid) {
     new bootstrap.Modal(document.getElementById('modal-medallas')).show();
   } catch (e) {
     showAdminToast('❌', 'Error al cargar medallas del alumno.', 'error');
+  }
+};
+
+window._toggleTaskVisibility = async function(taskId) {
+  if (!window.claseVisibilidad) window.claseVisibilidad = {};
+  window.claseVisibilidad[taskId] = !window.claseVisibilidad[taskId];
+  const isVis = window.claseVisibilidad[taskId];
+
+  document.querySelectorAll(`.btn-task-vis[data-task-id="${taskId}"]`).forEach(btn => {
+    btn.className = `btn btn-sm ${isVis ? 'btn-success text-white' : 'btn-outline-secondary text-light'} text-nowrap ms-2 btn-task-vis`;
+    btn.innerHTML = `<i class="fas ${isVis ? 'fa-eye' : 'fa-eye-slash'} me-1"></i> ${isVis ? 'Rúbrica Visible' : 'Rúbrica Oculta'}`;
+    btn.title = isVis ? 'Rúbrica y notas VISIBLES para alumnos (clic para ocultar)' : 'Rúbrica y notas OCULTAS para alumnos (clic para mostrar)';
+  });
+
+  try {
+    await fb.setDoc(fb.doc(db, 'clases', claseId, 'config', 'visibilidad'), window.claseVisibilidad, { merge: true });
+    showAdminToast('✅', isVis ? 'Rúbrica y notas ahora VISIBLES para alumnos' : 'Rúbrica y notas ahora OCULTAS para alumnos');
+    if (typeof window.syncVisibilityFromClase === 'function') {
+      window.syncVisibilityFromClase(window.claseVisibilidad);
+    }
+  } catch(err) {
+    console.error("Error toggling task visibility:", err);
+    showAdminToast('❌', 'Error al guardar la visibilidad', 'error');
+  }
+};
+
+window._openEditAlumnoModal = async function(uid) {
+  let alumno = (window.currentListaAlumnosRegistrados || []).find(a => a.uid === uid);
+  if (!alumno) {
+    try {
+      const snap = await fb.getDoc(fb.doc(db, 'usuarios', uid));
+      if (snap.exists()) alumno = { uid, ...snap.data() };
+    } catch(e) {}
+  }
+  if (!alumno) return;
+
+  document.getElementById('edit-alumno-uid').value = uid;
+  document.getElementById('edit-alumno-email').value = alumno.email || '';
+
+  const nombreInput = document.getElementById('edit-alumno-nombre');
+  const apellidosInput = document.getElementById('edit-alumno-apellidos');
+
+  if (alumno.apellidos !== undefined && alumno.apellidos !== '') {
+    nombreInput.value = alumno.nombre || '';
+    apellidosInput.value = alumno.apellidos || '';
+  } else if (alumno.nombre && alumno.nombre.includes(',')) {
+    const parts = alumno.nombre.split(',');
+    apellidosInput.value = parts[0].trim();
+    nombreInput.value = (parts[1] || '').trim();
+  } else {
+    nombreInput.value = (alumno.nombre || '').trim();
+    apellidosInput.value = '';
+  }
+
+  const gremioIconEl = document.getElementById('edit-alumno-gremio-icon');
+  const gremioNameEl = document.getElementById('edit-alumno-gremio-name');
+  if (gremioIconEl) gremioIconEl.textContent = alumno.gremioIcono || '🛡️';
+  if (gremioNameEl) gremioNameEl.textContent = alumno.gremio || 'Sin gremio';
+
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('modal-edit-alumno'));
+  modal.show();
+};
+
+window._saveAlumnoEdit = async function() {
+  const uid = document.getElementById('edit-alumno-uid').value;
+  if (!uid) return;
+
+  const nombre = document.getElementById('edit-alumno-nombre').value.trim();
+  const apellidos = document.getElementById('edit-alumno-apellidos').value.trim();
+
+  if (!nombre && !apellidos) {
+    alert("Por favor, introduce al menos el nombre o los apellidos del alumno.");
+    return;
+  }
+
+  const btn = document.querySelector('#modal-edit-alumno .btn-primary');
+  const originalHtml = btn.innerHTML;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Guardando...';
+  btn.disabled = true;
+
+  try {
+    const displayName = (apellidos && nombre) ? `${apellidos}, ${nombre}` : (nombre || apellidos);
+    await fb.updateDoc(fb.doc(db, 'usuarios', uid), {
+      nombre: nombre,
+      apellidos: apellidos,
+      displayName: displayName
+    });
+
+    // Actualizar datos locales en memoria
+    if (window.currentListaAlumnosRegistrados) {
+      const item = window.currentListaAlumnosRegistrados.find(a => a.uid === uid);
+      if (item) {
+        item.nombre = nombre;
+        item.apellidos = apellidos;
+        item.displayName = displayName;
+      }
+    }
+
+    if (window.students) {
+      const st = window.students.find(s => s.uid === uid);
+      if (st) {
+        st.nombre = nombre;
+        st.apellidos = apellidos;
+        st.displayName = displayName;
+      }
+      if (typeof window.sortStudentsList === 'function') {
+        window.sortStudentsList();
+      }
+    }
+
+    // Re-renderizar lista de alumnos
+    if (claseActual) {
+      await renderAlumnos(claseActual);
+    }
+
+    // Re-renderizar gradebook si existe
+    if (typeof window.renderGradebookTasks === 'function') {
+      window.renderGradebookTasks();
+    }
+    if (typeof window.renderGradebookRAs === 'function') {
+      window.renderGradebookRAs();
+    }
+
+    const modal = bootstrap.Modal.getInstance(document.getElementById('modal-edit-alumno'));
+    if (modal) modal.hide();
+
+    showAdminToast('✅', 'Nombre y apellidos actualizados correctamente');
+  } catch(err) {
+    console.error("Error al actualizar alumno:", err);
+    alert("Hubo un error al guardar los cambios: " + err.message);
+  } finally {
+    btn.innerHTML = originalHtml;
+    btn.disabled = false;
   }
 };
