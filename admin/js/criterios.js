@@ -164,41 +164,44 @@ function buildTaskOptions() {
   taskOptions = [];
 
   // 1. Tandas de Ejercicios Web (Plataforma AprenderSQL)
-  // Disponibles ÚNICAMENTE para 0372 (1º de Gestión de BBDD)
-  if (currentModule === '0372') {
-    const tandasConfig = [
-      { b: 1, name: 'Modelo Físico (DDL)', ra: 3, tema: 3 },
-      { b: 2, name: 'Consultas Básicas (SELECT/WHERE/ORDER)', ra: 4, tema: 4 },
-      { b: 3, name: 'Consultas Avanzadas (GROUP BY/JOIN)', ra: 4, tema: 4 },
-      { b: 4, name: 'Subconsultas y Consultas Complejas', ra: 4, tema: 4 },
-      { b: 5, name: 'Modificación de Datos (DML)', ra: 5, tema: 5 },
-      { b: 6, name: 'Programación SQL (Procedimientos/Triggers)', ra: 5, tema: 5 }
-    ];
+  const tandasConfig = currentModule === '0372'
+    ? [
+        { b: 1, name: 'Modelo Físico (DDL)', ra: 3, tema: 3 },
+        { b: 2, name: 'DML Básico (SELECT/WHERE/ORDER)', ra: 4, tema: 4 },
+        { b: 3, name: 'DML Medio (GROUP BY/JOIN)', ra: 4, tema: 4 },
+        { b: 4, name: 'DML Difícil (Subconsultas)', ra: 4, tema: 4 },
+        { b: 5, name: 'Modificación de Datos (DML)', ra: 5, tema: 5 },
+        { b: 6, name: 'Programación SQL (Procedimientos/Triggers)', ra: 5, tema: 5 }
+      ]
+    : currentModule === '0377'
+      ? [
+          { b: 7, name: 'Seguridad y Control de Acceso (DCL)', ra: 3, tema: 3 }
+        ]
+      : [];
 
-    tandasConfig.forEach(t => {
-      const temaTitle = getTemaTitle(t.tema, currentModule);
-      taskOptions.push({
-        id: `tanda:${t.b}:practica`,
-        label: `Ejercicio Web: ${t.name} [PRÁCTICA]`,
-        typeGroup: `Ejercicios Web (Plataforma)`,
-        temaGroup: temaTitle,
-        group: currentGroupBy === 'tema' ? temaTitle : `Ejercicios Web (Plataforma)`,
-        category: 'web_ejercicio',
-        typeIcon: 'fas fa-laptop-code text-info',
-        badgeText: 'Web Práctica'
-      });
-      taskOptions.push({
-        id: `tanda:${t.b}:examen`,
-        label: `Ejercicio Web: ${t.name} [EXAMEN / CALIFICABLE]`,
-        typeGroup: `Ejercicios Web (Plataforma)`,
-        temaGroup: temaTitle,
-        group: currentGroupBy === 'tema' ? temaTitle : `Ejercicios Web (Plataforma)`,
-        category: 'web_ejercicio',
-        typeIcon: 'fas fa-laptop-code text-primary',
-        badgeText: 'Web Examen'
-      });
+  tandasConfig.forEach(t => {
+    const temaTitle = getTemaTitle(t.tema, currentModule);
+    taskOptions.push({
+      id: `tanda:${t.b}:practica`,
+      label: `Ejercicio Web: ${t.name} [PRÁCTICA]`,
+      typeGroup: `Ejercicios Web (Plataforma)`,
+      temaGroup: temaTitle,
+      group: currentGroupBy === 'tema' ? temaTitle : `Ejercicios Web (Plataforma)`,
+      category: 'web_ejercicio',
+      typeIcon: 'fas fa-laptop-code text-info',
+      badgeText: 'Web Práctica'
     });
-  }
+    taskOptions.push({
+      id: `tanda:${t.b}:examen`,
+      label: `Ejercicio Web: ${t.name} [EXAMEN / CALIFICABLE]`,
+      typeGroup: `Ejercicios Web (Plataforma)`,
+      temaGroup: temaTitle,
+      group: currentGroupBy === 'tema' ? temaTitle : `Ejercicios Web (Plataforma)`,
+      category: 'web_ejercicio',
+      typeIcon: 'fas fa-laptop-code text-primary',
+      badgeText: 'Web Examen'
+    });
+  });
 
   // 2. Examen Tipo Test (Uno solo por cada tema del módulo actual)
   const mData = window.BOJA_DATA[currentModule];

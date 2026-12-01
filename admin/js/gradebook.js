@@ -136,34 +136,35 @@ export async function initGradebook(claseActual, curriculum, currentTandasIds, c
   // 1. Identify active tasks
   activeTasks = [];
   
-  // A) Tandas Interactivas (Disponibles ÚNICAMENTE para 0372 - 1º de Gestión de BBDD)
-  if (currentClase?.modulo !== '0377') {
-    currentTandasIds.forEach(tId => {
-      // tId is "b:bd" e.g. "1:arepazo"
-      const [b, bd] = tId.split(':');
-      const modo = currentTandasModo[tId] || 'practica';
-      const mappedId = `tanda:${b}:${modo}`;
-      
-      let bLabel = '';
-      if (b==='1') bLabel = 'DDL (Creación Tablas)';
-      if (b==='2') bLabel = 'Consultas Básicas';
-      if (b==='3') bLabel = 'Consultas Medias (Agrupación)';
-      if (b==='4') bLabel = 'Consultas Avanzadas (Subconsultas)';
-      if (b==='5') bLabel = 'Modificación (DML)';
-      if (b==='6') bLabel = 'Programación';
+  // A) Tandas Interactivas (1..6 para 0372 y bloque 7 DCL para 0377)
+  currentTandasIds.forEach(tId => {
+    // tId is "b:bd" e.g. "1:arepazo" or "7:arepazo"
+    const [b, bd] = tId.split(':');
+    if (currentClase?.modulo === '0377' && b !== '7') return;
+    if (currentClase?.modulo !== '0377' && b === '7') return;
+    const modo = currentTandasModo[tId] || 'practica';
+    const mappedId = `tanda:${b}:${modo}`;
+    
+    let bLabel = '';
+    if (b==='1') bLabel = 'DDL (Creación Tablas)';
+    if (b==='2') bLabel = 'DML Básico';
+    if (b==='3') bLabel = 'DML Medio';
+    if (b==='4') bLabel = 'DML Difícil';
+    if (b==='5') bLabel = 'Modificación (DML)';
+    if (b==='6') bLabel = 'Programación';
+    if (b==='7') bLabel = 'DCL (Seguridad y Control de Acceso)';
 
-      activeTasks.push({
-        id: `tanda:${tId}`, // Unique ID for this specific run
-        mappedId: mappedId, // ID used in curriculum mapping
-        label: `Tanda ${bLabel} (${bd}) [${modo}]`,
-        type: 'tanda',
-        b: b,
-        bd: bd,
-        modo: modo,
-        raHint: (b === '1' ? 3 : (b === '5' || b === '6' ? 5 : 4))
-      });
+    activeTasks.push({
+      id: `tanda:${tId}`, // Unique ID for this specific run
+      mappedId: mappedId, // ID used in curriculum mapping
+      label: `Tanda ${bLabel} (${bd}) [${modo}]`,
+      type: 'tanda',
+      b: b,
+      bd: bd,
+      modo: modo,
+      raHint: (b === '1' || b === '7' ? 3 : (b === '5' || b === '6' ? 5 : 4))
     });
-  }
+  });
 
   // B) Tareas Offline
   if (window.BLOQUES) {
@@ -231,11 +232,12 @@ export async function initGradebook(claseActual, curriculum, currentTandasIds, c
           const modo = parts[2] === 'examen' ? 'examen' : 'practica';
           let bLabel = '';
           if (b==='1') bLabel = 'DDL (Modelo Físico)';
-          if (b==='2') bLabel = 'Consultas Básicas';
-          if (b==='3') bLabel = 'Consultas Medias (Agrupación)';
-          if (b==='4') bLabel = 'Consultas Avanzadas (Subconsultas)';
+          if (b==='2') bLabel = 'DML Básico';
+          if (b==='3') bLabel = 'DML Medio';
+          if (b==='4') bLabel = 'DML Difícil';
           if (b==='5') bLabel = 'Modificación (DML)';
           if (b==='6') bLabel = 'Programación SQL';
+          if (b==='7') bLabel = 'DCL (Seguridad y Control de Acceso)';
 
           if (!activeTasks.some(t => t.id === taskId || (t.type === 'tanda' && t.b === b && t.modo === modo))) {
             activeTasks.push({
@@ -246,7 +248,7 @@ export async function initGradebook(claseActual, curriculum, currentTandasIds, c
               b: b,
               bd: null,
               modo: modo,
-              raHint: (b === '1' ? 3 : (b === '5' || b === '6' ? 5 : 4))
+              raHint: (b === '1' || b === '7' ? 3 : (b === '5' || b === '6' ? 5 : 4))
             });
           }
         }
@@ -288,29 +290,31 @@ export async function initGradebook(claseActual, curriculum, currentTandasIds, c
     });
   }
 
-  // Asegurar que las 4 prácticas clave en la web (DDL, Consultas Básicas, Medias y Avanzadas) estén presentes para 0372
-  if (currentClase?.modulo !== '0377') {
-    const webPractices = [
-      { b: '1', label: 'Práctica Web: DDL (Modelo Físico)', ra: 3 },
-      { b: '2', label: 'Práctica Web: Consultas Básicas', ra: 4 },
-      { b: '3', label: 'Práctica Web: Consultas Medias (Agrupación)', ra: 4 },
-      { b: '4', label: 'Práctica Web: Consultas Avanzadas (Subconsultas)', ra: 4 }
-    ];
-    webPractices.forEach(wp => {
-      if (!activeTasks.some(t => t.type === 'tanda' && t.b === wp.b && t.modo === 'practica')) {
-        activeTasks.push({
-          id: `tanda:${wp.b}:practica`,
-          mappedId: `tanda:${wp.b}:practica`,
-          label: wp.label,
-          type: 'tanda',
-          b: wp.b,
-          bd: null,
-          modo: 'practica',
-          raHint: wp.ra
-        });
-      }
-    });
-  }
+  // Asegurar que las prácticas clave en la web estén presentes para 0372 y 0377
+  const webPractices = currentClase?.modulo === '0377'
+    ? [
+        { b: '7', label: 'Práctica Web: DCL (Seguridad y Control de Acceso)', ra: 3 }
+      ]
+    : [
+        { b: '1', label: 'Práctica Web: DDL (Modelo Físico)', ra: 3 },
+        { b: '2', label: 'Práctica Web: DML Básico', ra: 4 },
+        { b: '3', label: 'Práctica Web: DML Medio', ra: 4 },
+        { b: '4', label: 'Práctica Web: DML Difícil', ra: 4 }
+      ];
+  webPractices.forEach(wp => {
+    if (!activeTasks.some(t => t.type === 'tanda' && t.b === wp.b && t.modo === 'practica')) {
+      activeTasks.push({
+        id: `tanda:${wp.b}:practica`,
+        mappedId: `tanda:${wp.b}:practica`,
+        label: wp.label,
+        type: 'tanda',
+        b: wp.b,
+        bd: null,
+        modo: 'practica',
+        raHint: wp.ra
+      });
+    }
+  });
 
   // D) Exámenes Test Activos (creados específicamente para esta clase)
   // Agrupados por tema (1 a 6) para calcular una única nota por tema mediante media aritmética

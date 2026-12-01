@@ -1470,7 +1470,7 @@ function renderGrid(clase) {
   const bdsDisponibles = new Set();
   const matrizEjercicios = {};
   
-  for (let i = 1; i <= 6; i++) {
+  for (const i of [1, 2, 3, 4, 5, 6, 7]) {
     matrizEjercicios[i] = {};
   }
 
@@ -1492,26 +1492,28 @@ function renderGrid(clase) {
       if (b.tipo === 'ejercicios') {
         let name = b.nombre.replace('Ejercicios: ', '');
         if (name === 'Modelo Físico (DDL)') name = 'DDL';
+        if (name === 'Seguridad y Control de Acceso (DCL)') name = 'DCL';
         bloquesMap[b.id] = `RA${b.ra}: ${name}`;
       }
     });
   }
   if (!bloquesMap[1]) bloquesMap[1] = 'RA3: DDL';
-  if (!bloquesMap[2]) bloquesMap[2] = 'RA4: Consultas Básicas';
-  if (!bloquesMap[3]) bloquesMap[3] = 'RA4: Consultas Avanzadas';
-  if (!bloquesMap[4]) bloquesMap[4] = 'RA4: Subconsultas';
+  if (!bloquesMap[2]) bloquesMap[2] = 'RA4: DML Básico';
+  if (!bloquesMap[3]) bloquesMap[3] = 'RA4: DML Medio';
+  if (!bloquesMap[4]) bloquesMap[4] = 'RA4: DML Difícil';
   if (!bloquesMap[5]) bloquesMap[5] = 'RA5: Modificación DML';
   if (!bloquesMap[6]) bloquesMap[6] = 'RA5: Programación SQL';
+  if (!bloquesMap[7]) bloquesMap[7] = 'RA3: DCL';
 
-  const isRepasoGrid = clase.modulo === '0377';
+  const isSegundoCurso = clase.modulo === '0377';
   const gridTitleContainer = thead.closest('.admin-table-wrapper').querySelector('h5');
   
-  if (isRepasoGrid) {
+  if (isSegundoCurso) {
     if (gridTitleContainer) {
-      gridTitleContainer.innerHTML = '<i class="fas fa-history me-2 text-warning"></i>Ejercicios de Repaso (1º ASIR)';
-      gridTitleContainer.classList.remove('text-primary');
-      gridTitleContainer.classList.add('text-warning');
-      gridTitleContainer.style.opacity = '0.9';
+      gridTitleContainer.innerHTML = '<i class="fas fa-tasks me-2 text-primary"></i>Tandas de Ejercicios (2º ASIR: DCL y Repaso 1º ASIR)';
+      gridTitleContainer.classList.remove('text-warning');
+      gridTitleContainer.classList.add('text-primary');
+      gridTitleContainer.style.opacity = '1';
     }
   } else {
     if (gridTitleContainer) {
@@ -1524,12 +1526,16 @@ function renderGrid(clase) {
 
   thead.innerHTML = '<th class="align-middle border-bottom border-2 text-start px-3">Bloque de Ejercicios</th>' + bds.map(bd => `<th class="align-middle border-bottom border-2">${bd.toUpperCase()}</th>`).join('');
 
+  // En 2º ASIR (0377) mostramos primero DCL (bloque 7) como propio y luego los bloques 1..6 como repaso
+  const orderedBloques = isSegundoCurso ? [7, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6];
+
   let tbodyHtml = '';
-  for (let b = 1; b <= 6; b++) {
-    const rowBgClass = isRepasoGrid ? 'bg-black opacity-75' : '';
-    const nameColorClass = isRepasoGrid ? 'text-warning' : 'text-light';
+  for (const b of orderedBloques) {
+    const isRepasoRow = isSegundoCurso && b !== 7;
+    const rowBgClass = isRepasoRow ? 'bg-black opacity-75' : '';
+    const nameColorClass = isRepasoRow ? 'text-warning' : 'text-light';
     
-    tbodyHtml += `<tr class="${rowBgClass} border-bottom border-secondary"><td class="fw-bold text-start text-nowrap align-middle ps-3 ${nameColorClass}" ${isRepasoGrid ? 'style="font-size:0.9rem;"' : ''}>${isRepasoGrid ? '<span class="badge bg-secondary text-light me-2" style="font-size:0.6rem">REPASO</span>' : ''}${bloquesMap[b]}</td>`;
+    tbodyHtml += `<tr class="${rowBgClass} border-bottom border-secondary"><td class="fw-bold text-start text-nowrap align-middle ps-3 ${nameColorClass}" ${isRepasoRow ? 'style="font-size:0.9rem;"' : ''}>${isRepasoRow ? '<span class="badge bg-secondary text-light me-2" style="font-size:0.6rem">REPASO</span>' : ''}${bloquesMap[b]}</td>`;
     
     bds.forEach(bd => {
       const count = matrizEjercicios[b][bd] || 0;
@@ -1542,7 +1548,7 @@ function renderGrid(clase) {
         : `<i class="fas fa-exclamation-triangle text-warning ms-1" title="Esta tanda no tiene criterios BOJA asignados en tu Mapeo Curricular para el modo ${modo}"></i>`;
 
       tbodyHtml += `
-        <td style="min-width: 150px; padding: 0.5rem; vertical-align: top;" class="${isRepasoGrid ? 'border-dark' : ''}">
+        <td style="min-width: 150px; padding: 0.5rem; vertical-align: top;" class="${isRepasoRow ? 'border-dark' : ''}">
           <div class="d-flex flex-column gap-1 align-items-center">
             <div class="form-check form-switch m-0 d-flex justify-content-center w-100 align-items-center mb-1">
               <input class="form-check-input tanda-toggle" type="checkbox" data-tid="${tId}" ${isActivo ? 'checked' : ''}>

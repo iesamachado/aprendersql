@@ -6,8 +6,11 @@ import {
   adaptSqlForSqlite, 
   compareResults,
   compareAlter,
-  hasSqlSyntaxTypos
-} from '../../js/sql-engine-utils.js?v=6';
+  hasSqlSyntaxTypos,
+  isDCLQuery,
+  validateDCL,
+  DCL_CMD_LABELS
+} from '../../js/sql-engine-utils.js?v=8';
 
 
 let user, userDoc, db, fb;
@@ -668,7 +671,13 @@ async function loadExercise(id) {
     previousSql = ex._respuesta_sql;
   }
   sqlEditor.value = previousSql;
-  resultsContainer.innerHTML = '<div class="text-center text-muted mt-4 small">Ejecuta tu consulta SQL.</div>';
+  const isDclEx = ex.bloque_id === 7 || ex.grupo === 'DCL' || isDCLQuery(ex.query_solucion);
+  sqlEditor.placeholder = isDclEx
+    ? 'Escribe aquí tu comando DCL de MariaDB (CREATE USER, GRANT, REVOKE, CREATE ROLE, CREATE VIEW, CREATE SYNONYM...)'
+    : 'Escribe aquí tu consulta SQL...';
+  resultsContainer.innerHTML = isDclEx
+    ? '<div class="text-center text-muted mt-4 small">Ejecuta tu sentencia DCL para comprobar la sintaxis MariaDB y validar el comando.</div>'
+    : '<div class="text-center text-muted mt-4 small">Ejecuta tu consulta SQL.</div>';
   rowCountBadge.textContent = '0 filas';
   document.getElementById('feedback-panel').style.display = 'none';
 
@@ -812,19 +821,87 @@ async function runQuery() {
   if (!query) return;
 
   const ex = currentEjercicios.find(e => e.id === currentExId);
+  // isDCL: comandos de seguridad / control de acceso MariaDB (Tema 3 - 2º ASIR)
   // isDDL: CREATE/ALTER/DROP/RENAME/TRUNCATE  → estructura de tabla
   // isDML: INSERT/UPDATE/DELETE               → aceptar si no hay error SQL
-  const isDDL = /^\s*(CREATE|ALTER|DROP|RENAME|TRUNCATE)/i.test(query);
-  const isDML = !isDDL && /^\s*(INSERT|UPDATE|DELETE)/i.test(query);
+  const isDCL = ex.bloque_id === 7 || ex.grupo === 'DCL' || isDCLQuery(ex.query_solucion) || isDCLQuery(query);
+  const isDDL = !isDCL && /^\s*(CREATE|ALTER|DROP|RENAME|TRUNCATE)/i.test(query);
+  const isDML = !isDCL && !isDDL && /^\s*(INSERT|UPDATE|DELETE)/i.test(query);
 
   btnRun.disabled = true;
   try {
+    // Rama DCL: validación léxica, sintáctica y semántica MariaDB sobre JS (+ SQLite para vistas)
+    if (isDCL) {
+      const dclRes = validateDCL(query, ex.query_solucion, sqlDb);
+      if (!dclRes.syntaxOk) {
+        window._lastSqlError = true;
+        throw new Error(dclRes.error || 'Error de sintaxis en el comando DCL.');
+      }
+
+      const cmdLabel = DCL_CMD_LABELS[dclRes.commandType] || dclRes.commandType || 'DCL';
+      const isCorrect = dclRes.valid;
+
+      if (isCorrect) {
+        renderResults([{
+          columns: ['Estado', 'Comando MariaDB', 'Detalle'],
+          values: [['✅ Comando válido', cmdLabel, 'Sintaxis MariaDB y parámetros verificados correctamente.']]
+        }]);
+      } else {
+        renderResults([{
+          columns: ['Estado', 'Comando detectado', 'Diagnóstico'],
+          values: [[
+            currentModo === 'examen' ? '💾 Registrado' : '⚠️ Sintaxis correcta, comando incorrecto',
+            cmdLabel,
+            currentModo === 'examen' ? 'Respuesta guardada para corrección.' : (dclRes.error || 'El comando no coincide con lo solicitado en el enunciado.')
+          ]]
+        }]);
+      }
+
+      if (currentModo === 'practica') {
+        if (isCorrect) {
+          let msgSuccess = 'Sintaxis MariaDB correcta y comando validado.';
+          if (currentTandaRestarts > 0) {
+            const xpGained = calculateTandaXP(ex.puntos || 10, currentTandaRestarts);
+            msgSuccess = xpGained > 0
+              ? `Tanda rejugada (${currentTandaRestarts}ª repetición): +${xpGained} XP conseguidos.`
+              : `Tanda rejugada: Has alcanzado el límite de XP de esta tanda (+0 XP).`;
+          }
+          showFeedback(true, '¡Comando DCL Correcto!', msgSuccess);
+          if (!ex._superado && userDoc.rol === 'alumno') {
+            await registerAttempt(true);
+            showConfetti();
+          }
+        } else {
+          showFeedback(false, 'Comando DCL Incorrecto', dclRes.error || 'Revisa los permisos, usuario, host u objeto indicados.');
+          if (userDoc.rol === 'alumno') await registerAttempt(false);
+        }
+      } else if (currentModo === 'examen') {
+        if (!window.examAnswers) window.examAnswers = {};
+        window.examAnswers[ex.id] = { query, isCorrect, puntos: isCorrect ? (ex.puntos || 10) : 0 };
+        showToast('💾', 'Respuesta guardada temporalmente', 'success');
+        const btnLista = document.getElementById(`btn-ex-${ex.id}`);
+        if (btnLista) btnLista.classList.add('border-primary', 'border-2');
+      }
+      return;
+    }
+
     // 0. Detectar errores tipográficos frecuentes en NOT NULL (nou null, no null, not nul...)
     if (hasSqlSyntaxTypos(query)) {
       throw new Error("Error de sintaxis: se ha detectado un error tipográfico en la cláusula 'NOT NULL' (ej. 'nou null').");
     }
 
     // 1. Ejecutar query del alumno
+    // Para DDL guardamos el estado inicial limpio ANTES de mutar sqlDb, para que compareDDL ejecute
+    // la solución oficial sobre el estado previo y los reintentos del alumno sean siempre idempotentes.
+    let baseDbBytes = null;
+    if (isDDL) {
+      baseDbBytes = DB_CACHE[ex.bd] || sqlDb.export();
+      if (SQL_ENGINE && DB_CACHE[ex.bd]) {
+        sqlDb = new SQL_ENGINE.Database(DB_CACHE[ex.bd]);
+        registerCustomFunctions(sqlDb);
+      }
+    }
+
     let resAlumno = [];
     const adaptedQuery = adaptSqlForSqlite(query);
     if (isDDL || isDML) {
@@ -860,7 +937,7 @@ async function runQuery() {
     renderResults(resAlumno);
 
     // Para SELECT/DML: dbCopy con el estado tras la query del alumno para ejecutar la solución
-    // Para DDL: compareDDL crea su propia BD limpia internamente
+    // Para DDL: compareDDL recibe baseDbBytes (estado limpio ANTES de ejecutar la query del alumno)
     const dbCopy = new sqlDb.constructor(sqlDb.export());
     registerCustomFunctions(dbCopy);
     let resSolucion = [];
@@ -871,7 +948,7 @@ async function runQuery() {
       } catch(e) { console.error('Error en solución oficial:', e); }
     }
 
-    const isCorrect = compareResults(resAlumno, resSolucion, isDML, isDDL, sqlDb, ex.query_solucion, query);
+    const isCorrect = compareResults(resAlumno, resSolucion, isDML, isDDL, sqlDb, ex.query_solucion, query, baseDbBytes);
     
     if (currentModo === 'practica') {
       if (isCorrect) {

@@ -15,6 +15,7 @@ const NAV_SECTIONS = [
     items: [
       { icon: 'fa-chart-line',         label: 'Dashboard',   href: 'dashboard.html' },
       { icon: 'fa-chalkboard-teacher', label: 'Mis Clases',  href: 'clases.html'   },
+      { icon: 'fa-history',            label: 'Intentos SQL', href: 'intentos.html' },
     ]
   },
   {
@@ -164,4 +165,44 @@ export function getBadgeForDB(bd) {
   };
   const b = badges[bd] || { color: 'bg-secondary text-white', icon: '📁', label: bd };
   return `<span class="badge ${b.color} mb-2">${b.icon} ${b.label}</span>`;
+}
+
+// ── Clases Favoritas (Firestore + localStorage) ─────────────
+export function getFavoriteClasses(userDoc, uid) {
+  const fromDoc = Array.isArray(userDoc?.clasesFavoritas) ? userDoc.clasesFavoritas : null;
+  const key = `aprendersql_fav_clases_${uid || 'default'}`;
+  if (fromDoc !== null) {
+    try { localStorage.setItem(key, JSON.stringify(fromDoc)); } catch (e) {}
+    return new Set(fromDoc);
+  }
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) return new Set(arr);
+    }
+  } catch (e) {}
+  return new Set();
+}
+
+export async function toggleFavoriteClass(db, fb, user, userDoc, claseId) {
+  const favs = getFavoriteClasses(userDoc, user?.uid);
+  const nowFav = !favs.has(claseId);
+  if (nowFav) favs.add(claseId);
+  else favs.delete(claseId);
+
+  const favArr = Array.from(favs);
+  if (userDoc) userDoc.clasesFavoritas = favArr;
+  try {
+    localStorage.setItem(`aprendersql_fav_clases_${user?.uid || 'default'}`, JSON.stringify(favArr));
+  } catch (e) {}
+
+  if (db && fb && user?.uid) {
+    try {
+      await fb.updateDoc(fb.doc(db, 'usuarios', user.uid), { clasesFavoritas: favArr });
+    } catch (e) {
+      console.warn('No se pudo guardar clasesFavoritas en Firestore (se mantiene en localStorage):', e);
+    }
+  }
+  return { isFav: nowFav, favSet: favs };
 }

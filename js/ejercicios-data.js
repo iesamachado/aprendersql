@@ -443,9 +443,10 @@ const BLOQUES = [
   
   // --- EJERCICIOS (Módulo 0372) ---
   { id: 1, tipo: "ejercicios", temaRef: 103, nombre: "Ejercicios: Modelo Físico (DDL)", modulo: "0372", curso: "1º ASIR", ra: "3", implementado: true, desc: "Ejercicios de CREATE, ALTER, DROP." },
-  { id: 2, tipo: "ejercicios", temaRef: 104, nombre: "Ejercicios: Consultas Básicas", modulo: "0372", curso: "1º ASIR", ra: "4", implementado: true, desc: "SELECT simples, WHERE, ORDER BY, LIMIT." },
-  { id: 3, tipo: "ejercicios", temaRef: 104, nombre: "Ejercicios: Consultas Avanzadas", modulo: "0372", curso: "1º ASIR", ra: "4", implementado: true, desc: "Funciones de agregado, GROUP BY, HAVING, JOINs." },
-  { id: 4, tipo: "ejercicios", temaRef: 104, nombre: "Ejercicios: Consultas Difíciles", modulo: "0372", curso: "1º ASIR", ra: "4", implementado: true, desc: "Subconsultas y consultas complejas." },
+  { id: 2, tipo: "ejercicios", temaRef: 104, nombre: "Ejercicios: DML Básico", modulo: "0372", curso: "1º ASIR", ra: "4", implementado: true, desc: "SELECT simples, WHERE, ORDER BY, LIMIT." },
+  { id: 3, tipo: "ejercicios", temaRef: 104, nombre: "Ejercicios: DML Medio", modulo: "0372", curso: "1º ASIR", ra: "4", implementado: true, desc: "Funciones de agregado, GROUP BY, HAVING, JOINs." },
+  { id: 4, tipo: "ejercicios", temaRef: 104, nombre: "Ejercicios: DML Difícil", modulo: "0372", curso: "1º ASIR", ra: "4", implementado: true, desc: "Subconsultas y consultas complejas." },
+  { id: 7, tipo: "ejercicios", temaRef: 203, nombre: "Ejercicios: Seguridad y Control de Acceso (DCL)", modulo: "0377", curso: "2º ASIR", ra: "3", implementado: true, desc: "Usuarios, privilegios (GRANT/REVOKE), roles, vistas de seguridad y sinónimos." },
   
   // --- TEORÍA (Módulo 0377 - 2º ASIR - Administración SGBD) ---
   { id: 201, tipo: "teoria", nombre: "Tema 1: Instalación de SGBD", modulo: "0377", curso: "2º ASIR", ra: "1", implementado: true, desc: "Tipos de SGBD, Docker, VirtualBox, MariaDB, Oracle, SQL Server." },
@@ -1632,7 +1633,7 @@ const EJERCICIOS = [
   {
     "id": 115,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT * y columnas específicas",
     "titulo": "Ver todos los platos",
     "enunciado": "Muestra <b>todos los datos</b> de todos los platos de la carta del restaurante Arepazo.",
@@ -1654,7 +1655,7 @@ const EJERCICIOS = [
   {
     "id": 116,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT columnas específicas con alias AS",
     "titulo": "Listado de platos con alias",
     "enunciado": "Muestra el <b>nombre del plato</b> y su <b>precio de venta</b> de todos los platos. Renombra las columnas como <code>Plato</code> y <code>Precio (€)</code> respectivamente.",
@@ -1676,7 +1677,7 @@ const EJERCICIOS = [
   {
     "id": 117,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE con comparadores",
     "titulo": "Platos disponibles con precio alto",
     "enunciado": "Muestra el nombre y precio de todos los platos cuyo <b>precio de venta sea mayor que 10 euros</b>.",
@@ -1698,7 +1699,7 @@ const EJERCICIOS = [
   {
     "id": 118,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE con AND y OR",
     "titulo": "Platos de categoría y precio filtrados",
     "enunciado": "Muestra el nombre, categoría y precio de los platos que sean de la categoría <code>'Arepas'</code> <b>Y</b> cuyo precio de venta sea menor de 8 euros.",
@@ -1720,7 +1721,7 @@ const EJERCICIOS = [
   {
     "id": 119,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE con IN",
     "titulo": "Platos de varias categorías con IN",
     "enunciado": "Muestra el nombre y categoría de los platos que pertenezcan a las categorías <code>'Entrantes'</code>, <code>'Platos Principales'</code> o <code>'Acompañantes'</code>. Usa la cláusula <code>IN</code>.",
@@ -1742,7 +1743,7 @@ const EJERCICIOS = [
   {
     "id": 120,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE con BETWEEN",
     "titulo": "Platos en rango de precio",
     "enunciado": "Muestra el nombre y precio de los platos cuyo <b>precio de venta esté entre 5 y 12 euros</b> (ambos inclusive). Usa la cláusula <code>BETWEEN</code>.",
@@ -1764,7 +1765,7 @@ const EJERCICIOS = [
   {
     "id": 121,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE con LIKE",
     "titulo": "Buscar platos por nombre",
     "enunciado": "Muestra el nombre y categoría de todos los platos cuyo nombre <b>contenga la palabra 'arepa'</b> (sin distinguir mayúsculas y minúsculas). Usa <code>LIKE</code>.",
@@ -1786,7 +1787,7 @@ const EJERCICIOS = [
   {
     "id": 122,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "IS NULL / IS NOT NULL",
     "titulo": "Pedidos sin email de cliente",
     "enunciado": "Muestra el <code>cliente_id</code>, <code>nombre</code> y <code>apellido</code> de los clientes que <b>no tienen email registrado</b> (el campo email es NULL).",
@@ -1808,7 +1809,7 @@ const EJERCICIOS = [
   {
     "id": 123,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "ORDER BY ASC y DESC",
     "titulo": "Platos ordenados por precio",
     "enunciado": "Muestra el nombre y precio de venta de todos los platos, <b>ordenados de más caro a más barato</b>.",
@@ -1830,7 +1831,7 @@ const EJERCICIOS = [
   {
     "id": 124,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LIMIT",
     "titulo": "Los 5 platos más caros",
     "enunciado": "Muestra el nombre y precio de venta de los <b>5 platos más caros</b> del menú.",
@@ -1852,7 +1853,7 @@ const EJERCICIOS = [
   {
     "id": 125,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "DISTINCT",
     "titulo": "Categorías únicas del menú",
     "enunciado": "Muestra las <b>categorías distintas</b> de platos que existen en el menú del restaurante. Cada categoría debe aparecer solo una vez.",
@@ -1874,7 +1875,7 @@ const EJERCICIOS = [
   {
     "id": 126,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Funciones de texto: UPPER, LOWER, LENGTH",
     "titulo": "Nombres en mayúsculas y longitud",
     "enunciado": "Muestra el nombre de cada plato en <b>mayúsculas</b> y la <b>longitud en caracteres</b> de su nombre. Muestra dos columnas con los alias <code>Nombre_Mayus</code> y <code>Longitud</code>.",
@@ -1896,7 +1897,7 @@ const EJERCICIOS = [
   {
     "id": 127,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Función CONCAT",
     "titulo": "Nombre completo de clientes",
     "enunciado": "Muestra el nombre completo de cada cliente (nombre y apellido unidos con un espacio) en una sola columna con el alias <code>Nombre_Completo</code>, junto con su email.",
@@ -1918,7 +1919,7 @@ const EJERCICIOS = [
   {
     "id": 128,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Aritmética y función ROUND",
     "titulo": "Precio con IVA redondeado",
     "enunciado": "Muestra el nombre del plato, su precio de venta y el <b>precio con IVA del 10%</b> redondeado a 2 decimales. Llama a esta última columna <code>Precio_con_IVA</code>.",
@@ -1940,7 +1941,7 @@ const EJERCICIOS = [
   {
     "id": 129,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Combinación de filtros y ordenación",
     "titulo": "Platos disponibles por categoría y precio",
     "enunciado": "Muestra el nombre, categoría y precio de los platos que estén <b>disponibles</b> (<code>disponible = TRUE</code>) y cuyo precio sea <b>mayor de 6 euros</b>. Ordénalos por categoría alfabéticamente y dentro de cada categoría por precio descendente.",
@@ -1962,7 +1963,7 @@ const EJERCICIOS = [
   {
     "id": 130,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "COUNT y GROUP BY",
     "titulo": "Número de platos por categoría",
     "enunciado": "Muestra el <b>número de platos</b> que hay en cada categoría del menú. Muestra la categoría y el conteo con el alias <code>Total_Platos</code>.",
@@ -1984,7 +1985,7 @@ const EJERCICIOS = [
   {
     "id": 131,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "SUM y GROUP BY",
     "titulo": "Total facturado por tipo de pedido",
     "enunciado": "Calcula el <b>total facturado</b> agrupado por tipo de pedido. Muestra el tipo y la suma total con el alias <code>Facturado</code>.",
@@ -2006,7 +2007,7 @@ const EJERCICIOS = [
   {
     "id": 132,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "AVG, MAX, MIN",
     "titulo": "Estadísticas de precios por categoría",
     "enunciado": "Muestra, para cada categoría de platos, el <b>precio medio</b>, el <b>precio máximo</b> y el <b>precio mínimo</b>. Usa los alias <code>Precio_Medio</code>, <code>Precio_Max</code> y <code>Precio_Min</code>. Redondea el precio medio a 2 decimales.",
@@ -2028,7 +2029,7 @@ const EJERCICIOS = [
   {
     "id": 133,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "HAVING",
     "titulo": "Categorías con más de 3 platos",
     "enunciado": "Muestra las categorías del menú que tengan <b>más de 3 platos</b>. Muestra la categoría y el número de platos.",
@@ -2050,7 +2051,7 @@ const EJERCICIOS = [
   {
     "id": 134,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN dos tablas",
     "titulo": "Pedidos con nombre de cliente",
     "enunciado": "Muestra el <b>pedido_id</b>, el <b>nombre completo del cliente</b> (concatenado) y el <b>total del pedido</b> para todos los pedidos que tengan un cliente asociado.",
@@ -2072,7 +2073,7 @@ const EJERCICIOS = [
   {
     "id": 135,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN con WHERE y GROUP BY",
     "titulo": "Platos más pedidos por clientes",
     "enunciado": "Muestra el <b>nombre del plato</b> y el <b>total de unidades vendidas</b> (suma de cantidades en Lineas_Pedido). Ordena de mayor a menor por unidades vendidas y limita a los 5 primeros.",
@@ -2094,7 +2095,7 @@ const EJERCICIOS = [
   {
     "id": 136,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "LEFT JOIN básico",
     "titulo": "Todos los platos con sus recetas",
     "enunciado": "Muestra <b>todos los platos</b> del menú junto con los ingredientes de su receta (si los tiene). Muestra nombre del plato, nombre del ingrediente y cantidad. Los platos <b>sin receta</b> también deben aparecer.",
@@ -2116,7 +2117,7 @@ const EJERCICIOS = [
   {
     "id": 137,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY con HAVING y JOIN",
     "titulo": "Clientes que han gastado más de 50 euros",
     "enunciado": "Muestra el <b>nombre completo</b> de los clientes y su <b>gasto total acumulado</b> en todos sus pedidos, pero solo de aquellos cuyo gasto total sea <b>superior a 50 euros</b>.",
@@ -2138,7 +2139,7 @@ const EJERCICIOS = [
   {
     "id": 138,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "COUNT con condición y GROUP BY",
     "titulo": "Pedidos por estado y tipo",
     "enunciado": "Muestra el <b>tipo de pedido</b>, el <b>estado</b> y el <b>número de pedidos</b> para cada combinación de tipo y estado. Ordena por tipo de pedido y luego por número de pedidos descendente.",
@@ -2160,7 +2161,7 @@ const EJERCICIOS = [
   {
     "id": 139,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "JOIN con filtro WHERE",
     "titulo": "Ingredientes usados en platos principales",
     "enunciado": "Muestra el <b>nombre del ingrediente</b> y la <b>cantidad en kg</b> que usa el plato, para todos los ingredientes que aparezcan en recetas de platos de la categoría <code>'Platos Principales'</code>.",
@@ -2182,7 +2183,7 @@ const EJERCICIOS = [
   {
     "id": 140,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta escalar en SELECT",
     "titulo": "Precio del plato más caro en cada categoría",
     "enunciado": "Muestra cada plato con su categoría y precio, y añade una columna <code>Max_Categoria</code> que muestre el precio máximo de su categoría usando una subconsulta correlacionada en el SELECT.",
@@ -2204,7 +2205,7 @@ const EJERCICIOS = [
   {
     "id": 141,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "AVG con HAVING para filtrar grupos",
     "titulo": "Clientes con ticket medio alto",
     "enunciado": "Muestra el <b>cliente_id</b> y el <b>ticket medio</b> (promedio del total de sus pedidos) de los clientes cuyo ticket medio sea <b>superior a 25 euros</b>. Redondea a 2 decimales.",
@@ -2226,7 +2227,7 @@ const EJERCICIOS = [
   {
     "id": 142,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "JOIN con COUNT DISTINCT",
     "titulo": "Número de ingredientes por plato",
     "enunciado": "Muestra el <b>nombre del plato</b> y el <b>número de ingredientes distintos</b> que tiene en su receta. Ordena por número de ingredientes descendente.",
@@ -2248,7 +2249,7 @@ const EJERCICIOS = [
   {
     "id": 143,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "JOIN tres tablas",
     "titulo": "Detalle completo de pedidos",
     "enunciado": "Muestra el <b>nombre completo del cliente</b>, el <b>tipo de pedido</b>, el <b>nombre del plato</b> y la <b>cantidad</b> pedida, combinando las tablas Clientes, Pedidos, Lineas_Pedido y Platos.",
@@ -2270,7 +2271,7 @@ const EJERCICIOS = [
   {
     "id": 144,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "LEFT JOIN con IS NULL (anti-join)",
     "titulo": "Platos que nunca se han pedido",
     "enunciado": "Encuentra los <b>platos que nunca han sido pedidos</b> (que no aparecen en ninguna línea de pedido). Muestra el nombre del plato y su categoría.",
@@ -2292,7 +2293,7 @@ const EJERCICIOS = [
   {
     "id": 145,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta con IN",
     "titulo": "Clientes que han pedido arepas",
     "enunciado": "Muestra el <b>nombre completo y email</b> de los clientes que han pedido algún plato de la categoría <code>'Arepas'</code>. Usa una subconsulta con <code>IN</code>.",
@@ -2314,7 +2315,7 @@ const EJERCICIOS = [
   {
     "id": 146,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta con NOT IN",
     "titulo": "Clientes que no han pedido en delivery",
     "enunciado": "Muestra el <b>nombre completo y teléfono</b> de los clientes que <b>nunca han realizado un pedido de tipo Delivery</b>. Usa una subconsulta con <code>NOT IN</code>.",
@@ -2336,7 +2337,7 @@ const EJERCICIOS = [
   {
     "id": 147,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta en WHERE con comparador",
     "titulo": "Platos más caros que la media",
     "enunciado": "Muestra el <b>nombre y precio</b> de los platos cuyo precio de venta sea <b>superior al precio medio</b> de todos los platos. Usa una subconsulta en el WHERE.",
@@ -2358,7 +2359,7 @@ const EJERCICIOS = [
   {
     "id": 148,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Múltiples JOINs (4 tablas)",
     "titulo": "Facturación por cliente y categoría",
     "enunciado": "Muestra el <b>nombre completo del cliente</b>, la <b>categoría del plato</b> y el <b>total gastado</b> en esa categoría (precio_unitario_snapshot × cantidad). Incluye solo las combinaciones con gasto mayor de 10 euros. Une 4 tablas: Clientes, Pedidos, Lineas_Pedido, Platos.",
@@ -2380,7 +2381,7 @@ const EJERCICIOS = [
   {
     "id": 149,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta correlacionada",
     "titulo": "Platos más caros de su categoría",
     "enunciado": "Muestra los <b>platos que son los más caros dentro de su categoría</b>. Muestra el nombre del plato, la categoría y el precio.",
@@ -2402,7 +2403,7 @@ const EJERCICIOS = [
   {
     "id": 150,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "GROUP BY + HAVING + JOIN múltiple",
     "titulo": "Clientes VIP por gasto en Arepas",
     "enunciado": "Encuentra los <b>clientes que han gastado más de 20 euros en platos de la categoría 'Arepas'</b>. Muestra el nombre completo del cliente y el total gastado en arepas. Ordena por gasto descendente.",
@@ -2424,7 +2425,7 @@ const EJERCICIOS = [
   {
     "id": 151,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "LEFT JOIN con IS NULL + múltiples tablas",
     "titulo": "Platos disponibles sin ingredientes en receta",
     "enunciado": "Muestra los <b>platos que están disponibles pero no tienen ningún ingrediente asignado en la tabla Recetas</b>. Muestra el nombre del plato y su categoría.",
@@ -2446,7 +2447,7 @@ const EJERCICIOS = [
   {
     "id": 152,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta en FROM (tabla derivada)",
     "titulo": "Ranking de clientes por gasto",
     "enunciado": "Calcula el <b>gasto total de cada cliente</b> y muestra solo los que están <b>por encima de la media de gasto entre todos los clientes que han pedido</b>. Usa una subconsulta como tabla derivada en el FROM.",
@@ -2468,7 +2469,7 @@ const EJERCICIOS = [
   {
     "id": 153,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "EXISTS / NOT EXISTS",
     "titulo": "Clientes con al menos un pedido entregado",
     "enunciado": "Muestra el <b>nombre completo y email</b> de los clientes que tienen <b>al menos un pedido en estado 'Entregado'</b>. Usa la cláusula <code>EXISTS</code>.",
@@ -2490,7 +2491,7 @@ const EJERCICIOS = [
   {
     "id": 154,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "Subconsulta con ALL / comparación avanzada",
     "titulo": "El plato más caro de todos",
     "enunciado": "Muestra el <b>nombre y precio</b> del plato más caro de todo el menú usando una subconsulta con <code>ALL</code> o con <code>MAX</code> en subconsulta.",
@@ -2512,7 +2513,7 @@ const EJERCICIOS = [
   {
     "id": 155,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Combinación GROUP BY + HAVING + subconsulta",
     "titulo": "Categorías con precio medio por encima de la media global",
     "enunciado": "Muestra las <b>categorías</b> cuyo <b>precio medio de platos sea superior al precio medio global</b> de todos los platos. Usa GROUP BY, HAVING y una subconsulta.",
@@ -2534,7 +2535,7 @@ const EJERCICIOS = [
   {
     "id": 156,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "LEFT JOIN doble con IS NULL para intersección negativa",
     "titulo": "Clientes sin pedidos completos",
     "enunciado": "Muestra los <b>clientes que tienen pedidos pero ninguno en estado 'Entregado'</b>. Es decir, han pedido pero ninguno llegó a entregarse. Muestra nombre completo y número de pedidos.",
@@ -2556,7 +2557,7 @@ const EJERCICIOS = [
   {
     "id": 157,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Consulta de ranking con variable o subconsulta",
     "titulo": "Top 3 platos más vendidos por categoría",
     "enunciado": "Para cada categoría de platos, muestra el <b>plato más vendido</b> (el que más unidades acumula en Lineas_Pedido). Muestra categoría, nombre del plato y unidades totales vendidas.",
@@ -2578,7 +2579,7 @@ const EJERCICIOS = [
   {
     "id": 158,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Consulta de coste de receta completa",
     "titulo": "Coste de ingredientes por plato vs precio de venta",
     "enunciado": "Calcula el <b>coste total de ingredientes</b> de cada plato (sumando cantidad_kg × precio_kg para todos sus ingredientes) y compáralo con su <b>precio de venta</b>. Muestra nombre del plato, coste de ingredientes (redondeado a 2 decimales), precio de venta y el <b>margen bruto</b> (precio_venta − coste). Ordena por margen descendente.",
@@ -2600,7 +2601,7 @@ const EJERCICIOS = [
   {
     "id": 159,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Consulta multidimensional con todo combinado",
     "titulo": "Informe completo de ventas por cliente y mes",
     "enunciado": "Genera un informe que muestre: <b>nombre completo del cliente</b>, <b>mes del pedido</b> (número), <b>número de pedidos</b> ese mes, <b>total de platos distintos</b> pedidos y <b>gasto total</b> en ese mes. Solo incluye registros donde el gasto mensual supere los 20 euros. Ordena por cliente y mes.",
@@ -2952,7 +2953,7 @@ const EJERCICIOS = [
   {
     "id": 175,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT * y columnas específicas",
     "titulo": "Todos los equipos",
     "enunciado": "Muestra <b>todos los datos</b> de todos los equipos de la NBA.",
@@ -2974,7 +2975,7 @@ const EJERCICIOS = [
   {
     "id": 176,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE con comparadores",
     "titulo": "Jugadores con alto salario",
     "enunciado": "Lista el <b>nombre</b>, <b>apellido1</b> y <b>salario</b> de los jugadores cuyo salario sea <b>mayor de 5.000.000</b>.",
@@ -2996,7 +2997,7 @@ const EJERCICIOS = [
   {
     "id": 177,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE con AND y OR",
     "titulo": "Jugadores por conferencia y salario",
     "enunciado": "Muestra los jugadores que pertenezcan a un equipo con <b>id_equipo = 1</b> <b>y</b> tengan un salario <b>superior a 3.000.000</b>.",
@@ -3018,7 +3019,7 @@ const EJERCICIOS = [
   {
     "id": 178,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE IN",
     "titulo": "Jugadores de varios equipos",
     "enunciado": "Muestra el <b>nombre</b>, <b>apellido1</b> y <b>id_equipo</b> de los jugadores que pertenezcan a los equipos con id <b>1, 3 o 5</b>.",
@@ -3040,7 +3041,7 @@ const EJERCICIOS = [
   {
     "id": 179,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE BETWEEN",
     "titulo": "Jugadores por rango de salario",
     "enunciado": "Muestra el <b>nombre</b>, <b>apellido1</b> y <b>salario</b> de los jugadores con salario <b>entre 2.000.000 y 8.000.000</b>.",
@@ -3062,7 +3063,7 @@ const EJERCICIOS = [
   {
     "id": 180,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE LIKE",
     "titulo": "Búsqueda por patrón en nombre",
     "enunciado": "Lista los jugadores cuyo <b>apellido1</b> empiece por la letra <b>'J'</b>. Muestra nombre y apellido1.",
@@ -3084,7 +3085,7 @@ const EJERCICIOS = [
   {
     "id": 181,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "IS NULL / IS NOT NULL",
     "titulo": "Jugadores sin salario registrado",
     "enunciado": "Muestra el <b>nombre</b> y <b>apellido1</b> de los jugadores que <b>no tienen salario registrado</b> (salario es NULL).",
@@ -3106,7 +3107,7 @@ const EJERCICIOS = [
   {
     "id": 182,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "ORDER BY ASC y DESC",
     "titulo": "Jugadores ordenados por salario",
     "enunciado": "Lista el <b>nombre</b>, <b>apellido1</b> y <b>salario</b> de todos los jugadores ordenados por salario de <b>mayor a menor</b>.",
@@ -3128,7 +3129,7 @@ const EJERCICIOS = [
   {
     "id": 183,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LIMIT",
     "titulo": "Top 5 jugadores mejor pagados",
     "enunciado": "Muestra el <b>nombre</b>, <b>apellido1</b> y <b>salario</b> de los <b>5 jugadores con mayor salario</b>.",
@@ -3150,7 +3151,7 @@ const EJERCICIOS = [
   {
     "id": 184,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "DISTINCT",
     "titulo": "Nacionalidades únicas",
     "enunciado": "Muestra todas las <b>nacionalidades distintas</b> de los jugadores de la NBA (sin repetir).",
@@ -3172,7 +3173,7 @@ const EJERCICIOS = [
   {
     "id": 185,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Alias con AS",
     "titulo": "Columnas con alias descriptivos",
     "enunciado": "Muestra el <b>nombre</b> del equipo como <code>Equipo</code>, la <b>ciudad</b> como <code>Ciudad</code> y el <b>presidente</b> como <code>Presidente</code> de todos los equipos.",
@@ -3194,7 +3195,7 @@ const EJERCICIOS = [
   {
     "id": 186,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Funciones de texto",
     "titulo": "Nombre completo en mayúsculas",
     "enunciado": "Muestra el <b>nombre completo</b> de cada jugador concatenando nombre y apellido1 con un espacio, en <b>mayúsculas</b>. Muestra la columna resultante como <code>Nombre_Completo</code>.",
@@ -3216,7 +3217,7 @@ const EJERCICIOS = [
   {
     "id": 187,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Funciones numéricas y aritmética",
     "titulo": "Salario mensual aproximado",
     "enunciado": "Muestra el <b>nombre</b>, <b>apellido1</b> y el salario <b>mensual aproximado</b> (salario dividido entre 12) de cada jugador. Redondea el resultado a 2 decimales. Aliasa la columna como <code>salario_mensual</code>.",
@@ -3238,7 +3239,7 @@ const EJERCICIOS = [
   {
     "id": 188,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE con múltiples condiciones",
     "titulo": "Partidos con resultado muy ajustado",
     "enunciado": "Muestra los partidos donde la diferencia entre <b>marcadorLocal</b> y <b>marcadorVisitante</b> sea <b>menor o igual a 5 puntos</b> y ambos marcadores estén registrados (no nulos).",
@@ -3260,7 +3261,7 @@ const EJERCICIOS = [
   {
     "id": 189,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "ORDER BY múltiple",
     "titulo": "Jugadores ordenados por equipo y salario",
     "enunciado": "Lista el <b>nombre</b>, <b>apellido1</b>, <b>id_equipo</b> y <b>salario</b> de todos los jugadores, ordenados primero por <b>id_equipo</b> de forma ascendente y luego por <b>salario</b> de mayor a menor.",
@@ -3282,7 +3283,7 @@ const EJERCICIOS = [
   {
     "id": 190,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "COUNT",
     "titulo": "Número de jugadores por equipo",
     "enunciado": "Muestra el <b>id_equipo</b> y el <b>número de jugadores</b> que tiene cada equipo. Aliasa el conteo como <code>total_jugadores</code>.",
@@ -3304,7 +3305,7 @@ const EJERCICIOS = [
   {
     "id": 191,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "SUM y AVG",
     "titulo": "Gasto total en salarios por equipo",
     "enunciado": "Muestra el <b>id_equipo</b>, el <b>salario total</b> (<code>gasto_total</code>) y el <b>salario promedio</b> (<code>salario_medio</code>) redondeado a 2 decimales de cada equipo.",
@@ -3326,7 +3327,7 @@ const EJERCICIOS = [
   {
     "id": 192,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "MAX y MIN",
     "titulo": "Mayor y menor salario",
     "enunciado": "Muestra el <b>salario máximo</b> (<code>max_salario</code>) y el <b>salario mínimo</b> (<code>min_salario</code>) de todos los jugadores.",
@@ -3348,7 +3349,7 @@ const EJERCICIOS = [
   {
     "id": 193,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "HAVING",
     "titulo": "Equipos con muchos jugadores",
     "enunciado": "Muestra los equipos (por <b>id_equipo</b>) que tengan <b>más de 10 jugadores</b>. Muestra id_equipo y el total de jugadores como <code>total</code>.",
@@ -3370,7 +3371,7 @@ const EJERCICIOS = [
   {
     "id": 194,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "HAVING con AVG",
     "titulo": "Equipos con alto gasto medio en salarios",
     "enunciado": "Muestra los equipos cuyo <b>salario medio</b> sea <b>superior a 4.000.000</b>. Muestra <b>id_equipo</b> y el salario medio como <code>media_salarial</code> redondeado a 2 decimales.",
@@ -3392,7 +3393,7 @@ const EJERCICIOS = [
   {
     "id": 195,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN",
     "titulo": "Nombre del equipo de cada jugador",
     "enunciado": "Muestra el <b>nombre</b> y <b>apellido1</b> del jugador junto con el <b>nombre del equipo</b> al que pertenece. Usa INNER JOIN.",
@@ -3414,7 +3415,7 @@ const EJERCICIOS = [
   {
     "id": 196,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "LEFT JOIN básico",
     "titulo": "Todos los jugadores y sus estadísticas",
     "enunciado": "Muestra el <b>nombre</b>, <b>apellido1</b> de cada jugador y sus <b>puntos</b> en los partidos que tenga registrados. Incluye también a los jugadores <b>sin estadísticas</b> (mostrarán NULL en puntos). Usa LEFT JOIN.",
@@ -3436,7 +3437,7 @@ const EJERCICIOS = [
   {
     "id": 197,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN con GROUP BY",
     "titulo": "Total de puntos anotados por equipo",
     "enunciado": "Muestra el <b>nombre del equipo</b> y la <b>suma total de puntos</b> anotados por todos sus jugadores en todos los partidos (<code>total_puntos</code>). Ordena de mayor a menor por total de puntos.",
@@ -3458,7 +3459,7 @@ const EJERCICIOS = [
   {
     "id": 198,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY con COUNT y JOIN",
     "titulo": "Jugadores con más partidos estadísticos",
     "enunciado": "Muestra el <b>nombre</b>, <b>apellido1</b> del jugador y el <b>número de partidos</b> con estadísticas registradas (<code>num_partidos</code>). Ordena de mayor a menor número de partidos.",
@@ -3480,7 +3481,7 @@ const EJERCICIOS = [
   {
     "id": 199,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "HAVING con JOIN",
     "titulo": "Jugadores con muchos tapones",
     "enunciado": "Muestra el <b>nombre</b>, <b>apellido1</b> del jugador y el <b>total de tapones</b> (<code>total_tapones</code>) sumando todos sus partidos. Muestra solo los que superen <b>20 tapones en total</b>.",
@@ -3502,7 +3503,7 @@ const EJERCICIOS = [
   {
     "id": 200,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "JOIN con filtro WHERE",
     "titulo": "Estadísticas de jugadores de un equipo",
     "enunciado": "Muestra el <b>nombre</b>, <b>apellido1</b> del jugador, los <b>puntos</b> y las <b>asistencias</b> de cada partido, pero solo de los jugadores que pertenezcan al equipo con <b>id = 1</b>.",
@@ -3524,7 +3525,7 @@ const EJERCICIOS = [
   {
     "id": 201,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "COUNT con DISTINCT y JOIN",
     "titulo": "Partidos únicos por jugador",
     "enunciado": "Muestra el <b>nombre del equipo</b> y cuántos <b>partidos únicos</b> han jugado en total sus jugadores (sumando estadísticasPartido). Aliasa como <code>total_apariciones</code>. Ordena de mayor a menor.",
@@ -3546,7 +3547,7 @@ const EJERCICIOS = [
   {
     "id": 202,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "LEFT JOIN con GROUP BY",
     "titulo": "Equipos y número de jugadores incluyendo equipos vacíos",
     "enunciado": "Muestra el <b>nombre del equipo</b> y el <b>número de jugadores</b> que tiene (<code>num_jugadores</code>). Incluye también los equipos <b>sin jugadores</b> (mostrarán 0). Usa LEFT JOIN.",
@@ -3568,7 +3569,7 @@ const EJERCICIOS = [
   {
     "id": 203,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY + HAVING + ORDER BY completo",
     "titulo": "Jugadores con más robos y buen promedio",
     "enunciado": "Muestra el <b>id_jugador</b>, el <b>total de robos</b> (<code>total_robos</code>) y la <b>media de puntos</b> (<code>media_puntos</code>) redondeada a 1 decimal de cada jugador en todos sus partidos. Muestra solo aquellos con <b>más de 5 robos en total</b> y ordena por total de robos de mayor a menor.",
@@ -3590,7 +3591,7 @@ const EJERCICIOS = [
   {
     "id": 204,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "LEFT JOIN con IS NULL (antijoin)",
     "titulo": "Jugadores sin estadísticas",
     "enunciado": "Muestra el <b>nombre</b> y <b>apellido1</b> de los jugadores que <b>no tienen ningún registro</b> en la tabla <code>estadisticasPartido</code>. Usa LEFT JOIN e IS NULL.",
@@ -3612,7 +3613,7 @@ const EJERCICIOS = [
   {
     "id": 205,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "Múltiples JOINs (3+ tablas)",
     "titulo": "Nombre del equipo local y visitante en cada partido",
     "enunciado": "Muestra la <b>fecha</b> del partido, el <b>nombre del equipo local</b> (<code>equipo_local</code>), el <b>marcadorLocal</b>, el <b>marcadorVisitante</b> y el <b>nombre del equipo visitante</b> (<code>equipo_visitante</code>). Une las tres tablas necesarias.",
@@ -3634,7 +3635,7 @@ const EJERCICIOS = [
   {
     "id": 206,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta en WHERE",
     "titulo": "Jugadores del equipo más caro",
     "enunciado": "Muestra el <b>nombre</b> y <b>apellido1</b> de los jugadores que pertenecen al equipo cuya <b>masa salarial total es la más alta</b>. Usa una subconsulta.",
@@ -3656,7 +3657,7 @@ const EJERCICIOS = [
   {
     "id": 207,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta con IN",
     "titulo": "Jugadores de equipos de la Conferencia Este",
     "enunciado": "Muestra el <b>nombre</b>, <b>apellido1</b> y <b>salario</b> de los jugadores que pertenecen a equipos de la <b>conferencia 'East'</b>. Usa una subconsulta con IN.",
@@ -3678,7 +3679,7 @@ const EJERCICIOS = [
   {
     "id": 208,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta con NOT IN",
     "titulo": "Equipos sin jugadores con estadísticas",
     "enunciado": "Muestra el <b>nombre</b> y <b>ciudad</b> de los equipos que <b>no tienen ningún jugador</b> con estadísticas registradas. Usa NOT IN.",
@@ -3700,7 +3701,7 @@ const EJERCICIOS = [
   {
     "id": 209,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Consulta correlacionada",
     "titulo": "Jugadores que ganan más que la media de su equipo",
     "enunciado": "Muestra el <b>nombre</b>, <b>apellido1</b>, <b>id_equipo</b> y <b>salario</b> de los jugadores que <b>ganan más que la media salarial de su propio equipo</b>. Usa una subconsulta correlacionada.",
@@ -3722,7 +3723,7 @@ const EJERCICIOS = [
   {
     "id": 210,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "GROUP BY + HAVING + JOIN (3 tablas)",
     "titulo": "Equipos con muchos puntos en casa",
     "enunciado": "Muestra el <b>nombre del equipo</b> y la <b>suma total de puntos</b> anotados por sus jugadores cuando el partido se jugó en casa (es decir, el equipo era el local en ese partido). Muestra solo equipos con <b>más de 500 puntos</b> en casa. Ordena de mayor a menor.",
@@ -3744,7 +3745,7 @@ const EJERCICIOS = [
   {
     "id": 211,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta en FROM (tabla derivada)",
     "titulo": "Media de la media salarial por equipo",
     "enunciado": "Calcula la <b>media salarial de cada equipo</b> y luego obtén la <b>media de esas medias</b> (es decir, el promedio de los salarios medios de los equipos). Usa una subconsulta en el FROM.",
@@ -3766,7 +3767,7 @@ const EJERCICIOS = [
   {
     "id": 212,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "LEFT JOIN con IS NULL + subconsulta",
     "titulo": "Jugadores que nunca han ganado un partido",
     "enunciado": "Muestra el <b>nombre</b> y <b>apellido1</b> de los jugadores que <b>nunca han jugado en un partido ganado</b> por su equipo. Un partido es ganado si el equipo del jugador era el local y marcadorLocal > marcadorVisitante, o era visitante y marcadorVisitante > marcadorLocal.",
@@ -3788,7 +3789,7 @@ const EJERCICIOS = [
   {
     "id": 213,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Consulta con múltiples JOINs y agrupación compleja",
     "titulo": "Mejor jugador de cada equipo por puntos",
     "enunciado": "Muestra el <b>nombre del equipo</b>, el <b>nombre</b> y <b>apellido1</b> del jugador con <b>mayor total de puntos</b> de cada equipo. Usa subconsultas o JOIN según necesites.",
@@ -3810,7 +3811,7 @@ const EJERCICIOS = [
   {
     "id": 214,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta con EXISTS",
     "titulo": "Equipos con jugadores internacionales",
     "enunciado": "Muestra el <b>nombre</b> y <b>ciudad</b> de los equipos que tienen <b>al menos un jugador extranjero</b> (nacionalidad distinta de 'USA'). Usa la cláusula EXISTS.",
@@ -3832,7 +3833,7 @@ const EJERCICIOS = [
   {
     "id": 215,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Ranking con subconsulta",
     "titulo": "Posición de cada jugador por salario",
     "enunciado": "Muestra el <b>nombre</b>, <b>apellido1</b>, <b>salario</b> y la <b>posición en el ranking salarial</b> de cada jugador (<code>ranking</code>). El jugador con mayor salario tendrá ranking 1. Usa una subconsulta correlacionada.",
@@ -3854,7 +3855,7 @@ const EJERCICIOS = [
   {
     "id": 216,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Combinación GROUP BY + HAVING + múltiples JOINs",
     "titulo": "Conferencia con más jugadores internacionales",
     "enunciado": "Muestra la <b>conferencia</b> y el <b>número de jugadores internacionales</b> (nacionalidad distinta de 'USA') de cada conferencia (<code>internacionales</code>). Muestra solo las conferencias con <b>más de 5 jugadores internacionales</b>.",
@@ -3876,7 +3877,7 @@ const EJERCICIOS = [
   {
     "id": 217,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Análisis de partidos con múltiples JOINs",
     "titulo": "Jugadores con doble-doble",
     "enunciado": "Muestra el <b>nombre</b>, <b>apellido1</b> del jugador y el <b>número de partidos</b> en los que ha conseguido un <b>doble-doble</b> (al menos 10 puntos Y al menos 10 rebotes en el mismo partido). Aliasa el conteo como <code>dobles_dobles</code>. Ordena de mayor a menor.",
@@ -3898,7 +3899,7 @@ const EJERCICIOS = [
   {
     "id": 218,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta con ALL",
     "titulo": "Jugador con más asistencias que todos los de otro equipo",
     "enunciado": "Muestra el <b>nombre</b>, <b>apellido1</b> y el <b>total de asistencias</b> de los jugadores cuyo total de asistencias sea <b>mayor que el total de asistencias de TODOS los jugadores del equipo con id = 2</b>. Usa ALL en la subconsulta.",
@@ -3920,7 +3921,7 @@ const EJERCICIOS = [
   {
     "id": 219,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Análisis complejo con múltiples subconsultas",
     "titulo": "Rendimiento de jugadores en partidos ganados vs perdidos",
     "enunciado": "Muestra el <b>nombre</b>, <b>apellido1</b> del jugador, su <b>media de puntos en partidos ganados</b> (<code>media_puntos_victoria</code>) y su <b>media de puntos en partidos perdidos</b> (<code>media_puntos_derrota</code>). Un partido es ganado si el equipo del jugador era local y marcadorLocal > marcadorVisitante, o era visitante y marcadorVisitante > marcadorLocal. Redondea a 1 decimal.",
@@ -4272,7 +4273,7 @@ const EJERCICIOS = [
   {
     "id": 235,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT *",
     "titulo": "Todos los gremios",
     "enunciado": "Muestra todos los datos de <b>Gremios</b>.",
@@ -4294,7 +4295,7 @@ const EJERCICIOS = [
   {
     "id": 236,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT columnas",
     "titulo": "Nombres de jugadores",
     "enunciado": "Obtén el <code>nickname</code> y <code>nivel</code> de todos los <b>Jugadores</b>.",
@@ -4316,7 +4317,7 @@ const EJERCICIOS = [
   {
     "id": 237,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE >",
     "titulo": "Jugadores nivel alto",
     "enunciado": "Encuentra <b>Jugadores</b> con <code>nivel</code> mayor a 50.",
@@ -4338,7 +4339,7 @@ const EJERCICIOS = [
   {
     "id": 238,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE AND",
     "titulo": "Objetos raros y fuertes",
     "enunciado": "Busca <b>Objetos</b> con <code>rareza</code> 'Legendaria' y <code>daño</code> mayor a 100.",
@@ -4360,7 +4361,7 @@ const EJERCICIOS = [
   {
     "id": 239,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE OR",
     "titulo": "Gremios extremos",
     "enunciado": "Lista los <b>Gremios</b> de <code>nivel_gremio</code> 1 o superiores a 10.",
@@ -4382,7 +4383,7 @@ const EJERCICIOS = [
   {
     "id": 240,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "IN",
     "titulo": "Rarezas específicas",
     "enunciado": "Busca <b>Objetos</b> cuya <code>rareza</code> sea 'Común' o 'Rara'.",
@@ -4404,7 +4405,7 @@ const EJERCICIOS = [
   {
     "id": 241,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "BETWEEN",
     "titulo": "Nivel medio",
     "enunciado": "Encuentra <b>Jugadores</b> con <code>nivel</code> entre 20 y 40.",
@@ -4426,7 +4427,7 @@ const EJERCICIOS = [
   {
     "id": 242,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LIKE",
     "titulo": "Nombres que empiezan",
     "enunciado": "Busca <b>Jugadores</b> cuyo <code>nickname</code> empiece por 'Shadow'.",
@@ -4448,7 +4449,7 @@ const EJERCICIOS = [
   {
     "id": 243,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "IS NULL",
     "titulo": "Sin gremio",
     "enunciado": "Encuentra <b>Jugadores</b> cuyo <code>id_gremio</code> sea nulo.",
@@ -4470,7 +4471,7 @@ const EJERCICIOS = [
   {
     "id": 244,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "ORDER BY",
     "titulo": "Ranking",
     "enunciado": "Lista a los <b>Jugadores</b> ordenados por su <code>nivel</code> de mayor a menor.",
@@ -4492,7 +4493,7 @@ const EJERCICIOS = [
   {
     "id": 245,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LIMIT",
     "titulo": "Top 3",
     "enunciado": "Muestra los 3 <b>Objetos</b> con más <code>daño</code>.",
@@ -4514,7 +4515,7 @@ const EJERCICIOS = [
   {
     "id": 246,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "DISTINCT",
     "titulo": "Tipos de rareza",
     "enunciado": "Lista todas las <code>rareza</code> únicas de la tabla <b>Objetos</b>.",
@@ -4536,7 +4537,7 @@ const EJERCICIOS = [
   {
     "id": 247,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "AS (Alias)",
     "titulo": "Alias en columnas",
     "enunciado": "Muestra el <code>nombre_objeto</code> como <b>Arma</b> de la tabla <b>Objetos</b>.",
@@ -4558,7 +4559,7 @@ const EJERCICIOS = [
   {
     "id": 248,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Funciones de texto",
     "titulo": "Nombres en mayúscula",
     "enunciado": "Muestra el <code>nickname</code> de los <b>Jugadores</b> en mayúsculas.",
@@ -4580,7 +4581,7 @@ const EJERCICIOS = [
   {
     "id": 249,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Aritmética",
     "titulo": "Daño doble",
     "enunciado": "Muestra el <code>nombre_objeto</code> y su <code>daño</code> multiplicado por 2.",
@@ -4602,7 +4603,7 @@ const EJERCICIOS = [
   {
     "id": 250,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "COUNT",
     "titulo": "Contar jugadores",
     "enunciado": "Cuenta el número total de <b>Jugadores</b>.",
@@ -4624,7 +4625,7 @@ const EJERCICIOS = [
   {
     "id": 251,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "SUM",
     "titulo": "Suma de niveles",
     "enunciado": "Suma todos los <code>nivel</code> de los <b>Jugadores</b>.",
@@ -4646,7 +4647,7 @@ const EJERCICIOS = [
   {
     "id": 252,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "AVG",
     "titulo": "Media de daño",
     "enunciado": "Calcula el <code>daño</code> medio de los <b>Objetos</b>.",
@@ -4668,7 +4669,7 @@ const EJERCICIOS = [
   {
     "id": 253,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "MAX / MIN",
     "titulo": "Max / Min",
     "enunciado": "Muestra el <code>daño</code> máximo de la tabla <b>Objetos</b>.",
@@ -4690,7 +4691,7 @@ const EJERCICIOS = [
   {
     "id": 254,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY",
     "titulo": "Jugadores por gremio",
     "enunciado": "Muestra el <code>id_gremio</code> y cuántos jugadores tiene agrupando en <b>Jugadores</b>.",
@@ -4712,7 +4713,7 @@ const EJERCICIOS = [
   {
     "id": 255,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY AVG",
     "titulo": "Media de nivel por gremio",
     "enunciado": "Muestra el <code>id_gremio</code> y el <code>nivel</code> medio de sus jugadores.",
@@ -4734,7 +4735,7 @@ const EJERCICIOS = [
   {
     "id": 256,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "HAVING",
     "titulo": "Filtro en grupos",
     "enunciado": "Muestra las <code>rareza</code> en <b>Objetos</b> que tienen más de 1 objeto.",
@@ -4756,7 +4757,7 @@ const EJERCICIOS = [
   {
     "id": 257,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN",
     "titulo": "Jugador y su gremio",
     "enunciado": "Muestra <code>nickname</code> del jugador y el <code>nombre</code> del gremio usando JOIN.",
@@ -4778,7 +4779,7 @@ const EJERCICIOS = [
   {
     "id": 258,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN 2",
     "titulo": "Inventario y Objeto",
     "enunciado": "Muestra <code>id_jugador</code>, <code>cantidad</code> y el <code>nombre_objeto</code> usando JOIN.",
@@ -4800,7 +4801,7 @@ const EJERCICIOS = [
   {
     "id": 259,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN 3",
     "titulo": "Jugador e Inventario",
     "enunciado": "Muestra <code>nickname</code> y el <code>id_objeto</code> del inventario.",
@@ -4822,7 +4823,7 @@ const EJERCICIOS = [
   {
     "id": 260,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "LEFT JOIN",
     "titulo": "Todos los gremios",
     "enunciado": "Muestra el <code>nombre</code> de todos los gremios y el <code>nickname</code> de sus jugadores (incluso gremios sin jugadores).",
@@ -4844,7 +4845,7 @@ const EJERCICIOS = [
   {
     "id": 261,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "JOIN + WHERE",
     "titulo": "Filtro en JOIN",
     "enunciado": "Muestra el <code>nickname</code> y <code>nombre</code> del gremio para los jugadores de nivel mayor a 20.",
@@ -4866,7 +4867,7 @@ const EJERCICIOS = [
   {
     "id": 262,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "JOIN + ORDER",
     "titulo": "Ordenación en JOIN",
     "enunciado": "Muestra <code>nickname</code> y <code>nombre</code> del gremio, ordenado por el nivel del gremio descendente.",
@@ -4888,7 +4889,7 @@ const EJERCICIOS = [
   {
     "id": 263,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "CONCAT",
     "titulo": "Combinar cadenas",
     "enunciado": "Usa CONCAT para mostrar el texto 'Gremio [nombre]' de <b>Gremios</b>.",
@@ -4910,7 +4911,7 @@ const EJERCICIOS = [
   {
     "id": 264,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP + JOIN",
     "titulo": "Jugadores por gremio con JOIN",
     "enunciado": "Muestra el <code>nombre</code> del gremio y la cuenta de sus jugadores usando JOIN.",
@@ -4932,7 +4933,7 @@ const EJERCICIOS = [
   {
     "id": 265,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "LEFT JOIN IS NULL",
     "titulo": "Gremio fantasma",
     "enunciado": "Muestra los <code>nombre</code> de Gremios que NO tienen ningún jugador.",
@@ -4954,7 +4955,7 @@ const EJERCICIOS = [
   {
     "id": 266,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Multiple JOIN",
     "titulo": "Inventario completo",
     "enunciado": "Muestra el <code>nickname</code> del jugador, el <code>nombre_objeto</code> y la <code>cantidad</code> cruzando 3 tablas.",
@@ -4976,7 +4977,7 @@ const EJERCICIOS = [
   {
     "id": 267,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Multiple JOIN 2",
     "titulo": "Gremio y Objetos",
     "enunciado": "Muestra el <code>nombre</code> del gremio, <code>nickname</code> del jugador y <code>nombre_objeto</code>.",
@@ -4998,7 +4999,7 @@ const EJERCICIOS = [
   {
     "id": 268,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subquery WHERE",
     "titulo": "Supera la media",
     "enunciado": "Muestra los <b>Jugadores</b> cuyo <code>nivel</code> es superior a la media de todos.",
@@ -5020,7 +5021,7 @@ const EJERCICIOS = [
   {
     "id": 269,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subquery IN",
     "titulo": "Gremios de élite",
     "enunciado": "Muestra los <b>Jugadores</b> que pertenecen a un Gremio de nivel mayor a 5 usando IN.",
@@ -5042,7 +5043,7 @@ const EJERCICIOS = [
   {
     "id": 270,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subquery NOT IN",
     "titulo": "Objetos olvidados",
     "enunciado": "Muestra los <b>Objetos</b> que no están en el inventario de nadie usando NOT IN.",
@@ -5064,7 +5065,7 @@ const EJERCICIOS = [
   {
     "id": 271,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Correlated Subquery",
     "titulo": "Máximo del gremio",
     "enunciado": "Muestra el <b>Jugador</b> con el nivel más alto dentro de su respectivo gremio.",
@@ -5086,7 +5087,7 @@ const EJERCICIOS = [
   {
     "id": 272,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "GROUP HAVING JOIN",
     "titulo": "Gremio de alto nivel medio",
     "enunciado": "Muestra el <code>nombre</code> de los gremios cuya media de nivel de sus jugadores es mayor a 20.",
@@ -5108,7 +5109,7 @@ const EJERCICIOS = [
   {
     "id": 273,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Compleja 1",
     "titulo": "Jugador legendario",
     "enunciado": "Muestra el <code>nickname</code> de jugadores que poseen al menos un objeto 'Legendaria'.",
@@ -5130,7 +5131,7 @@ const EJERCICIOS = [
   {
     "id": 274,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Compleja 2",
     "titulo": "Total de daño de jugador",
     "enunciado": "Muestra el <code>nickname</code> y la suma del <code>daño</code> total de todos sus objetos (cantidad * daño).",
@@ -5152,7 +5153,7 @@ const EJERCICIOS = [
   {
     "id": 275,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subquery SELECT",
     "titulo": "Contador en select",
     "enunciado": "Muestra el <code>nombre</code> del gremio y una columna calculada con el total de jugadores (subquery en SELECT).",
@@ -5174,7 +5175,7 @@ const EJERCICIOS = [
   {
     "id": 276,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "ALL / ANY",
     "titulo": "Más fuerte que todos",
     "enunciado": "Muestra los <b>Objetos</b> cuyo daño es mayor que el daño de todos los objetos 'Común'.",
@@ -5196,7 +5197,7 @@ const EJERCICIOS = [
   {
     "id": 277,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "EXISTS",
     "titulo": "Gremio activo",
     "enunciado": "Muestra los <b>Gremios</b> usando EXISTS que tengan al menos un jugador.",
@@ -5218,7 +5219,7 @@ const EJERCICIOS = [
   {
     "id": 278,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "NOT EXISTS",
     "titulo": "Gremio muerto",
     "enunciado": "Muestra los <b>Gremios</b> usando NOT EXISTS que no tengan jugadores.",
@@ -5240,7 +5241,7 @@ const EJERCICIOS = [
   {
     "id": 279,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Compleja 3",
     "titulo": "Top Gremio y Objetos",
     "enunciado": "Muestra el <code>nombre</code> del gremio con el jugador que tiene más objetos en total.",
@@ -5592,7 +5593,7 @@ const EJERCICIOS = [
   {
     "id": 295,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT *",
     "titulo": "Todos los crawlers",
     "enunciado": "Muestra todos los datos de <b>Crawlers</b>.",
@@ -5614,7 +5615,7 @@ const EJERCICIOS = [
   {
     "id": 296,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT columnas",
     "titulo": "Clases de crawlers",
     "enunciado": "Obtén el <code>nombre</code> y <code>clase</code> de todos los <b>Crawlers</b>.",
@@ -5636,7 +5637,7 @@ const EJERCICIOS = [
   {
     "id": 297,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE >",
     "titulo": "Plantas profundas",
     "enunciado": "Encuentra <b>Niveles</b> con <code>numero_planta</code> mayor a 10.",
@@ -5658,7 +5659,7 @@ const EJERCICIOS = [
   {
     "id": 298,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE AND",
     "titulo": "Cajas ricas",
     "enunciado": "Busca <b>Cajas_Botin</b> con <code>id_crawler</code> = 1 y <code>valor</code> mayor a 500.",
@@ -5680,7 +5681,7 @@ const EJERCICIOS = [
   {
     "id": 299,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE OR",
     "titulo": "Clases o niveles",
     "enunciado": "Lista los <b>Crawlers</b> que sean de <code>clase</code> 'Guerrero' o 'Pícaro'.",
@@ -5702,7 +5703,7 @@ const EJERCICIOS = [
   {
     "id": 300,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "IN",
     "titulo": "Biomas específicos",
     "enunciado": "Busca <b>Niveles</b> cuyo <code>bioma</code> sea 'Desierto' o 'Océano'.",
@@ -5724,7 +5725,7 @@ const EJERCICIOS = [
   {
     "id": 301,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "BETWEEN",
     "titulo": "Presupuesto medio",
     "enunciado": "Encuentra <b>Patrocinadores</b> con <code>presupuesto</code> entre 1000 y 5000.",
@@ -5746,7 +5747,7 @@ const EJERCICIOS = [
   {
     "id": 302,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LIKE",
     "titulo": "Nombres que empiezan",
     "enunciado": "Busca <b>Crawlers</b> cuyo <code>nombre</code> empiece por 'Dungeon'.",
@@ -5768,7 +5769,7 @@ const EJERCICIOS = [
   {
     "id": 303,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "IS NULL",
     "titulo": "Crawlers perdidos",
     "enunciado": "Encuentra <b>Crawlers</b> cuyo <code>id_nivel_actual</code> sea nulo.",
@@ -5790,7 +5791,7 @@ const EJERCICIOS = [
   {
     "id": 304,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "ORDER BY",
     "titulo": "Ranking",
     "enunciado": "Lista a las <b>Cajas_Botin</b> ordenadas por su <code>valor</code> de mayor a menor.",
@@ -5812,7 +5813,7 @@ const EJERCICIOS = [
   {
     "id": 305,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LIMIT",
     "titulo": "Top 3",
     "enunciado": "Muestra las 3 <b>Cajas_Botin</b> con más <code>valor</code>.",
@@ -5834,7 +5835,7 @@ const EJERCICIOS = [
   {
     "id": 306,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "DISTINCT",
     "titulo": "Tipos de clase",
     "enunciado": "Lista todas las <code>clase</code> únicas de la tabla <b>Crawlers</b>.",
@@ -5856,7 +5857,7 @@ const EJERCICIOS = [
   {
     "id": 307,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "AS (Alias)",
     "titulo": "Alias en columnas",
     "enunciado": "Muestra el <code>nombre_raza</code> como <b>Aliens</b> de la tabla <b>Patrocinadores</b>.",
@@ -5878,7 +5879,7 @@ const EJERCICIOS = [
   {
     "id": 308,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Funciones de texto",
     "titulo": "Jefes en mayúscula",
     "enunciado": "Muestra el <code>jefe_final</code> de los <b>Niveles</b> en mayúsculas.",
@@ -5900,7 +5901,7 @@ const EJERCICIOS = [
   {
     "id": 309,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Aritmética",
     "titulo": "Presupuesto extra",
     "enunciado": "Muestra la <code>nombre_raza</code> y su <code>presupuesto</code> multiplicado por 2.",
@@ -5922,7 +5923,7 @@ const EJERCICIOS = [
   {
     "id": 310,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "COUNT",
     "titulo": "Contar crawlers",
     "enunciado": "Cuenta el número total de <b>Crawlers</b>.",
@@ -5944,7 +5945,7 @@ const EJERCICIOS = [
   {
     "id": 311,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "SUM",
     "titulo": "Suma de valores",
     "enunciado": "Suma todos los <code>valor</code> de las <b>Cajas_Botin</b>.",
@@ -5966,7 +5967,7 @@ const EJERCICIOS = [
   {
     "id": 312,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "AVG",
     "titulo": "Media de presupuesto",
     "enunciado": "Calcula el <code>presupuesto</code> medio de los <b>Patrocinadores</b>.",
@@ -5988,7 +5989,7 @@ const EJERCICIOS = [
   {
     "id": 313,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "MAX / MIN",
     "titulo": "Max / Min",
     "enunciado": "Muestra el <code>valor</code> máximo de la tabla <b>Cajas_Botin</b>.",
@@ -6010,7 +6011,7 @@ const EJERCICIOS = [
   {
     "id": 314,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY",
     "titulo": "Cajas por crawler",
     "enunciado": "Muestra el <code>id_crawler</code> y cuántas cajas tiene agrupando en <b>Cajas_Botin</b>.",
@@ -6032,7 +6033,7 @@ const EJERCICIOS = [
   {
     "id": 315,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY AVG",
     "titulo": "Media de valor por patrocinador",
     "enunciado": "Muestra el <code>id_patrocinador</code> y el <code>valor</code> medio de sus cajas.",
@@ -6054,7 +6055,7 @@ const EJERCICIOS = [
   {
     "id": 316,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "HAVING",
     "titulo": "Filtro en grupos",
     "enunciado": "Muestra los <code>id_crawler</code> en <b>Cajas_Botin</b> que tienen más de 2 cajas.",
@@ -6076,7 +6077,7 @@ const EJERCICIOS = [
   {
     "id": 317,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN",
     "titulo": "Crawler y su nivel",
     "enunciado": "Muestra <code>nombre</code> del crawler y el <code>bioma</code> del nivel usando JOIN.",
@@ -6098,7 +6099,7 @@ const EJERCICIOS = [
   {
     "id": 318,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN 2",
     "titulo": "Caja y Crawler",
     "enunciado": "Muestra <code>contenido</code> de la caja y el <code>nombre</code> del crawler usando JOIN.",
@@ -6120,7 +6121,7 @@ const EJERCICIOS = [
   {
     "id": 319,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN 3",
     "titulo": "Caja y Patrocinador",
     "enunciado": "Muestra <code>contenido</code> de la caja y la <code>nombre_raza</code> del patrocinador.",
@@ -6142,7 +6143,7 @@ const EJERCICIOS = [
   {
     "id": 320,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "LEFT JOIN",
     "titulo": "Todos los niveles",
     "enunciado": "Muestra el <code>bioma</code> de todos los niveles y el <code>nombre</code> de los crawlers allí (incluso niveles vacíos).",
@@ -6164,7 +6165,7 @@ const EJERCICIOS = [
   {
     "id": 321,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "JOIN + WHERE",
     "titulo": "Filtro en JOIN",
     "enunciado": "Muestra el <code>nombre</code> y <code>bioma</code> para crawlers de clase 'Mago'.",
@@ -6186,7 +6187,7 @@ const EJERCICIOS = [
   {
     "id": 322,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "JOIN + ORDER",
     "titulo": "Ordenación en JOIN",
     "enunciado": "Muestra <code>nombre</code> y <code>bioma</code>, ordenado por numero_planta descendente.",
@@ -6208,7 +6209,7 @@ const EJERCICIOS = [
   {
     "id": 323,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "CONCAT",
     "titulo": "Combinar cadenas",
     "enunciado": "Usa CONCAT para mostrar 'Planta [numero_planta]' de <b>Niveles</b>.",
@@ -6230,7 +6231,7 @@ const EJERCICIOS = [
   {
     "id": 324,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP + JOIN",
     "titulo": "Crawlers por nivel con JOIN",
     "enunciado": "Muestra el <code>bioma</code> del nivel y la cuenta de sus crawlers usando JOIN.",
@@ -6252,7 +6253,7 @@ const EJERCICIOS = [
   {
     "id": 325,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "LEFT JOIN IS NULL",
     "titulo": "Nivel vacío",
     "enunciado": "Muestra el <code>bioma</code> de Niveles que NO tienen ningún crawler.",
@@ -6274,7 +6275,7 @@ const EJERCICIOS = [
   {
     "id": 326,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Multiple JOIN",
     "titulo": "Caja completa",
     "enunciado": "Muestra el <code>contenido</code>, el <code>nombre</code> del crawler y la <code>nombre_raza</code> cruzando 3 tablas.",
@@ -6296,7 +6297,7 @@ const EJERCICIOS = [
   {
     "id": 327,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Multiple JOIN 2",
     "titulo": "Crawler y todo",
     "enunciado": "Muestra el <code>nombre</code> del crawler, su <code>bioma</code> y el <code>contenido</code> de su caja.",
@@ -6318,7 +6319,7 @@ const EJERCICIOS = [
   {
     "id": 328,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subquery WHERE",
     "titulo": "Supera la media",
     "enunciado": "Muestra las <b>Cajas_Botin</b> cuyo <code>valor</code> es superior a la media.",
@@ -6340,7 +6341,7 @@ const EJERCICIOS = [
   {
     "id": 329,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subquery IN",
     "titulo": "Cajas de la élite",
     "enunciado": "Muestra las <b>Cajas_Botin</b> dadas por Patrocinadores con presupuesto > 2000 usando IN.",
@@ -6362,7 +6363,7 @@ const EJERCICIOS = [
   {
     "id": 330,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subquery NOT IN",
     "titulo": "Patrocinador tacaño",
     "enunciado": "Muestra los <b>Patrocinadores</b> que NO han dado cajas usando NOT IN.",
@@ -6384,7 +6385,7 @@ const EJERCICIOS = [
   {
     "id": 331,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Correlated Subquery",
     "titulo": "Caja más valiosa por patrocinador",
     "enunciado": "Muestra la <b>Caja_Botin</b> más valiosa de cada patrocinador.",
@@ -6406,7 +6407,7 @@ const EJERCICIOS = [
   {
     "id": 332,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "GROUP HAVING JOIN",
     "titulo": "Niveles letales",
     "enunciado": "Muestra el <code>bioma</code> de niveles donde la suma del valor de cajas de sus crawlers sea > 3000.",
@@ -6428,7 +6429,7 @@ const EJERCICIOS = [
   {
     "id": 333,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Compleja 1",
     "titulo": "Patrocinio directo",
     "enunciado": "Muestra la <code>nombre_raza</code> que ha dado cajas a un Crawler de la clase 'Pícaro'.",
@@ -6450,7 +6451,7 @@ const EJERCICIOS = [
   {
     "id": 334,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Compleja 2",
     "titulo": "Inversión total",
     "enunciado": "Muestra el <code>nombre</code> del crawler y la suma del <code>valor</code> total de sus cajas.",
@@ -6472,7 +6473,7 @@ const EJERCICIOS = [
   {
     "id": 335,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subquery SELECT",
     "titulo": "Cajas en select",
     "enunciado": "Muestra el <code>nombre</code> del crawler y el total de cajas que tiene (subquery en SELECT).",
@@ -6494,7 +6495,7 @@ const EJERCICIOS = [
   {
     "id": 336,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "ALL / ANY",
     "titulo": "Más rico que todos",
     "enunciado": "Muestra las <b>Cajas_Botin</b> cuyo valor es mayor que TODAS las cajas dadas por el patrocinador 1.",
@@ -6516,7 +6517,7 @@ const EJERCICIOS = [
   {
     "id": 337,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "EXISTS",
     "titulo": "Patrocinador activo",
     "enunciado": "Muestra los <b>Patrocinadores</b> usando EXISTS que hayan dado al menos una caja.",
@@ -6538,7 +6539,7 @@ const EJERCICIOS = [
   {
     "id": 338,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "NOT EXISTS",
     "titulo": "Patrocinador pasivo",
     "enunciado": "Muestra los <b>Patrocinadores</b> usando NOT EXISTS que NO hayan dado cajas.",
@@ -6560,7 +6561,7 @@ const EJERCICIOS = [
   {
     "id": 339,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Compleja 3",
     "titulo": "Top bioma y patrocinador",
     "enunciado": "Muestra el <code>bioma</code> con la suma total de valor de cajas más alta.",
@@ -6912,7 +6913,7 @@ const EJERCICIOS = [
   {
     "id": 355,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT *",
     "titulo": "Todos",
     "enunciado": "Muestra todo de <code>Jugadores</code>.",
@@ -6934,7 +6935,7 @@ const EJERCICIOS = [
   {
     "id": 356,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT cols",
     "titulo": "Columnas",
     "enunciado": "Muestra <b>nombre</b> y <b>dorsal</b> de <code>Jugadores</code>.",
@@ -6956,7 +6957,7 @@ const EJERCICIOS = [
   {
     "id": 357,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE",
     "titulo": "Filtro",
     "enunciado": "Categoría con <b>edad_maxima</b> = 12.",
@@ -6978,7 +6979,7 @@ const EJERCICIOS = [
   {
     "id": 358,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "AND",
     "titulo": "Filtro doble",
     "enunciado": "Partidos con <b>puntos_local</b> > 80 y <b>puntos_visitante</b> < 85.",
@@ -7000,7 +7001,7 @@ const EJERCICIOS = [
   {
     "id": 359,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "OR",
     "titulo": "Alternativas",
     "enunciado": "Partidos contra 'Real Madrid' o 'Barcelona'.",
@@ -7022,7 +7023,7 @@ const EJERCICIOS = [
   {
     "id": 360,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "IN",
     "titulo": "Lista",
     "enunciado": "Jugadores con dorsal 7, 9 o 16.",
@@ -7044,7 +7045,7 @@ const EJERCICIOS = [
   {
     "id": 361,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "BETWEEN",
     "titulo": "Rangos",
     "enunciado": "Partidos con fecha entre '2026-03-01' y '2026-03-31'.",
@@ -7066,7 +7067,7 @@ const EJERCICIOS = [
   {
     "id": 362,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LIKE",
     "titulo": "Búsqueda texto",
     "enunciado": "Jugadores cuyo nombre empieza por 'P'.",
@@ -7088,7 +7089,7 @@ const EJERCICIOS = [
   {
     "id": 363,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "IS NULL",
     "titulo": "Vacíos",
     "enunciado": "Jugadores sin dorsal (IS NULL).",
@@ -7110,7 +7111,7 @@ const EJERCICIOS = [
   {
     "id": 364,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "ORDER BY",
     "titulo": "Ordenar",
     "enunciado": "Partidos ordenados por fecha ASC.",
@@ -7132,7 +7133,7 @@ const EJERCICIOS = [
   {
     "id": 365,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LIMIT",
     "titulo": "Mejores",
     "enunciado": "Partido con más puntos locales (LIMIT 1).",
@@ -7154,7 +7155,7 @@ const EJERCICIOS = [
   {
     "id": 366,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "DISTINCT",
     "titulo": "Únicos",
     "enunciado": "Rivales únicos en Partidos.",
@@ -7176,7 +7177,7 @@ const EJERCICIOS = [
   {
     "id": 367,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Funciones Texto",
     "titulo": "Mayúsculas",
     "enunciado": "Nombre de jugadores en mayúsculas como <b>nom_mayus</b>.",
@@ -7198,7 +7199,7 @@ const EJERCICIOS = [
   {
     "id": 368,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Funciones Num",
     "titulo": "Diferencias",
     "enunciado": "id_partido y diferencia absoluta de puntos (ABS) como <b>dif</b>.",
@@ -7220,7 +7221,7 @@ const EJERCICIOS = [
   {
     "id": 369,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Aritmética",
     "titulo": "Totales",
     "enunciado": "Suma puntos_local y puntos_visitante como <b>total</b>.",
@@ -7242,7 +7243,7 @@ const EJERCICIOS = [
   {
     "id": 370,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "COUNT",
     "titulo": "Conteo",
     "enunciado": "Cuenta cuántos <code>Jugadores</code> hay en total.",
@@ -7264,7 +7265,7 @@ const EJERCICIOS = [
   {
     "id": 371,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "SUM",
     "titulo": "Suma total",
     "enunciado": "Suma todos los <b>puntos</b> en <code>Estadisticas</code> para el jugador con id 1.",
@@ -7286,7 +7287,7 @@ const EJERCICIOS = [
   {
     "id": 372,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "AVG",
     "titulo": "Promedio",
     "enunciado": "Calcula la media de <b>rebotes</b> en <code>Estadisticas</code>.",
@@ -7308,7 +7309,7 @@ const EJERCICIOS = [
   {
     "id": 373,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "MAX",
     "titulo": "Máximo",
     "enunciado": "Muestra la cantidad máxima de <b>puntos</b> en <code>Estadisticas</code>.",
@@ -7330,7 +7331,7 @@ const EJERCICIOS = [
   {
     "id": 374,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY",
     "titulo": "Agrupación",
     "enunciado": "Muestra <b>id_categoria</b> y cuántos jugadores hay en cada una.",
@@ -7352,7 +7353,7 @@ const EJERCICIOS = [
   {
     "id": 375,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY SUM",
     "titulo": "Suma grupal",
     "enunciado": "Muestra <b>id_jugador</b> y la suma de sus <b>puntos</b> en <code>Estadisticas</code>.",
@@ -7374,7 +7375,7 @@ const EJERCICIOS = [
   {
     "id": 376,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY MAX",
     "titulo": "Máximo grupal",
     "enunciado": "Muestra <b>id_jugador</b> y su máximo de <b>faltas</b> en un partido.",
@@ -7396,7 +7397,7 @@ const EJERCICIOS = [
   {
     "id": 377,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "HAVING",
     "titulo": "Filtro de grupo",
     "enunciado": "Muestra <b>id_jugador</b> y suma de <b>puntos</b> para los que superen los 20 puntos en total.",
@@ -7418,7 +7419,7 @@ const EJERCICIOS = [
   {
     "id": 378,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN",
     "titulo": "Unión simple",
     "enunciado": "Muestra el <b>nombre</b> del jugador y el <b>nombre_categoria</b> usando INNER JOIN.",
@@ -7440,7 +7441,7 @@ const EJERCICIOS = [
   {
     "id": 379,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN 2",
     "titulo": "Unión y Filtro",
     "enunciado": "Jugadores (nombre) y Estadisticas (puntos) del jugador 'Pau Gasol Jr.'.",
@@ -7462,7 +7463,7 @@ const EJERCICIOS = [
   {
     "id": 380,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "LEFT JOIN",
     "titulo": "Inclusión nulos",
     "enunciado": "Muestra todas las <code>Categorias</code> (nombre) y los <b>nombre</b>s de sus jugadores, aunque no tengan ninguno (LEFT JOIN).",
@@ -7484,7 +7485,7 @@ const EJERCICIOS = [
   {
     "id": 381,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "JOIN WHERE",
     "titulo": "Condiciones",
     "enunciado": "<b>nombre</b> del jugador y <b>nombre_categoria</b> solo para los que son 'Infantil'.",
@@ -7506,7 +7507,7 @@ const EJERCICIOS = [
   {
     "id": 382,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "JOIN GROUP",
     "titulo": "Agrupación unida",
     "enunciado": "Muestra <b>nombre</b> del jugador y la suma de sus <b>puntos</b> en total.",
@@ -7528,7 +7529,7 @@ const EJERCICIOS = [
   {
     "id": 383,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "JOIN ORDER",
     "titulo": "Top combinados",
     "enunciado": "Nombre de jugador y suma de rebotes, ordenado de mayor a menor y muestra el top 3.",
@@ -7550,7 +7551,7 @@ const EJERCICIOS = [
   {
     "id": 384,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "Funciones Anid",
     "titulo": "Redondeo",
     "enunciado": "Calcula la media de <b>puntos</b> en <code>Estadisticas</code> redondeada a 2 decimales.",
@@ -7572,7 +7573,7 @@ const EJERCICIOS = [
   {
     "id": 385,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "LEFT JOIN NULL",
     "titulo": "Huérfanos",
     "enunciado": "Muestra el <b>nombre_categoria</b> de las categorías que NO tienen jugadores.",
@@ -7594,7 +7595,7 @@ const EJERCICIOS = [
   {
     "id": 386,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "JOIN 3 TABLAS",
     "titulo": "Triple Unión",
     "enunciado": "Muestra <b>nombre</b> (jugador), <b>nombre_categoria</b> y <b>puntos</b> de todas las estadísticas.",
@@ -7616,7 +7617,7 @@ const EJERCICIOS = [
   {
     "id": 387,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta",
     "titulo": "Por encima de",
     "enunciado": "Jugadores cuya categoría tenga la edad_maxima más alta (usando subconsulta).",
@@ -7638,7 +7639,7 @@ const EJERCICIOS = [
   {
     "id": 388,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta IN",
     "titulo": "Conjuntos",
     "enunciado": "Nombres de jugadores que han jugado contra el 'Real Madrid'.",
@@ -7660,7 +7661,7 @@ const EJERCICIOS = [
   {
     "id": 389,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "NOT IN",
     "titulo": "Exclusión",
     "enunciado": "Nombres de jugadores que NO han cometido ninguna falta (en base a Estadisticas).",
@@ -7682,7 +7683,7 @@ const EJERCICIOS = [
   {
     "id": 390,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "JOIN HAVING",
     "titulo": "Promedios altos",
     "enunciado": "Nombre de categorías con un promedio de puntos por jugador mayor a 15.",
@@ -7704,7 +7705,7 @@ const EJERCICIOS = [
   {
     "id": 391,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Condición Compleja",
     "titulo": "Filtrado Join",
     "enunciado": "Nombres de jugadores con más de 20 puntos en total contra el 'Barcelona'.",
@@ -7726,7 +7727,7 @@ const EJERCICIOS = [
   {
     "id": 392,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Sub FROM",
     "titulo": "Máximo Promedio",
     "enunciado": "Calcula el máximo promedio de puntos de los jugadores (usa subconsulta en FROM).",
@@ -7748,7 +7749,7 @@ const EJERCICIOS = [
   {
     "id": 393,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Diferencia Max",
     "titulo": "Partido Extremo",
     "enunciado": "Muestra el <b>rival</b> y la diferencia de puntos a nuestro favor, del partido con mayor diferencia favorable.",
@@ -7770,7 +7771,7 @@ const EJERCICIOS = [
   {
     "id": 394,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Correlacionada Eq",
     "titulo": "Récord Específico",
     "enunciado": "Nombre del jugador que consiguió el récord absoluto de rebotes en un único partido.",
@@ -7792,7 +7793,7 @@ const EJERCICIOS = [
   {
     "id": 395,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "NOT EXISTS",
     "titulo": "Exclusión Absoluta",
     "enunciado": "Nombre de categorías donde NINGÚN jugador tenga dorsal menor o igual a 10.",
@@ -7814,7 +7815,7 @@ const EJERCICIOS = [
   {
     "id": 396,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Limit tras Group",
     "titulo": "Peor Disciplina",
     "enunciado": "Jugador con mayor número de faltas acumuladas (suma total).",
@@ -7836,7 +7837,7 @@ const EJERCICIOS = [
   {
     "id": 397,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "IN Group",
     "titulo": "Partidos Duros",
     "enunciado": "Rivales de los partidos donde entre todos sumaron más de 10 faltas.",
@@ -7858,7 +7859,7 @@ const EJERCICIOS = [
   {
     "id": 398,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Plenitud",
     "titulo": "Todos los partidos",
     "enunciado": "Nombre de los jugadores que han jugado (tienen estadísticas) en TODOS los partidos registrados.",
@@ -7880,7 +7881,7 @@ const EJERCICIOS = [
   {
     "id": 399,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Doble Join Sub",
     "titulo": "Mejor de los Peores",
     "enunciado": "Jugador que más puntos anotó en el partido con menos puntos_local.",
@@ -8232,7 +8233,7 @@ const EJERCICIOS = [
   {
     "id": 415,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT *",
     "titulo": "Vistazo General",
     "enunciado": "Muestra todo de <code>Planetas</code>.",
@@ -8254,7 +8255,7 @@ const EJERCICIOS = [
   {
     "id": 416,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT cols",
     "titulo": "Nombres",
     "enunciado": "Muestra <b>nombre</b> y <b>esquirla_residente</b> de <code>Planetas</code>.",
@@ -8276,7 +8277,7 @@ const EJERCICIOS = [
   {
     "id": 417,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE",
     "titulo": "Origen Magia",
     "enunciado": "Magias con <b>id_planeta_origen</b> = 1.",
@@ -8298,7 +8299,7 @@ const EJERCICIOS = [
   {
     "id": 418,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "AND",
     "titulo": "Poder Medio",
     "enunciado": "Habilidades con <b>nivel_poder</b> > 50 y <b>nivel_poder</b> < 100.",
@@ -8320,7 +8321,7 @@ const EJERCICIOS = [
   {
     "id": 419,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "OR",
     "titulo": "Mundos Conocidos",
     "enunciado": "Personajes de id_planeta_natal 1 o 2.",
@@ -8342,7 +8343,7 @@ const EJERCICIOS = [
   {
     "id": 420,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "IN",
     "titulo": "Magias Específicas",
     "enunciado": "Sistemas_Magia con id_magia 1, 3 o 4.",
@@ -8364,7 +8365,7 @@ const EJERCICIOS = [
   {
     "id": 421,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "BETWEEN",
     "titulo": "Niveles de Poder",
     "enunciado": "Habilidades con nivel_poder entre 10 y 50.",
@@ -8386,7 +8387,7 @@ const EJERCICIOS = [
   {
     "id": 422,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LIKE",
     "titulo": "Búsqueda por K",
     "enunciado": "Personajes cuyo nombre empieza por 'K'.",
@@ -8408,7 +8409,7 @@ const EJERCICIOS = [
   {
     "id": 423,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "IS NULL",
     "titulo": "Misteriosos",
     "enunciado": "Personajes sin planeta natal conocido (IS NULL).",
@@ -8430,7 +8431,7 @@ const EJERCICIOS = [
   {
     "id": 424,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "ORDER BY",
     "titulo": "Orden Alfabético",
     "enunciado": "Planetas ordenados por nombre ASC.",
@@ -8452,7 +8453,7 @@ const EJERCICIOS = [
   {
     "id": 425,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LIMIT",
     "titulo": "Los Más Fuertes",
     "enunciado": "Top 3 habilidades con más nivel_poder.",
@@ -8474,7 +8475,7 @@ const EJERCICIOS = [
   {
     "id": 426,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "DISTINCT",
     "titulo": "Mundos Mágicos",
     "enunciado": "Distintos id_planeta_origen en Sistemas_Magia.",
@@ -8496,7 +8497,7 @@ const EJERCICIOS = [
   {
     "id": 427,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LOWER",
     "titulo": "Nombres min",
     "enunciado": "Nombre de personajes en minúsculas como <b>nom_min</b>.",
@@ -8518,7 +8519,7 @@ const EJERCICIOS = [
   {
     "id": 428,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LENGTH",
     "titulo": "Longitud",
     "enunciado": "Longitud de la esquirla_residente en Planetas como <b>longitud</b>.",
@@ -8540,7 +8541,7 @@ const EJERCICIOS = [
   {
     "id": 429,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Multiplicación",
     "titulo": "Buff de Poder",
     "enunciado": "nivel_poder * 2 en Habilidades como <b>poder_doble</b>.",
@@ -8562,7 +8563,7 @@ const EJERCICIOS = [
   {
     "id": 430,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "COUNT",
     "titulo": "Cuántos Personajes",
     "enunciado": "Cuenta cuántos <code>Personajes</code> hay.",
@@ -8584,7 +8585,7 @@ const EJERCICIOS = [
   {
     "id": 431,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "SUM",
     "titulo": "Poder Total",
     "enunciado": "Suma de nivel_poder en Habilidades para id_personaje 1.",
@@ -8606,7 +8607,7 @@ const EJERCICIOS = [
   {
     "id": 432,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "AVG",
     "titulo": "Poder Medio",
     "enunciado": "Media de nivel_poder en Habilidades.",
@@ -8628,7 +8629,7 @@ const EJERCICIOS = [
   {
     "id": 433,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "MAX",
     "titulo": "Pico de Poder",
     "enunciado": "Máximo nivel_poder en Habilidades.",
@@ -8650,7 +8651,7 @@ const EJERCICIOS = [
   {
     "id": 434,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY",
     "titulo": "Habitantes",
     "enunciado": "id_planeta_natal y cuántos personajes nacieron allí.",
@@ -8672,7 +8673,7 @@ const EJERCICIOS = [
   {
     "id": 435,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY SUM",
     "titulo": "Potencial por Héroe",
     "enunciado": "id_personaje y suma de su nivel_poder.",
@@ -8694,7 +8695,7 @@ const EJERCICIOS = [
   {
     "id": 436,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY MAX",
     "titulo": "Especialidad",
     "enunciado": "id_magia y máximo nivel_poder registrado en ella.",
@@ -8716,7 +8717,7 @@ const EJERCICIOS = [
   {
     "id": 437,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "HAVING",
     "titulo": "Filtro Poderosos",
     "enunciado": "id_personaje y suma de nivel_poder, solo si la suma > 100.",
@@ -8738,7 +8739,7 @@ const EJERCICIOS = [
   {
     "id": 438,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN",
     "titulo": "Nombres y Mundos",
     "enunciado": "Nombre de personaje y nombre de su planeta natal.",
@@ -8760,7 +8761,7 @@ const EJERCICIOS = [
   {
     "id": 439,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN 2",
     "titulo": "Poder de Kelsier",
     "enunciado": "Todas las Habilidades unidas con Personajes donde el nombre sea 'Kelsier'.",
@@ -8782,7 +8783,7 @@ const EJERCICIOS = [
   {
     "id": 440,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "LEFT JOIN",
     "titulo": "Planetas Vacíos",
     "enunciado": "Nombre de planetas y nombre de personajes natales, incluso si no hay ninguno.",
@@ -8804,7 +8805,7 @@ const EJERCICIOS = [
   {
     "id": 441,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "JOIN WHERE",
     "titulo": "Condiciones Join",
     "enunciado": "Nombre de personaje y nivel_poder donde el nivel > 50.",
@@ -8826,7 +8827,7 @@ const EJERCICIOS = [
   {
     "id": 442,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "JOIN GROUP",
     "titulo": "Poder Promedio",
     "enunciado": "Nombre del personaje y promedio de su nivel_poder.",
@@ -8848,7 +8849,7 @@ const EJERCICIOS = [
   {
     "id": 443,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "JOIN ORDER",
     "titulo": "El Más Fuerte",
     "enunciado": "Nombre del personaje y suma de nivel_poder, ordenado desc LIMIT 1.",
@@ -8870,7 +8871,7 @@ const EJERCICIOS = [
   {
     "id": 444,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "ROUND",
     "titulo": "Decimales",
     "enunciado": "Promedio de nivel_poder redondeado a 1 decimal.",
@@ -8892,7 +8893,7 @@ const EJERCICIOS = [
   {
     "id": 445,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "LEFT JOIN NULL",
     "titulo": "Planetas Inhabitados",
     "enunciado": "Nombre de Planetas sin Personajes natales.",
@@ -8914,7 +8915,7 @@ const EJERCICIOS = [
   {
     "id": 446,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "JOIN 3 TABLAS",
     "titulo": "Cruce Completo",
     "enunciado": "Nombre del personaje, nombre de la magia y nivel de poder.",
@@ -8936,7 +8937,7 @@ const EJERCICIOS = [
   {
     "id": 447,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta",
     "titulo": "Mismo Origen",
     "enunciado": "Personajes cuyo planeta natal es 'Scadrial' (usando subconsulta).",
@@ -8958,7 +8959,7 @@ const EJERCICIOS = [
   {
     "id": 448,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta IN",
     "titulo": "Nombres Alománticos",
     "enunciado": "Personajes (nombre) que tengan la magia 'Alomancia' (usando subconsultas con IN).",
@@ -8980,7 +8981,7 @@ const EJERCICIOS = [
   {
     "id": 449,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "NOT IN",
     "titulo": "Sin Magia",
     "enunciado": "Nombres de personajes que NO tienen ninguna habilidad.",
@@ -9002,7 +9003,7 @@ const EJERCICIOS = [
   {
     "id": 450,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta AVG",
     "titulo": "Sobre la Media",
     "enunciado": "Habilidades con nivel_poder superior a la media general.",
@@ -9024,7 +9025,7 @@ const EJERCICIOS = [
   {
     "id": 451,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "JOIN HAVING",
     "titulo": "Planetas Poderosos",
     "enunciado": "Nombre de planetas con personajes cuyo promedio de poder > 50.",
@@ -9046,7 +9047,7 @@ const EJERCICIOS = [
   {
     "id": 452,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Condición Compleja",
     "titulo": "Magia Originaria",
     "enunciado": "Personajes con magias originarias del planeta 1, con más de 1 magia.",
@@ -9068,7 +9069,7 @@ const EJERCICIOS = [
   {
     "id": 453,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Sub FROM",
     "titulo": "Promedio Máximo",
     "enunciado": "Máximo promedio de nivel_poder de los personajes (Subconsulta en FROM).",
@@ -9090,7 +9091,7 @@ const EJERCICIOS = [
   {
     "id": 454,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "LEFT JOIN GROUP",
     "titulo": "Planeta Mágico",
     "enunciado": "Planeta con más Sistemas de Magia (LEFT JOIN, ORDER DESC LIMIT 1).",
@@ -9112,7 +9113,7 @@ const EJERCICIOS = [
   {
     "id": 455,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Correlacionada",
     "titulo": "Poder Máximo",
     "enunciado": "Nombre del personaje con la habilidad más poderosa (Max absoluto).",
@@ -9134,7 +9135,7 @@ const EJERCICIOS = [
   {
     "id": 456,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "NOT EXISTS",
     "titulo": "Magias Fuertes",
     "enunciado": "Magias donde NINGÚN personaje la tenga a nivel < 20.",
@@ -9156,7 +9157,7 @@ const EJERCICIOS = [
   {
     "id": 457,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Limit Group",
     "titulo": "Héroe Supremo",
     "enunciado": "Personaje con el mayor pico de poder (MAX de nivel_poder) agrupado y ordenado.",
@@ -9178,7 +9179,7 @@ const EJERCICIOS = [
   {
     "id": 458,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "IN Group",
     "titulo": "Magias Populares",
     "enunciado": "Nombre de las magias que tienen más de 2 personajes que las usan.",
@@ -9200,7 +9201,7 @@ const EJERCICIOS = [
   {
     "id": 459,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Plenitud",
     "titulo": "Omnipotencia",
     "enunciado": "Nombre de personajes que poseen TODAS las magias existentes.",
@@ -9552,7 +9553,7 @@ const EJERCICIOS = [
   {
     "id": 475,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT *",
     "titulo": "Ver todos los jugadores",
     "enunciado": "Muestra <b>todos los datos</b> de todos los jugadores registrados en la tabla <code>Jugadores</code>.",
@@ -9574,7 +9575,7 @@ const EJERCICIOS = [
   {
     "id": 476,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT columnas específicas",
     "titulo": "Nombre y ego de jugadores",
     "enunciado": "Muestra solo el <b>nombre</b> y el <b>ego_score</b> de todos los jugadores.",
@@ -9596,7 +9597,7 @@ const EJERCICIOS = [
   {
     "id": 477,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE con comparadores",
     "titulo": "Jugadores con ego alto",
     "enunciado": "Muestra el <b>nombre</b> y el <b>ego_score</b> de los jugadores cuyo <code>ego_score</code> sea <b>mayor que 90</b>.",
@@ -9618,7 +9619,7 @@ const EJERCICIOS = [
   {
     "id": 478,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE con AND/OR",
     "titulo": "Jugadores con ego alto que superaron la fase",
     "enunciado": "Muestra el <b>id_jugador</b> y el <b>ranking_obtenido</b> de las clasificaciones donde el jugador haya <b>superado la fase</b> (<code>superada_bool = TRUE</code>) <b>y</b> el <b>ranking_obtenido</b> sea <b>menor o igual a 5</b>.",
@@ -9640,7 +9641,7 @@ const EJERCICIOS = [
   {
     "id": 479,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE con IN",
     "titulo": "Jugadores con armas específicas",
     "enunciado": "Muestra el <b>nombre</b> y el <b>id_arma</b> de los jugadores cuyo <code>id_arma</code> sea <b>1 o 3</b> (usando <code>IN</code>).",
@@ -9662,7 +9663,7 @@ const EJERCICIOS = [
   {
     "id": 480,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE con BETWEEN",
     "titulo": "Clasificaciones con ranking intermedio",
     "enunciado": "Muestra todos los datos de las clasificaciones donde el <b>ranking_obtenido</b> esté <b>entre 1 y 10</b> (ambos incluidos).",
@@ -9684,7 +9685,7 @@ const EJERCICIOS = [
   {
     "id": 481,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE con LIKE",
     "titulo": "Jugadores cuyo nombre empieza por 'Ba'",
     "enunciado": "Muestra el <b>nombre</b> de los jugadores cuyo <code>nombre</code> <b>empiece por 'Ba'</b>.",
@@ -9706,7 +9707,7 @@ const EJERCICIOS = [
   {
     "id": 482,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "IS NULL / IS NOT NULL",
     "titulo": "Jugadores sin arma asignada",
     "enunciado": "Muestra el <b>nombre</b> de los jugadores que <b>no tienen</b> un arma asignada (<code>id_arma</code> es NULL).",
@@ -9728,7 +9729,7 @@ const EJERCICIOS = [
   {
     "id": 483,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "ORDER BY ASC/DESC",
     "titulo": "Jugadores ordenados por ego",
     "enunciado": "Muestra el <b>nombre</b> y el <b>ego_score</b> de todos los jugadores ordenados de <b>mayor a menor</b> ego_score.",
@@ -9750,7 +9751,7 @@ const EJERCICIOS = [
   {
     "id": 484,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LIMIT",
     "titulo": "Los 2 jugadores con mayor ego",
     "enunciado": "Muestra el <b>nombre</b> y el <b>ego_score</b> de los <b>2 jugadores con mayor ego_score</b>.",
@@ -9772,7 +9773,7 @@ const EJERCICIOS = [
   {
     "id": 485,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "DISTINCT",
     "titulo": "Tipos de armas distintos",
     "enunciado": "Muestra los <b>tipos de armas distintos</b> que existen en la tabla <code>Armas_Especiales</code>, sin repeticiones.",
@@ -9794,7 +9795,7 @@ const EJERCICIOS = [
   {
     "id": 486,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Alias con AS",
     "titulo": "Columnas con alias descriptivos",
     "enunciado": "Muestra el <b>nombre</b> de los jugadores con el alias <code>Jugador</code> y el <b>ego_score</b> con el alias <code>Nivel_Ego</code>.",
@@ -9816,7 +9817,7 @@ const EJERCICIOS = [
   {
     "id": 487,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Funciones de texto",
     "titulo": "Nombre en mayúsculas y longitud",
     "enunciado": "Muestra el <b>nombre</b> de cada jugador en <b>mayúsculas</b> (con alias <code>nombre_mayusculas</code>) y la <b>longitud</b> de su nombre (con alias <code>longitud_nombre</code>).",
@@ -9838,7 +9839,7 @@ const EJERCICIOS = [
   {
     "id": 488,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Aritmética básica",
     "titulo": "Plazas eliminadas en cada fase",
     "enunciado": "Suponiendo que en la <code>Primera Selección</code> hay 300 participantes iniciales, muestra el <b>nombre_fase</b> y calcula cuántos jugadores son <b>eliminados</b> en cada fase como <code>300 - plazas_supervivencia</code> con alias <code>eliminados</code>.",
@@ -9860,7 +9861,7 @@ const EJERCICIOS = [
   {
     "id": 489,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Combinación WHERE + ORDER BY + LIMIT",
     "titulo": "Top jugador de ego muy alto",
     "enunciado": "Muestra el <b>nombre</b> del jugador con <b>ego_score mayor que 80</b>, ordenado de <b>mayor a menor ego</b> y mostrando solo el <b>primero</b>.",
@@ -9882,7 +9883,7 @@ const EJERCICIOS = [
   {
     "id": 490,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "COUNT",
     "titulo": "Contar jugadores totales",
     "enunciado": "Cuenta el <b>número total de jugadores</b> registrados en la tabla <code>Jugadores</code>. Muestra el resultado con alias <code>total_jugadores</code>.",
@@ -9904,7 +9905,7 @@ const EJERCICIOS = [
   {
     "id": 491,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "SUM y AVG",
     "titulo": "Total y media de plazas en fases",
     "enunciado": "Calcula la <b>suma total</b> de plazas de supervivencia de todas las fases (alias <code>total_plazas</code>) y la <b>media</b> (alias <code>media_plazas</code>).",
@@ -9926,7 +9927,7 @@ const EJERCICIOS = [
   {
     "id": 492,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "MAX y MIN",
     "titulo": "Mayor y menor ego_score",
     "enunciado": "Muestra el <b>mayor ego_score</b> (alias <code>max_ego</code>) y el <b>menor ego_score</b> (alias <code>min_ego</code>) entre todos los jugadores.",
@@ -9948,7 +9949,7 @@ const EJERCICIOS = [
   {
     "id": 493,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY",
     "titulo": "Jugadores por tipo de arma",
     "enunciado": "Muestra el <b>id_arma</b> y el <b>número de jugadores</b> que tiene cada arma asignada (alias <code>num_jugadores</code>). Agrupa por <code>id_arma</code>.",
@@ -9970,7 +9971,7 @@ const EJERCICIOS = [
   {
     "id": 494,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY con funciones de agregación",
     "titulo": "Media de ranking por fase",
     "enunciado": "Muestra el <b>id_fase</b> y el <b>promedio del ranking_obtenido</b> (alias <code>ranking_medio</code>) para cada fase. Agrupa por <code>id_fase</code>.",
@@ -9992,7 +9993,7 @@ const EJERCICIOS = [
   {
     "id": 495,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "HAVING",
     "titulo": "Fases con más de 1 clasificación",
     "enunciado": "Muestra el <b>id_fase</b> y el <b>número de clasificaciones</b> (alias <code>total</code>) de aquellas fases que tengan <b>más de 1 clasificación</b> registrada.",
@@ -10014,7 +10015,7 @@ const EJERCICIOS = [
   {
     "id": 496,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN (2 tablas)",
     "titulo": "Jugadores con nombre de arma",
     "enunciado": "Muestra el <b>nombre del jugador</b> y la <b>descripcion</b> de su arma especial. Usa <code>INNER JOIN</code> entre <code>Jugadores</code> y <code>Armas_Especiales</code>.",
@@ -10036,7 +10037,7 @@ const EJERCICIOS = [
   {
     "id": 497,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN con WHERE",
     "titulo": "Jugadores con arma de tipo Mental que superaron fase",
     "enunciado": "Muestra el <b>nombre del jugador</b> y el <b>tipo de arma</b> de los jugadores cuya arma sea de tipo <code>'Mental'</code>. Usa <code>INNER JOIN</code>.",
@@ -10058,7 +10059,7 @@ const EJERCICIOS = [
   {
     "id": 498,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "LEFT JOIN básico",
     "titulo": "Todos los jugadores y su arma (si tienen)",
     "enunciado": "Muestra el <b>nombre</b> de todos los jugadores y la <b>descripcion</b> de su arma especial. Si un jugador no tiene arma, muestra igualmente el jugador (con NULL en descripcion). Usa <code>LEFT JOIN</code>.",
@@ -10080,7 +10081,7 @@ const EJERCICIOS = [
   {
     "id": 499,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "COUNT con GROUP BY y JOIN",
     "titulo": "Fases superadas por jugador",
     "enunciado": "Muestra el <b>nombre del jugador</b> y el <b>número de fases superadas</b> (alias <code>fases_superadas</code>). Usa <code>INNER JOIN</code> y <code>GROUP BY</code>.",
@@ -10102,7 +10103,7 @@ const EJERCICIOS = [
   {
     "id": 500,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "SUM con GROUP BY y JOIN",
     "titulo": "Total de plazas por tipo de arma de los jugadores",
     "enunciado": "Muestra el <b>nombre del jugador</b> y la <b>suma de los rankings obtenidos</b> en todas sus clasificaciones (alias <code>suma_rankings</code>). Agrupa por jugador.",
@@ -10124,7 +10125,7 @@ const EJERCICIOS = [
   {
     "id": 501,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "HAVING con JOIN",
     "titulo": "Jugadores con más de 1 clasificación",
     "enunciado": "Muestra el <b>nombre</b> de los jugadores que tienen registradas <b>más de 1 clasificación</b> (alias <code>num_clasificaciones</code>). Usa JOIN, GROUP BY y HAVING.",
@@ -10146,7 +10147,7 @@ const EJERCICIOS = [
   {
     "id": 502,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "JOIN con ORDER BY y LIMIT",
     "titulo": "Jugador con el mayor ego y su arma",
     "enunciado": "Muestra el <b>nombre del jugador</b>, su <b>ego_score</b> y la <b>descripcion de su arma</b>. Ordena por ego_score de mayor a menor y muestra solo el <b>primero</b>.",
@@ -10168,7 +10169,7 @@ const EJERCICIOS = [
   {
     "id": 503,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "COUNT DISTINCT con JOIN",
     "titulo": "Fases distintas por jugador",
     "enunciado": "Muestra el <b>nombre del jugador</b> y el <b>número de fases distintas</b> en las que ha participado (alias <code>num_fases</code>). Usa JOIN y GROUP BY.",
@@ -10190,7 +10191,7 @@ const EJERCICIOS = [
   {
     "id": 504,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY múltiples columnas",
     "titulo": "Clasificaciones agrupadas por jugador y fase",
     "enunciado": "Muestra el <b>id_jugador</b>, el <b>id_fase</b> y el <b>número de registros</b> (alias <code>registros</code>) agrupando por ambas columnas en la tabla <code>Clasificaciones</code>.",
@@ -10212,7 +10213,7 @@ const EJERCICIOS = [
   {
     "id": 505,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "LEFT JOIN con IS NULL (anti-join)",
     "titulo": "Jugadores sin clasificación",
     "enunciado": "Muestra el <b>nombre</b> de los jugadores que <b>NO tienen ninguna clasificación</b> registrada. Usa <code>LEFT JOIN</code> e <code>IS NULL</code>.",
@@ -10234,7 +10235,7 @@ const EJERCICIOS = [
   {
     "id": 506,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta en WHERE",
     "titulo": "Jugadores con ego mayor que la media",
     "enunciado": "Muestra el <b>nombre</b> y el <b>ego_score</b> de los jugadores cuyo <code>ego_score</code> sea <b>mayor que la media de todos los jugadores</b>. Usa una subconsulta.",
@@ -10256,7 +10257,7 @@ const EJERCICIOS = [
   {
     "id": 507,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta con IN",
     "titulo": "Jugadores que han superado alguna fase",
     "enunciado": "Muestra el <b>nombre</b> de los jugadores que tienen al menos una clasificación con <code>superada_bool = TRUE</code>. Usa una subconsulta con <code>IN</code>.",
@@ -10278,7 +10279,7 @@ const EJERCICIOS = [
   {
     "id": 508,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Múltiples JOINs (3 tablas)",
     "titulo": "Jugador, arma y resultado completo",
     "enunciado": "Muestra el <b>nombre del jugador</b>, la <b>descripcion de su arma</b>, el <b>nombre_fase</b> y el <b>ranking_obtenido</b>. Usa 3 tablas: <code>Jugadores</code>, <code>Armas_Especiales</code> y <code>Clasificaciones</code> y <code>Fases</code>.",
@@ -10300,7 +10301,7 @@ const EJERCICIOS = [
   {
     "id": 509,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "GROUP BY + HAVING + JOIN",
     "titulo": "Fases con ranking promedio bajo",
     "enunciado": "Muestra el <b>nombre_fase</b> y el <b>ranking promedio</b> (alias <code>ranking_medio</code>) de las fases cuyo ranking promedio sea <b>menor que 5</b>. Usa JOIN, GROUP BY y HAVING.",
@@ -10322,7 +10323,7 @@ const EJERCICIOS = [
   {
     "id": 510,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta correlacionada",
     "titulo": "Jugadores con ego mayor al promedio de su arma",
     "enunciado": "Muestra el <b>nombre</b> de los jugadores cuyo <code>ego_score</code> sea mayor que el <b>promedio del ego_score de los jugadores que usan el mismo tipo de arma</b>. Usa una subconsulta correlacionada.",
@@ -10344,7 +10345,7 @@ const EJERCICIOS = [
   {
     "id": 511,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta con NOT IN",
     "titulo": "Armas sin ningún jugador asignado",
     "enunciado": "Muestra la <b>descripcion</b> de las armas especiales que <b>no están asignadas a ningún jugador</b>. Usa <code>NOT IN</code> con subconsulta.",
@@ -10366,7 +10367,7 @@ const EJERCICIOS = [
   {
     "id": 512,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "JOIN + subconsulta en WHERE",
     "titulo": "Jugadores de la fase con más plazas",
     "enunciado": "Muestra el <b>nombre del jugador</b> y el <b>nombre_fase</b> de los jugadores que participaron en la <b>fase con más plazas de supervivencia</b>. Usa JOIN y subconsulta.",
@@ -10388,7 +10389,7 @@ const EJERCICIOS = [
   {
     "id": 513,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Múltiples JOINs con filtros complejos",
     "titulo": "Ranking completo de la segunda selección",
     "enunciado": "Muestra el <b>nombre del jugador</b>, su <b>ego_score</b>, el <b>tipo de arma</b> y el <b>ranking_obtenido</b> en la fase llamada <code>'Segunda Selección'</code>. Ordena por ranking ascendente.",
@@ -10410,7 +10411,7 @@ const EJERCICIOS = [
   {
     "id": 514,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "LEFT JOIN con IS NULL + múltiples tablas",
     "titulo": "Jugadores sin arma que tampoco tienen clasificación",
     "enunciado": "Muestra el <b>nombre</b> de los jugadores que <b>no tienen arma asignada</b> Y que <b>tampoco tienen clasificación</b>. Usa LEFT JOINs e IS NULL.",
@@ -10432,7 +10433,7 @@ const EJERCICIOS = [
   {
     "id": 515,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta en SELECT (columna calculada)",
     "titulo": "Diferencia de ego respecto a la media",
     "enunciado": "Muestra el <b>nombre</b> del jugador, su <b>ego_score</b> y la <b>diferencia</b> entre su ego y el <b>ego promedio global</b> (alias <code>diferencia_media</code>). Usa una subconsulta en el SELECT.",
@@ -10454,7 +10455,7 @@ const EJERCICIOS = [
   {
     "id": 516,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "GROUP BY + HAVING + subconsulta",
     "titulo": "Fases con ranking promedio menor al global",
     "enunciado": "Muestra el <b>nombre_fase</b> y el <b>ranking promedio</b> (alias <code>avg_ranking</code>) de las fases cuyo ranking promedio sea <b>inferior al ranking promedio global</b> de todas las clasificaciones. Usa subconsulta.",
@@ -10476,7 +10477,7 @@ const EJERCICIOS = [
   {
     "id": 517,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Combinación compleja JOIN + GROUP BY + HAVING + ORDER BY",
     "titulo": "Ranking de jugadores por fases superadas",
     "enunciado": "Muestra el <b>nombre del jugador</b>, el <b>número de fases superadas</b> (alias <code>fases_superadas</code>) y el <b>ego_score</b>. Solo incluye jugadores que hayan superado <b>al menos 1 fase</b>. Ordena por fases superadas descendente.",
@@ -10498,7 +10499,7 @@ const EJERCICIOS = [
   {
     "id": 518,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "LEFT JOIN + GROUP BY + HAVING con IS NULL",
     "titulo": "Fases con poca participación o ninguna",
     "enunciado": "Muestra el <b>nombre_fase</b> y el <b>número de jugadores clasificados</b> (alias <code>jugadores</code>), incluyendo las fases con <b>0 jugadores</b>. Muestra solo las que tienen <b>menos de 2 jugadores</b> clasificados.",
@@ -10520,7 +10521,7 @@ const EJERCICIOS = [
   {
     "id": 519,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Consulta completa con EXISTS",
     "titulo": "Fases en las que al menos un jugador con ego > 90 participó",
     "enunciado": "Muestra el <b>nombre_fase</b> de las fases en las que <b>existe al menos un jugador con ego_score mayor que 90</b>. Usa <code>EXISTS</code> con una subconsulta.",
@@ -10872,7 +10873,7 @@ const EJERCICIOS = [
   {
     "id": 535,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT *",
     "titulo": "Ver todos los moradores",
     "enunciado": "Muestra <b>todos los datos</b> de todos los moradores registrados en la tabla <code>Moradores</code>.",
@@ -10894,7 +10895,7 @@ const EJERCICIOS = [
   {
     "id": 536,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT columnas específicas",
     "titulo": "Nombre y trabajo de moradores",
     "enunciado": "Muestra solo el <b>nombre</b> y el <b>id_trabajo</b> de todos los moradores.",
@@ -10916,7 +10917,7 @@ const EJERCICIOS = [
   {
     "id": 537,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE con comparadores",
     "titulo": "Expediciones con mucho botín",
     "enunciado": "Muestra el <b>id_expedicion</b> y el <b>botin_recuperado</b> de las expediciones cuyo botín sea <b>mayor que 100</b>.",
@@ -10938,7 +10939,7 @@ const EJERCICIOS = [
   {
     "id": 538,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE con AND/OR",
     "titulo": "Expediciones largas con buen botín",
     "enunciado": "Muestra el <b>id_expedicion</b> y el <b>botin_recuperado</b> de las expediciones con <b>más de 5 días fuera</b> <b>y</b> <b>botín mayor que 200</b>.",
@@ -10960,7 +10961,7 @@ const EJERCICIOS = [
   {
     "id": 539,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE con IN",
     "titulo": "Moradores con trabajos específicos",
     "enunciado": "Muestra el <b>nombre</b> y el <b>id_trabajo</b> de los moradores cuyo <code>id_trabajo</code> sea <b>1 o 2</b> (usando <code>IN</code>).",
@@ -10982,7 +10983,7 @@ const EJERCICIOS = [
   {
     "id": 540,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE con BETWEEN",
     "titulo": "Suministros con stock intermedio",
     "enunciado": "Muestra todos los datos de los suministros cuya <b>cantidad_kilos</b> esté <b>entre 10 y 200</b> (ambos incluidos).",
@@ -11004,7 +11005,7 @@ const EJERCICIOS = [
   {
     "id": 541,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE con LIKE",
     "titulo": "Moradores cuyo nombre empieza por 'L'",
     "enunciado": "Muestra el <b>nombre</b> de los moradores cuyo <code>nombre</code> <b>empiece por la letra 'L'</b>.",
@@ -11026,7 +11027,7 @@ const EJERCICIOS = [
   {
     "id": 542,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "IS NULL / IS NOT NULL",
     "titulo": "Moradores sin trabajo asignado",
     "enunciado": "Muestra el <b>nombre</b> de los moradores que <b>no tienen</b> trabajo asignado (<code>id_trabajo</code> es NULL).",
@@ -11048,7 +11049,7 @@ const EJERCICIOS = [
   {
     "id": 543,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "ORDER BY ASC/DESC",
     "titulo": "Suministros ordenados por cantidad",
     "enunciado": "Muestra el <b>tipo</b> y la <b>cantidad_kilos</b> de todos los suministros ordenados de <b>mayor a menor</b> cantidad.",
@@ -11070,7 +11071,7 @@ const EJERCICIOS = [
   {
     "id": 544,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LIMIT",
     "titulo": "La expedición con más botín",
     "enunciado": "Muestra el <b>id_expedicion</b> y el <b>botin_recuperado</b> de la expedición con <b>mayor botín</b> (solo 1 resultado).",
@@ -11092,7 +11093,7 @@ const EJERCICIOS = [
   {
     "id": 545,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "DISTINCT",
     "titulo": "Tipos de trabajo distintos",
     "enunciado": "Muestra los <b>valores de riesgo distintos</b> que existen en la tabla <code>Trabajos</code>, sin repeticiones.",
@@ -11114,7 +11115,7 @@ const EJERCICIOS = [
   {
     "id": 546,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Alias con AS",
     "titulo": "Columnas con alias descriptivos",
     "enunciado": "Muestra el <b>nombre</b> de los moradores con el alias <code>Morador</code> y el <b>id_trabajo</b> con el alias <code>Trabajo_Asignado</code>.",
@@ -11136,7 +11137,7 @@ const EJERCICIOS = [
   {
     "id": 547,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Funciones de texto",
     "titulo": "Nombre en mayúsculas y longitud",
     "enunciado": "Muestra el <b>nombre</b> de cada morador en <b>mayúsculas</b> (alias <code>nombre_may</code>) y la <b>longitud</b> de su nombre (alias <code>longitud</code>).",
@@ -11158,7 +11159,7 @@ const EJERCICIOS = [
   {
     "id": 548,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Aritmética básica",
     "titulo": "Botín diario de las expediciones",
     "enunciado": "Muestra el <b>id_expedicion</b> y calcula el <b>botín promedio por día</b> de cada expedición como <code>botin_recuperado / dias_fuera</code> con alias <code>botin_diario</code>. Solo muestra expediciones con días mayores que 0.",
@@ -11180,7 +11181,7 @@ const EJERCICIOS = [
   {
     "id": 549,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Combinación WHERE + ORDER BY + LIMIT",
     "titulo": "Top expedición de más de 5 días",
     "enunciado": "Muestra el <b>id_expedicion</b> y el <b>botin_recuperado</b> de la expedición con <b>más de 5 días fuera</b> que <b>más botín</b> recuperó. Muestra solo <b>1</b>.",
@@ -11202,7 +11203,7 @@ const EJERCICIOS = [
   {
     "id": 550,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "COUNT",
     "titulo": "Contar moradores totales",
     "enunciado": "Cuenta el <b>número total de moradores</b> registrados en la tabla <code>Moradores</code>. Muestra el resultado con alias <code>total_moradores</code>.",
@@ -11224,7 +11225,7 @@ const EJERCICIOS = [
   {
     "id": 551,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "SUM y AVG",
     "titulo": "Total y media de suministros",
     "enunciado": "Calcula la <b>suma total</b> de kilos de todos los suministros (alias <code>total_kilos</code>) y la <b>media</b> (alias <code>media_kilos</code>).",
@@ -11246,7 +11247,7 @@ const EJERCICIOS = [
   {
     "id": 552,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "MAX y MIN",
     "titulo": "Mayor y menor botín de expedición",
     "enunciado": "Muestra el <b>mayor botín</b> (alias <code>max_botin</code>) y el <b>menor botín</b> (alias <code>min_botin</code>) recuperado en todas las expediciones.",
@@ -11268,7 +11269,7 @@ const EJERCICIOS = [
   {
     "id": 553,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY",
     "titulo": "Moradores por trabajo",
     "enunciado": "Muestra el <b>id_trabajo</b> y el <b>número de moradores</b> con ese trabajo (alias <code>num_moradores</code>). Agrupa por <code>id_trabajo</code>.",
@@ -11290,7 +11291,7 @@ const EJERCICIOS = [
   {
     "id": 554,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY con funciones de agregación",
     "titulo": "Botín total por morador",
     "enunciado": "Muestra el <b>id_morador</b> y el <b>botín total recuperado</b> en sus expediciones (alias <code>botin_total</code>). Agrupa por <code>id_morador</code>.",
@@ -11312,7 +11313,7 @@ const EJERCICIOS = [
   {
     "id": 555,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "HAVING",
     "titulo": "Moradores con más de 1 expedición",
     "enunciado": "Muestra el <b>id_morador</b> y el <b>número de expediciones</b> (alias <code>total</code>) de los moradores que tienen <b>más de 1 expedición</b> registrada.",
@@ -11334,7 +11335,7 @@ const EJERCICIOS = [
   {
     "id": 556,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN (2 tablas)",
     "titulo": "Moradores con nombre de trabajo",
     "enunciado": "Muestra el <b>nombre del morador</b> y el <b>titulo</b> de su trabajo. Usa <code>INNER JOIN</code> entre <code>Moradores</code> y <code>Trabajos</code>.",
@@ -11356,7 +11357,7 @@ const EJERCICIOS = [
   {
     "id": 557,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN con WHERE",
     "titulo": "Moradores exploradores con expediciones",
     "enunciado": "Muestra el <b>nombre del morador</b> y el <b>titulo del trabajo</b> de los moradores cuyo trabajo tenga <b>riesgo 'Alto'</b>. Usa <code>INNER JOIN</code>.",
@@ -11378,7 +11379,7 @@ const EJERCICIOS = [
   {
     "id": 558,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "LEFT JOIN básico",
     "titulo": "Todos los moradores y sus expediciones",
     "enunciado": "Muestra el <b>nombre</b> de todos los moradores y el <b>botin_recuperado</b> de sus expediciones. Si un morador no tiene expedición, muéstralo igualmente con NULL. Usa <code>LEFT JOIN</code>.",
@@ -11400,7 +11401,7 @@ const EJERCICIOS = [
   {
     "id": 559,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "COUNT con GROUP BY y JOIN",
     "titulo": "Expediciones por morador con nombre",
     "enunciado": "Muestra el <b>nombre del morador</b> y el <b>número de expediciones</b> que ha realizado (alias <code>num_expediciones</code>). Usa JOIN y GROUP BY.",
@@ -11422,7 +11423,7 @@ const EJERCICIOS = [
   {
     "id": 560,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "SUM con GROUP BY y JOIN",
     "titulo": "Botín total por morador con nombre",
     "enunciado": "Muestra el <b>nombre del morador</b> y la <b>suma del botín recuperado</b> en todas sus expediciones (alias <code>botin_total</code>). Agrupa por nombre.",
@@ -11444,7 +11445,7 @@ const EJERCICIOS = [
   {
     "id": 561,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "HAVING con JOIN",
     "titulo": "Moradores con más de 1 expedición",
     "enunciado": "Muestra el <b>nombre</b> de los moradores que tienen <b>más de 1 expedición</b> registrada (alias <code>num_expediciones</code>). Usa JOIN, GROUP BY y HAVING.",
@@ -11466,7 +11467,7 @@ const EJERCICIOS = [
   {
     "id": 562,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "JOIN con ORDER BY y LIMIT",
     "titulo": "El morador con más botín y su trabajo",
     "enunciado": "Muestra el <b>nombre del morador</b>, el <b>titulo de su trabajo</b> y su <b>botin_recuperado</b>. Ordena por botín de mayor a menor y muestra solo el <b>primero</b>.",
@@ -11488,7 +11489,7 @@ const EJERCICIOS = [
   {
     "id": 563,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "COUNT DISTINCT con JOIN",
     "titulo": "Trabajos distintos realizados por moradores con expediciones",
     "enunciado": "Muestra cuántos <b>tipos de trabajo distintos</b> tienen los moradores que han realizado al menos una expedición (alias <code>trabajos_distintos</code>).",
@@ -11510,7 +11511,7 @@ const EJERCICIOS = [
   {
     "id": 564,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY múltiples columnas",
     "titulo": "Expediciones agrupadas por morador y días",
     "enunciado": "Muestra el <b>nombre del morador</b>, el <b>titulo del trabajo</b> y el <b>número de expediciones</b> (alias <code>total</code>) agrupando por morador y trabajo. Usa JOIN.",
@@ -11532,7 +11533,7 @@ const EJERCICIOS = [
   {
     "id": 565,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "LEFT JOIN con IS NULL (anti-join)",
     "titulo": "Moradores sin expediciones",
     "enunciado": "Muestra el <b>nombre</b> de los moradores que <b>NO tienen ninguna expedición</b> registrada. Usa <code>LEFT JOIN</code> e <code>IS NULL</code>.",
@@ -11554,7 +11555,7 @@ const EJERCICIOS = [
   {
     "id": 566,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta en WHERE",
     "titulo": "Moradores con botín mayor que la media",
     "enunciado": "Muestra el <b>nombre del morador</b> y el <b>botin_recuperado</b> de las expediciones cuyo botín sea <b>mayor que el promedio</b> de todos los botines. Usa una subconsulta.",
@@ -11576,7 +11577,7 @@ const EJERCICIOS = [
   {
     "id": 567,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta con IN",
     "titulo": "Moradores que han hecho expediciones largas",
     "enunciado": "Muestra el <b>nombre</b> de los moradores que han realizado alguna expedición con <b>más de 5 días fuera</b>. Usa una subconsulta con <code>IN</code>.",
@@ -11598,7 +11599,7 @@ const EJERCICIOS = [
   {
     "id": 568,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Múltiples JOINs (3 tablas)",
     "titulo": "Morador, trabajo y expedición completa",
     "enunciado": "Muestra el <b>nombre del morador</b>, el <b>titulo de su trabajo</b>, los <b>dias_fuera</b> y el <b>botin_recuperado</b>. Usa las 3 tablas: <code>Moradores</code>, <code>Trabajos</code> y <code>Expediciones</code>.",
@@ -11620,7 +11621,7 @@ const EJERCICIOS = [
   {
     "id": 569,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "GROUP BY + HAVING + JOIN",
     "titulo": "Trabajos con botín promedio alto",
     "enunciado": "Muestra el <b>titulo del trabajo</b> y el <b>botín promedio</b> (alias <code>botin_medio</code>) de las expediciones de moradores con ese trabajo. Solo incluye los trabajos cuyo botín promedio supere <b>100</b>. Usa JOIN, GROUP BY y HAVING.",
@@ -11642,7 +11643,7 @@ const EJERCICIOS = [
   {
     "id": 570,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta correlacionada",
     "titulo": "Moradores con botín mayor que el promedio de su trabajo",
     "enunciado": "Muestra el <b>nombre</b> de los moradores cuyo <b>botín total en expediciones</b> sea mayor que el <b>promedio de botín de los moradores con el mismo trabajo</b>. Usa subconsulta correlacionada.",
@@ -11664,7 +11665,7 @@ const EJERCICIOS = [
   {
     "id": 571,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta con NOT IN",
     "titulo": "Trabajos sin moradores con expediciones",
     "enunciado": "Muestra el <b>titulo</b> de los trabajos cuyos moradores <b>no han realizado ninguna expedición</b>. Usa <code>NOT IN</code> con subconsulta.",
@@ -11686,7 +11687,7 @@ const EJERCICIOS = [
   {
     "id": 572,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "JOIN + subconsulta en WHERE",
     "titulo": "Morador de la expedición con más botín",
     "enunciado": "Muestra el <b>nombre del morador</b> y el <b>titulo del trabajo</b> del morador que realizó la expedición con <b>mayor botín recuperado</b>. Usa JOIN y subconsulta.",
@@ -11708,7 +11709,7 @@ const EJERCICIOS = [
   {
     "id": 573,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Múltiples JOINs con filtros complejos",
     "titulo": "Expediciones de exploradores de alto riesgo",
     "enunciado": "Muestra el <b>nombre del morador</b>, el <b>titulo del trabajo</b>, los <b>dias_fuera</b> y el <b>botin_recuperado</b> de las expediciones de moradores con trabajo de <b>riesgo 'Alto'</b>. Ordena por botín descendente.",
@@ -11730,7 +11731,7 @@ const EJERCICIOS = [
   {
     "id": 574,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "LEFT JOIN + GROUP BY + HAVING con IS NULL",
     "titulo": "Trabajos con pocos o ningún morador",
     "enunciado": "Muestra el <b>titulo del trabajo</b> y el <b>número de moradores</b> (alias <code>moradores</code>), incluyendo trabajos con <b>0 moradores</b>. Muestra solo los que tienen <b>menos de 2 moradores</b>.",
@@ -11752,7 +11753,7 @@ const EJERCICIOS = [
   {
     "id": 575,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta en SELECT (columna calculada)",
     "titulo": "Diferencia de botín respecto a la media",
     "enunciado": "Muestra el <b>nombre del morador</b>, el <b>botin_recuperado</b> de su mejor expedición y la <b>diferencia</b> respecto al botín promedio global (alias <code>diferencia_media</code>). Usa subconsulta en el SELECT.",
@@ -11774,7 +11775,7 @@ const EJERCICIOS = [
   {
     "id": 576,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "GROUP BY + HAVING + subconsulta",
     "titulo": "Trabajos con botín promedio menor al global",
     "enunciado": "Muestra el <b>titulo del trabajo</b> y el <b>botín promedio</b> (alias <code>avg_botin</code>) de las expediciones de moradores con ese trabajo, donde el promedio sea <b>inferior al promedio global</b> de todos los botines. Usa subconsulta en HAVING.",
@@ -11796,7 +11797,7 @@ const EJERCICIOS = [
   {
     "id": 577,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Combinación compleja JOIN + GROUP BY + HAVING + ORDER BY",
     "titulo": "Ranking de moradores por botín total",
     "enunciado": "Muestra el <b>nombre del morador</b>, el <b>titulo del trabajo</b>, el <b>botín total</b> (alias <code>botin_total</code>) y el <b>número de expediciones</b> (alias <code>num_exp</code>). Solo moradores con <b>al menos 1 expedición</b>. Ordena por botín total descendente.",
@@ -11818,7 +11819,7 @@ const EJERCICIOS = [
   {
     "id": 578,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "LEFT JOIN + IS NULL + múltiples tablas",
     "titulo": "Moradores sin expedición y sin trabajo de alto riesgo",
     "enunciado": "Muestra el <b>nombre</b> de los moradores que <b>no tienen expedición</b> Y cuyo trabajo <b>no es de riesgo 'Alto'</b>. Usa LEFT JOIN, IS NULL y JOIN.",
@@ -11840,7 +11841,7 @@ const EJERCICIOS = [
   {
     "id": 579,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Consulta completa con EXISTS",
     "titulo": "Trabajos con al menos un morador explorador activo",
     "enunciado": "Muestra el <b>titulo del trabajo</b> de los trabajos para los que <b>existe al menos un morador</b> que haya realizado alguna expedición con <b>más de 0 días fuera</b>. Usa <code>EXISTS</code>.",
@@ -12192,7 +12193,7 @@ const EJERCICIOS = [
   {
     "id": 595,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT simple",
     "titulo": "Todos los héroes",
     "enunciado": "Muestra todos los datos de la tabla <code>Heroes</code>.",
@@ -12214,7 +12215,7 @@ const EJERCICIOS = [
   {
     "id": 596,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT columnas",
     "titulo": "Nombres de agencias",
     "enunciado": "Selecciona únicamente el <code>nombre_agencia</code> y la <code>ciudad</code> de todas las agencias.",
@@ -12236,7 +12237,7 @@ const EJERCICIOS = [
   {
     "id": 597,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE exacto",
     "titulo": "Héroes de la agencia 1",
     "enunciado": "Muestra los datos de los héroes que pertenecen a la agencia con <code>id_agencia = 1</code>.",
@@ -12258,7 +12259,7 @@ const EJERCICIOS = [
   {
     "id": 598,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE operadores",
     "titulo": "Daños masivos",
     "enunciado": "Busca los registros de misiones (<code>Registro_Misiones</code>) donde los <code>daños_colaterales_euros</code> sean mayores a 5000.",
@@ -12280,7 +12281,7 @@ const EJERCICIOS = [
   {
     "id": 599,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "AND / OR",
     "titulo": "Misiones peligrosas y costosas",
     "enunciado": "Encuentra los registros de misiones con la misión ID 2 (<code>id_mision = 2</code>) <b>Y</b> donde los daños colaterales superen los 2000 euros.",
@@ -12302,7 +12303,7 @@ const EJERCICIOS = [
   {
     "id": 600,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "IN",
     "titulo": "Agencias específicas",
     "enunciado": "Encuentra las agencias ubicadas en 'Tokio', 'Osaka' o 'Kioto' usando la cláusula IN.",
@@ -12324,7 +12325,7 @@ const EJERCICIOS = [
   {
     "id": 601,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "BETWEEN",
     "titulo": "Daños intermedios",
     "enunciado": "Muestra los registros de misiones cuyos <code>daños_colaterales_euros</code> estén entre 1000 y 5000 (ambos inclusive).",
@@ -12346,7 +12347,7 @@ const EJERCICIOS = [
   {
     "id": 602,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LIKE",
     "titulo": "Nombres que empiezan por",
     "enunciado": "Busca los héroes cuyo <code>alias</code> empiece por la letra 'R'.",
@@ -12368,7 +12369,7 @@ const EJERCICIOS = [
   {
     "id": 603,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "IS NULL",
     "titulo": "Lobos solitarios",
     "enunciado": "Encuentra los héroes que <b>NO</b> están asignados a ninguna agencia (<code>id_agencia</code> es nulo).",
@@ -12390,7 +12391,7 @@ const EJERCICIOS = [
   {
     "id": 604,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "ORDER BY",
     "titulo": "Ranking de daños",
     "enunciado": "Muestra todos los registros de misiones ordenados por <code>daños_colaterales_euros</code> de forma descendente (los más caros primero).",
@@ -12412,7 +12413,7 @@ const EJERCICIOS = [
   {
     "id": 605,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LIMIT",
     "titulo": "El peor incidente",
     "enunciado": "Muestra el registro de misión con el mayor valor en <code>daños_colaterales_euros</code>. (Muestra solo 1 resultado).",
@@ -12434,7 +12435,7 @@ const EJERCICIOS = [
   {
     "id": 606,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "DISTINCT",
     "titulo": "Ciudades con agencias",
     "enunciado": "Obtén una lista de las distintas ciudades donde hay al menos una agencia (sin repetir).",
@@ -12456,7 +12457,7 @@ const EJERCICIOS = [
   {
     "id": 607,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Funciones texto",
     "titulo": "Alias en mayúsculas",
     "enunciado": "Selecciona el <code>alias</code> de todos los héroes, pero muéstralo todo en mayúsculas usando un alias de columna llamado <code>alias_grito</code>.",
@@ -12478,7 +12479,7 @@ const EJERCICIOS = [
   {
     "id": 608,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Funciones numéricas",
     "titulo": "Redondeo de daños",
     "enunciado": "Selecciona el ID del registro y los <code>daños_colaterales_euros</code> redondeados a números enteros. Llama a la nueva columna <code>daños_aprox</code>.",
@@ -12500,7 +12501,7 @@ const EJERCICIOS = [
   {
     "id": 609,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Aritmética",
     "titulo": "Cálculo de penalización",
     "enunciado": "El gobierno cobra un 10% extra por daños. Muestra el ID de héroe, ID de misión y los daños multiplicados por 1.10 bajo el alias <code>daños_con_multa</code>.",
@@ -12522,7 +12523,7 @@ const EJERCICIOS = [
   {
     "id": 610,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "COUNT",
     "titulo": "Número de Héroes",
     "enunciado": "Cuenta cuántos héroes hay registrados en la tabla <code>Heroes</code>.",
@@ -12544,7 +12545,7 @@ const EJERCICIOS = [
   {
     "id": 611,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "SUM",
     "titulo": "Total de daños",
     "enunciado": "Calcula la suma total de todos los <code>daños_colaterales_euros</code> causados en todas las misiones. Ponle el alias <code>total_danos</code>.",
@@ -12566,7 +12567,7 @@ const EJERCICIOS = [
   {
     "id": 612,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "AVG",
     "titulo": "Media de daños",
     "enunciado": "Calcula la media de <code>daños_colaterales_euros</code> de los registros de misiones. Llama al resultado <code>media_danos</code>.",
@@ -12588,7 +12589,7 @@ const EJERCICIOS = [
   {
     "id": 613,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "MAX / MIN",
     "titulo": "Récords de daños",
     "enunciado": "Encuentra el valor <b>máximo</b> de <code>daños_colaterales_euros</code> entre todos los registros.",
@@ -12610,7 +12611,7 @@ const EJERCICIOS = [
   {
     "id": 614,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY simple",
     "titulo": "Agencias por ciudad",
     "enunciado": "Muestra cada <code>ciudad</code> y el número de agencias que hay en cada una.",
@@ -12632,7 +12633,7 @@ const EJERCICIOS = [
   {
     "id": 615,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY sumatorias",
     "titulo": "Daños por misión",
     "enunciado": "Muestra el <code>id_mision</code> y la <b>suma</b> total de <code>daños_colaterales_euros</code> para esa misión agrupando los registros.",
@@ -12654,7 +12655,7 @@ const EJERCICIOS = [
   {
     "id": 616,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "HAVING",
     "titulo": "Misiones muy destructivas",
     "enunciado": "Muestra el <code>id_mision</code> y la suma de daños, pero <b>SOLO</b> para aquellas misiones cuya suma total de daños supere los 10000 euros.",
@@ -12676,7 +12677,7 @@ const EJERCICIOS = [
   {
     "id": 617,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN básico",
     "titulo": "Héroes y sus agencias",
     "enunciado": "Muestra el <code>alias</code> del héroe y el <code>nombre_agencia</code> a la que pertenece uniendo <code>Heroes</code> y <code>Agencias</code>.",
@@ -12698,7 +12699,7 @@ const EJERCICIOS = [
   {
     "id": 618,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN misiones",
     "titulo": "Detalles de participación",
     "enunciado": "Muestra el <code>id_heroe</code> y la <code>descripcion</code> de la misión en las que ha participado uniendo <code>Registro_Misiones</code> y <code>Misiones</code>.",
@@ -12720,7 +12721,7 @@ const EJERCICIOS = [
   {
     "id": 619,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "LEFT JOIN",
     "titulo": "Héroes sin importar agencia",
     "enunciado": "Muestra el <code>alias</code> de <b>TODOS</b> los héroes y el <code>nombre_agencia</code>. Si no tienen agencia, debe aparecer nulo (usa LEFT JOIN).",
@@ -12742,7 +12743,7 @@ const EJERCICIOS = [
   {
     "id": 620,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY + JOIN",
     "titulo": "Héroes por agencia",
     "enunciado": "Muestra el <code>nombre_agencia</code> y cuántos héroes tiene contratados. Une Agencias y Heroes y agrupa.",
@@ -12764,7 +12765,7 @@ const EJERCICIOS = [
   {
     "id": 621,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "JOIN con WHERE",
     "titulo": "Filtrando unidos",
     "enunciado": "Muestra el <code>alias</code> de los héroes y el <code>nombre_agencia</code>, pero SOLO de los héroes que operan en 'Tokio'.",
@@ -12786,7 +12787,7 @@ const EJERCICIOS = [
   {
     "id": 622,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "ORDER BY + JOIN",
     "titulo": "Ordenando resultados unidos",
     "enunciado": "Muestra el <code>alias</code> del héroe y los <code>daños_colaterales_euros</code> de sus registros, ordenados por daños de mayor a menor.",
@@ -12808,7 +12809,7 @@ const EJERCICIOS = [
   {
     "id": 623,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "HAVING + JOIN",
     "titulo": "Grandes daños por misión",
     "enunciado": "Muestra la <code>descripcion</code> de la misión y la suma total de daños, solo para aquellas misiones con una suma mayor a 5000.",
@@ -12830,7 +12831,7 @@ const EJERCICIOS = [
   {
     "id": 624,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "Múltiples JOINs simples",
     "titulo": "Nombres completos",
     "enunciado": "Muestra el <code>alias</code> del héroe, el <code>nombre_agencia</code> y los <code>daños_colaterales_euros</code> de sus misiones (necesitas 3 tablas).",
@@ -12852,7 +12853,7 @@ const EJERCICIOS = [
   {
     "id": 625,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Anti-JOIN (LEFT + IS NULL)",
     "titulo": "Vigilantes sin licencia",
     "enunciado": "Muestra el <code>alias</code> de los héroes que <b>no pertenecen a ninguna agencia</b> usando LEFT JOIN y IS NULL.",
@@ -12874,7 +12875,7 @@ const EJERCICIOS = [
   {
     "id": 626,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta WHERE",
     "titulo": "Misiones por encima de la media",
     "enunciado": "Muestra los registros de <code>Registro_Misiones</code> donde los <code>daños_colaterales_euros</code> sean superiores a la media de daños de todas las misiones.",
@@ -12896,7 +12897,7 @@ const EJERCICIOS = [
   {
     "id": 627,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta IN",
     "titulo": "Héroes en la capital",
     "enunciado": "Usando una subconsulta con IN, muestra el <code>alias</code> de los héroes cuyas agencias están en 'Tokio'.",
@@ -12918,7 +12919,7 @@ const EJERCICIOS = [
   {
     "id": 628,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "3 JOINs",
     "titulo": "El reporte completo",
     "enunciado": "Muestra el <code>alias</code> del héroe, la <code>descripcion</code> de la misión y los <code>daños_colaterales_euros</code> uniendo Heroes, Misiones y Registro_Misiones.",
@@ -12940,7 +12941,7 @@ const EJERCICIOS = [
   {
     "id": 629,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "3 JOINs + SUM",
     "titulo": "Daños totales por agencia",
     "enunciado": "Muestra el <code>nombre_agencia</code> y la <b>suma</b> de todos los daños colaterales de todos sus héroes.",
@@ -12962,7 +12963,7 @@ const EJERCICIOS = [
   {
     "id": 630,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "3 JOINs + HAVING",
     "titulo": "Agencias destructivas",
     "enunciado": "Como en el ejercicio anterior, muestra el <code>nombre_agencia</code> y la suma de daños, pero SOLO de aquellas que sumen más de 8000 euros.",
@@ -12984,7 +12985,7 @@ const EJERCICIOS = [
   {
     "id": 631,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta en WHERE + JOIN",
     "titulo": "El héroe más torpe",
     "enunciado": "Muestra el <code>alias</code> del héroe que ha causado el daño máximo registrado en una sola misión. (Combina subconsulta con JOIN).",
@@ -13006,7 +13007,7 @@ const EJERCICIOS = [
   {
     "id": 632,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "JOIN Múltiple + ORDER + LIMIT",
     "titulo": "Top destructores",
     "enunciado": "Muestra el <code>alias</code> del héroe y la suma total de sus daños, ordenados de mayor a menor y limitando a los 2 primeros.",
@@ -13028,7 +13029,7 @@ const EJERCICIOS = [
   {
     "id": 633,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta NOT IN",
     "titulo": "Héroes pacifistas",
     "enunciado": "Usando NOT IN, muestra el <code>alias</code> de los héroes que NO tienen ningún registro de misiones (no han causado daños).",
@@ -13050,7 +13051,7 @@ const EJERCICIOS = [
   {
     "id": 634,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "JOIN + Agregación Compuesta",
     "titulo": "Niveles de amenaza y daños",
     "enunciado": "Muestra el <code>nivel_amenaza</code> y la suma de daños de todas las misiones de ese nivel.",
@@ -13072,7 +13073,7 @@ const EJERCICIOS = [
   {
     "id": 635,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "JOINs y Multiples WHERE",
     "titulo": "Ataques de Demonio",
     "enunciado": "Muestra el <code>alias</code> de los héroes que participaron en misiones cuyo <code>nivel_amenaza</code> sea 'Nivel Demonio'.",
@@ -13094,7 +13095,7 @@ const EJERCICIOS = [
   {
     "id": 636,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Correlacionada Básico",
     "titulo": "Héroes sobre la media",
     "enunciado": "Muestra todos los datos de <code>Registro_Misiones</code> donde los daños de ese registro superen la media total de daños, usando una subconsulta.",
@@ -13116,7 +13117,7 @@ const EJERCICIOS = [
   {
     "id": 637,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Auto-JOIN",
     "titulo": "Comparando héroes",
     "enunciado": "Encuentra pares de héroes (sus <code>alias</code>) que pertenezcan a la misma agencia (id_agencia).",
@@ -13138,7 +13139,7 @@ const EJERCICIOS = [
   {
     "id": 638,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Contar distintos en JOIN",
     "titulo": "Ciudades protegidas",
     "enunciado": "Muestra la <code>descripcion</code> de la misión y cuántas <b>ciudades distintas</b> se han visto involucradas a través de las agencias de los héroes que participaron.",
@@ -13160,7 +13161,7 @@ const EJERCICIOS = [
   {
     "id": 639,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta en FROM",
     "titulo": "Promedio de totales",
     "enunciado": "Calcula la suma de daños por héroe en una subconsulta y luego obtén el promedio (AVG) de esas sumas.",
@@ -13512,7 +13513,7 @@ const EJERCICIOS = [
   {
     "id": 655,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT simple",
     "titulo": "Todos los alumnos",
     "enunciado": "Muestra <b>todos</b> los datos de todos los estudiantes de la tabla <code>Alumnos</code>.",
@@ -13534,7 +13535,7 @@ const EJERCICIOS = [
   {
     "id": 656,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT columnas",
     "titulo": "Nombres de asignaturas",
     "enunciado": "Muestra solo el <code>nombre_asig</code> y el <code>profesor</code> de todas las <code>Asignaturas</code>.",
@@ -13556,7 +13557,7 @@ const EJERCICIOS = [
   {
     "id": 657,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE",
     "titulo": "Alumnos de 5º",
     "enunciado": "Muestra los nombres de los <code>Alumnos</code> que están en el <code>curso</code> 5.",
@@ -13578,7 +13579,7 @@ const EJERCICIOS = [
   {
     "id": 658,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE con texto",
     "titulo": "El profesor de Defensa",
     "enunciado": "Muestra el nombre de la asignatura (<code>nombre_asig</code>) que imparte el profesor 'Lupin'.",
@@ -13600,7 +13601,7 @@ const EJERCICIOS = [
   {
     "id": 659,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE mayor/menor",
     "titulo": "Notas altas",
     "enunciado": "Muestra el <code>id_alumno</code> y <code>nota_timos</code> de las matrículas cuya nota sea <b>mayor o igual a 8</b>.",
@@ -13622,7 +13623,7 @@ const EJERCICIOS = [
   {
     "id": 660,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "AND",
     "titulo": "Filtro múltiple",
     "enunciado": "Muestra los <code>Alumnos</code> que están en <code>curso</code> 5 <b>y</b> pertenecen a la casa con <code>id_casa</code> 1.",
@@ -13644,7 +13645,7 @@ const EJERCICIOS = [
   {
     "id": 661,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "OR",
     "titulo": "Varias opciones",
     "enunciado": "Muestra las <code>Asignaturas</code> impartidas por 'Snape' <b>o</b> 'McGonagall'.",
@@ -13666,7 +13667,7 @@ const EJERCICIOS = [
   {
     "id": 662,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "IN",
     "titulo": "Lista de valores",
     "enunciado": "Muestra los alumnos cuyo <code>curso</code> sea 1, 3 o 5 utilizando la cláusula <b>IN</b>.",
@@ -13688,7 +13689,7 @@ const EJERCICIOS = [
   {
     "id": 663,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "BETWEEN",
     "titulo": "Rangos",
     "enunciado": "Muestra las matrículas cuya <code>nota_timos</code> esté <b>entre 5 y 8</b> (ambos incluidos).",
@@ -13710,7 +13711,7 @@ const EJERCICIOS = [
   {
     "id": 664,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LIKE",
     "titulo": "Patrones de texto",
     "enunciado": "Muestra los <code>Alumnos</code> cuyo <code>nombre</code> <b>empiece por la letra 'H'</b>.",
@@ -13732,7 +13733,7 @@ const EJERCICIOS = [
   {
     "id": 665,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "ORDER BY",
     "titulo": "Ordenación simple",
     "enunciado": "Muestra el <code>nombre</code> de todos los alumnos ordenados <b>alfabéticamente</b>.",
@@ -13754,7 +13755,7 @@ const EJERCICIOS = [
   {
     "id": 666,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "ORDER BY DESC",
     "titulo": "Ordenación inversa",
     "enunciado": "Muestra todas las <code>Matriculas</code> ordenadas por <code>nota_timos</code> de <b>mayor a menor</b>.",
@@ -13776,7 +13777,7 @@ const EJERCICIOS = [
   {
     "id": 667,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LIMIT",
     "titulo": "Limitar resultados",
     "enunciado": "Muestra la matrícula con la <b>nota más alta</b> (solo el primer resultado al ordenar de mayor a menor).",
@@ -13798,7 +13799,7 @@ const EJERCICIOS = [
   {
     "id": 668,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "IS NULL",
     "titulo": "Buscar nulos",
     "enunciado": "Muestra los alumnos cuyo <code>id_casa</code> <b>no está asignado</b> (es NULL).",
@@ -13820,7 +13821,7 @@ const EJERCICIOS = [
   {
     "id": 669,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "DISTINCT",
     "titulo": "Valores únicos",
     "enunciado": "Muestra una lista de los <b>cursos distintos</b> que hay en la tabla de <code>Alumnos</code> (sin repetir).",
@@ -13842,7 +13843,7 @@ const EJERCICIOS = [
   {
     "id": 670,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "COUNT simple",
     "titulo": "Contar alumnos",
     "enunciado": "Muestra <b>cuántos alumnos</b> hay registrados en total. Llama a la columna <code>total_alumnos</code>.",
@@ -13864,7 +13865,7 @@ const EJERCICIOS = [
   {
     "id": 671,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "AVG",
     "titulo": "Nota media",
     "enunciado": "Muestra la <b>nota media</b> de todas las <code>nota_timos</code>. Renombra a <code>media_global</code>.",
@@ -13886,7 +13887,7 @@ const EJERCICIOS = [
   {
     "id": 672,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "MAX y MIN",
     "titulo": "Valores extremos",
     "enunciado": "Muestra la <b>nota más alta</b> y la <b>nota más baja</b> de <code>Matriculas</code> en una sola consulta.",
@@ -13908,7 +13909,7 @@ const EJERCICIOS = [
   {
     "id": 673,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY simple",
     "titulo": "Alumnos por curso",
     "enunciado": "Muestra el <code>curso</code> y <b>cuántos alumnos</b> hay en cada uno.",
@@ -13930,7 +13931,7 @@ const EJERCICIOS = [
   {
     "id": 674,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY con AVG",
     "titulo": "Media por asignatura",
     "enunciado": "Calcula la <b>nota media</b> (<code>nota_timos</code>) para cada <code>id_asignatura</code>.",
@@ -13952,7 +13953,7 @@ const EJERCICIOS = [
   {
     "id": 675,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "HAVING",
     "titulo": "Filtro de grupos",
     "enunciado": "Muestra el <code>id_asignatura</code> de aquellas asignaturas cuya <b>nota media sea mayor a 7</b>.",
@@ -13974,7 +13975,7 @@ const EJERCICIOS = [
   {
     "id": 676,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN",
     "titulo": "Alumno y su casa",
     "enunciado": "Une <code>Alumnos</code> y <code>Casas</code> para mostrar el <code>nombre</code> del alumno y el <code>nombre_casa</code>.",
@@ -13996,7 +13997,7 @@ const EJERCICIOS = [
   {
     "id": 677,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "JOIN con WHERE",
     "titulo": "Gryffindors",
     "enunciado": "Muestra los nombres de los <code>Alumnos</code> que están en 'Gryffindor' (usa JOIN con <code>Casas</code> y filtra por nombre_casa).",
@@ -14018,7 +14019,7 @@ const EJERCICIOS = [
   {
     "id": 678,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "Funciones de texto",
     "titulo": "Nombres en mayúsculas",
     "enunciado": "Muestra el <code>nombre</code> de los alumnos en <b>mayúsculas</b>. Renombra a <code>nombre_mayus</code>.",
@@ -14040,7 +14041,7 @@ const EJERCICIOS = [
   {
     "id": 679,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "LENGTH",
     "titulo": "Longitud de nombres",
     "enunciado": "Muestra el <code>nombre</code> de las asignaturas y su <b>longitud en caracteres</b>.",
@@ -14062,7 +14063,7 @@ const EJERCICIOS = [
   {
     "id": 680,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "CONCAT",
     "titulo": "Etiquetas",
     "enunciado": "Muestra el texto 'Alumno: [nombre]' para todos los estudiantes utilizando <code>CONCAT</code>.",
@@ -14084,7 +14085,7 @@ const EJERCICIOS = [
   {
     "id": 681,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "LEFT JOIN",
     "titulo": "Todos los alumnos",
     "enunciado": "Haz un <code>LEFT JOIN</code> entre <code>Alumnos</code> y <code>Casas</code>. Queremos ver a TODOS los alumnos y el <code>nombre_casa</code> (incluso si no tienen casa).",
@@ -14106,7 +14107,7 @@ const EJERCICIOS = [
   {
     "id": 682,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "ROUND",
     "titulo": "Redondear notas",
     "enunciado": "Muestra el <code>id_alumno</code> y la <code>nota_timos</code> <b>redondeada a 0 decimales</b> usando <code>ROUND()</code>.",
@@ -14128,7 +14129,7 @@ const EJERCICIOS = [
   {
     "id": 683,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY múltiple",
     "titulo": "Alumnos por curso y casa",
     "enunciado": "Muestra cuántos alumnos hay por <b>cada combinación</b> de <code>curso</code> y <code>id_casa</code>.",
@@ -14150,7 +14151,7 @@ const EJERCICIOS = [
   {
     "id": 684,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "Matemáticas en SELECT",
     "titulo": "Puntos extra",
     "enunciado": "Muestra el <code>id_alumno</code> y su <code>nota_timos</code> sumándole <b>1.5 puntos extra</b>.",
@@ -14172,7 +14173,7 @@ const EJERCICIOS = [
   {
     "id": 685,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Triple JOIN",
     "titulo": "Boletín de notas",
     "enunciado": "Muestra el <code>nombre</code> del alumno, <code>nombre_asig</code> y <code>nota_timos</code>. Debes unir <b>tres tablas</b>.",
@@ -14194,7 +14195,7 @@ const EJERCICIOS = [
   {
     "id": 686,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "JOIN con GROUP BY",
     "titulo": "Media por casa",
     "enunciado": "Muestra el <code>nombre_casa</code> y la <b>nota media</b> de los alumnos de esa casa. Unirás 3 tablas y agruparás.",
@@ -14216,7 +14217,7 @@ const EJERCICIOS = [
   {
     "id": 687,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta WHERE",
     "titulo": "Mejor nota global",
     "enunciado": "Muestra el <code>id_alumno</code> que ha obtenido la <b>nota máxima absoluta</b> en toda la escuela (usa una subconsulta en el WHERE).",
@@ -14238,7 +14239,7 @@ const EJERCICIOS = [
   {
     "id": 688,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta IN",
     "titulo": "Alumnos de pociones",
     "enunciado": "Muestra los nombres de los <code>Alumnos</code> matriculados en la asignatura 'Pociones' usando <b>subconsultas e IN</b> (sin JOIN).",
@@ -14260,7 +14261,7 @@ const EJERCICIOS = [
   {
     "id": 689,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "LEFT JOIN IS NULL",
     "titulo": "Alumnos sin matricular",
     "enunciado": "Muestra el <code>nombre</code> de los alumnos que <b>no están matriculados</b> en ninguna asignatura (utilizando LEFT JOIN).",
@@ -14282,7 +14283,7 @@ const EJERCICIOS = [
   {
     "id": 690,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "JOIN múltiple GROUP HAVING",
     "titulo": "Asignaturas exigentes",
     "enunciado": "Muestra el <code>nombre_asig</code> que tenga una <b>nota media inferior a 5</b> (suspensa) de todos los matriculados.",
@@ -14304,7 +14305,7 @@ const EJERCICIOS = [
   {
     "id": 691,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Correlacionada básica",
     "titulo": "Por encima de la media",
     "enunciado": "Muestra las matrículas (<code>id_alumno</code>, <code>id_asignatura</code>) donde la nota sea <b>mayor que la nota media global</b>.",
@@ -14326,7 +14327,7 @@ const EJERCICIOS = [
   {
     "id": 692,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Correlacionada compleja",
     "titulo": "El mejor de su casa",
     "enunciado": "Muestra el <code>nombre</code> del alumno que tiene <b>la nota más alta dentro de su propia casa</b>.",
@@ -14348,7 +14349,7 @@ const EJERCICIOS = [
   {
     "id": 693,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "CASE",
     "titulo": "Calificación textual",
     "enunciado": "Muestra el <code>id_alumno</code> y una nueva columna 'calificacion' que diga 'Aprobado' si <code>nota_timos >= 5</code> y 'Suspenso' en caso contrario.",
@@ -14370,7 +14371,7 @@ const EJERCICIOS = [
   {
     "id": 694,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "JOIN a la misma tabla",
     "titulo": "Compañeros de casa",
     "enunciado": "Muestra parejas de alumnos (sus nombres) que están en la <b>misma casa</b> (sin emparejar un alumno consigo mismo).",
@@ -14392,7 +14393,7 @@ const EJERCICIOS = [
   {
     "id": 695,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "UNION",
     "titulo": "Lista de nombres",
     "enunciado": "Crea una única lista con los nombres de <b>todos los alumnos y todos los profesores</b> (usa UNION).",
@@ -14414,7 +14415,7 @@ const EJERCICIOS = [
   {
     "id": 696,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "EXISTS",
     "titulo": "Asignaturas con alumnos",
     "enunciado": "Muestra el nombre de las asignaturas para las que <b>EXISTA</b> al menos una matrícula (usando EXISTS).",
@@ -14436,7 +14437,7 @@ const EJERCICIOS = [
   {
     "id": 697,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "NOT EXISTS",
     "titulo": "Alumnos sin matrícula",
     "enunciado": "Muestra el nombre de los alumnos para los que <b>NO EXISTA</b> ninguna matrícula (usando NOT EXISTS).",
@@ -14458,7 +14459,7 @@ const EJERCICIOS = [
   {
     "id": 698,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Múltiples JOIN con OR",
     "titulo": "Interacciones cruzadas",
     "enunciado": "Muestra nombres de alumnos que son de 'Slytherin' <b>o</b> están matriculados con 'Snape'.",
@@ -14480,7 +14481,7 @@ const EJERCICIOS = [
   {
     "id": 699,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "ALL",
     "titulo": "Mayor nota de todas",
     "enunciado": "Muestra el <code>id_alumno</code> de quien tenga una nota_timos <b>mayor o igual a TODAS</b> las demás notas usando >= ALL.",
@@ -14832,7 +14833,7 @@ const EJERCICIOS = [
   {
     "id": 715,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT *",
     "titulo": "Catálogo de Villanos",
     "enunciado": "Muestra <b>todos</b> los registros de la tabla <code>Villanos</code>.",
@@ -14854,7 +14855,7 @@ const EJERCICIOS = [
   {
     "id": 716,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT Columnas",
     "titulo": "Listado de diagnósticos",
     "enunciado": "Obtén solo el <b>alias</b> y el <b>diagnostico</b> de todos los <code>Villanos</code>.",
@@ -14876,7 +14877,7 @@ const EJERCICIOS = [
   {
     "id": 717,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE =",
     "titulo": "Los vigilantes nocturnos",
     "enunciado": "Lista los <code>Guardias</code> cuyo <b>turno</b> sea exactamente <b>'Noche'</b>.",
@@ -14898,7 +14899,7 @@ const EJERCICIOS = [
   {
     "id": 718,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE >",
     "titulo": "Extrema Seguridad",
     "enunciado": "Muestra las <code>Celdas</code> cuyo <b>nivel_seguridad</b> sea mayor que <b>3</b>.",
@@ -14920,7 +14921,7 @@ const EJERCICIOS = [
   {
     "id": 719,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "AND",
     "titulo": "Celda B3",
     "enunciado": "Busca las <code>Celdas</code> que sean del <b>bloque</b> 'B' <b>Y</b> tengan <b>nivel_seguridad</b> de 3.",
@@ -14942,7 +14943,7 @@ const EJERCICIOS = [
   {
     "id": 720,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "OR",
     "titulo": "Turnos Extremos",
     "enunciado": "Muestra los <code>Guardias</code> cuyo <b>turno</b> sea 'Noche' <b>O</b> 'Madrugada'.",
@@ -14964,7 +14965,7 @@ const EJERCICIOS = [
   {
     "id": 721,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "IN",
     "titulo": "Los más buscados",
     "enunciado": "Obtén los <code>Villanos</code> cuyo <b>alias</b> sea 'Joker', 'Dos Caras' o 'El Pingüino'.",
@@ -14986,7 +14987,7 @@ const EJERCICIOS = [
   {
     "id": 722,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "BETWEEN",
     "titulo": "Incidentes del Año",
     "enunciado": "Muestra los <code>Incidentes</code> cuya <b>fecha</b> esté entre el '2023-01-01' y el '2023-12-31'.",
@@ -15008,7 +15009,7 @@ const EJERCICIOS = [
   {
     "id": 723,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LIKE %",
     "titulo": "Búsqueda por inicial",
     "enunciado": "Encuentra los <code>Villanos</code> cuyo <b>alias</b> empiece por la letra <b>J</b>.",
@@ -15030,7 +15031,7 @@ const EJERCICIOS = [
   {
     "id": 724,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "IS NULL",
     "titulo": "Sin celda asignada",
     "enunciado": "Muestra los <code>Villanos</code> que <b>no tienen asignada una celda</b> (id_celda es nulo).",
@@ -15052,7 +15053,7 @@ const EJERCICIOS = [
   {
     "id": 725,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "IS NOT NULL",
     "titulo": "Con celda asignada",
     "enunciado": "Muestra los <code>Villanos</code> que <b>sí tienen</b> una celda asignada (id_celda no es nulo).",
@@ -15074,7 +15075,7 @@ const EJERCICIOS = [
   {
     "id": 726,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "ORDER BY",
     "titulo": "Guardias en Orden",
     "enunciado": "Lista todos los <code>Guardias</code> ordenados por su <b>nombre</b> en orden alfabético.",
@@ -15096,7 +15097,7 @@ const EJERCICIOS = [
   {
     "id": 727,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LIMIT",
     "titulo": "Las 2 Celdas Top",
     "enunciado": "Muestra las <b>2</b> <code>Celdas</code> con mayor <b>nivel_seguridad</b>.",
@@ -15118,7 +15119,7 @@ const EJERCICIOS = [
   {
     "id": 728,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "DISTINCT",
     "titulo": "Turnos Únicos",
     "enunciado": "Obtén una lista de los <b>turnos</b> únicos que existen en la tabla de <code>Guardias</code>.",
@@ -15140,7 +15141,7 @@ const EJERCICIOS = [
   {
     "id": 729,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Funciones Texto",
     "titulo": "Gritando los Alias",
     "enunciado": "Selecciona el <b>alias</b> de todos los <code>Villanos</code> y muéstralos en <b>MAYÚSCULAS</b>.",
@@ -15162,7 +15163,7 @@ const EJERCICIOS = [
   {
     "id": 730,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "COUNT",
     "titulo": "Población Reclusa",
     "enunciado": "Cuenta el <b>número total</b> de <code>Villanos</code> en Arkham.",
@@ -15184,7 +15185,7 @@ const EJERCICIOS = [
   {
     "id": 731,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "SUM",
     "titulo": "Seguridad Total",
     "enunciado": "Calcula la <b>suma total</b> del <b>nivel_seguridad</b> de todas las <code>Celdas</code>.",
@@ -15206,7 +15207,7 @@ const EJERCICIOS = [
   {
     "id": 732,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "AVG",
     "titulo": "Promedio de Peligro",
     "enunciado": "Calcula el <b>promedio</b> del <b>nivel_seguridad</b> de las <code>Celdas</code>.",
@@ -15228,7 +15229,7 @@ const EJERCICIOS = [
   {
     "id": 733,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "MAX",
     "titulo": "Nivel Máximo",
     "enunciado": "Encuentra el <b>nivel_seguridad máximo</b> entre todas las <code>Celdas</code>.",
@@ -15250,7 +15251,7 @@ const EJERCICIOS = [
   {
     "id": 734,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "MIN",
     "titulo": "El más débil",
     "enunciado": "Encuentra el <b>nivel_seguridad mínimo</b> que existe en las <code>Celdas</code>.",
@@ -15272,7 +15273,7 @@ const EJERCICIOS = [
   {
     "id": 735,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY",
     "titulo": "Reclusos por Celda",
     "enunciado": "Cuenta <b>cuántos villanos</b> hay agrupados por <b>id_celda</b>.",
@@ -15294,7 +15295,7 @@ const EJERCICIOS = [
   {
     "id": 736,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY WHERE",
     "titulo": "Incidentes del Villano 1",
     "enunciado": "Cuenta cuántos <code>Incidentes</code> hay por <b>id_guardia</b>, pero <b>solo</b> los del villano con <b>id_villano = 1</b>.",
@@ -15316,7 +15317,7 @@ const EJERCICIOS = [
   {
     "id": 737,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY HAVING",
     "titulo": "Turnos concurridos",
     "enunciado": "Muestra los <b>turnos</b> que tienen <b>más de 1 guardia</b> usando la tabla <code>Guardias</code>.",
@@ -15338,7 +15339,7 @@ const EJERCICIOS = [
   {
     "id": 738,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN",
     "titulo": "Relación Villano y Celda",
     "enunciado": "Muestra el <b>alias</b> de los villanos y el <b>bloque</b> de sus respectivas celdas.",
@@ -15360,7 +15361,7 @@ const EJERCICIOS = [
   {
     "id": 739,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN WHERE",
     "titulo": "Villanos en la Sección A",
     "enunciado": "Obtén el <b>alias</b> de los villanos que están alojados en el bloque <b>'A'</b>.",
@@ -15382,7 +15383,7 @@ const EJERCICIOS = [
   {
     "id": 740,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "LEFT JOIN",
     "titulo": "Todos los Villanos",
     "enunciado": "Muestra el <b>alias</b> de <b>todos</b> los villanos y el <b>bloque</b> de su celda (incluso si no tienen celda asignada, mostrando NULL).",
@@ -15404,7 +15405,7 @@ const EJERCICIOS = [
   {
     "id": 741,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "RIGHT JOIN",
     "titulo": "Todos los Guardias",
     "enunciado": "Muestra las <b>fechas</b> de incidentes y los <b>nombres</b> de los guardias implicados, asegurando que salgan todos los <code>Guardias</code> usando un RIGHT JOIN (desde Incidentes hacia Guardias).",
@@ -15426,7 +15427,7 @@ const EJERCICIOS = [
   {
     "id": 742,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "Funciones Matemáticas",
     "titulo": "Redondeando el Nivel",
     "enunciado": "Calcula el promedio del <b>nivel_seguridad</b> de las celdas y <b>redondéalo</b> a 1 decimal.",
@@ -15448,7 +15449,7 @@ const EJERCICIOS = [
   {
     "id": 743,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "Fechas",
     "titulo": "Años de Incidentes",
     "enunciado": "Extrae solamente el <b>año</b> de la <b>fecha</b> de cada uno de los <code>Incidentes</code>.",
@@ -15470,7 +15471,7 @@ const EJERCICIOS = [
   {
     "id": 744,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "CONCAT",
     "titulo": "Expedientes Combinados",
     "enunciado": "Crea una columna llamada <b>Ficha</b> uniendo el <b>alias</b> y el <b>diagnostico</b> de <code>Villanos</code> separados por un guion (-).",
@@ -15492,7 +15493,7 @@ const EJERCICIOS = [
   {
     "id": 745,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "LEFT JOIN IS NULL",
     "titulo": "Celdas Vacías",
     "enunciado": "Encuentra los <b>bloques</b> de las <code>Celdas</code> que <b>no tienen ningún villano</b> asignado.",
@@ -15514,7 +15515,7 @@ const EJERCICIOS = [
   {
     "id": 746,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "JOIN Múltiple",
     "titulo": "El Triángulo del Incidente",
     "enunciado": "Obtén la <b>descripcion</b> del incidente, el <b>alias</b> del villano involucrado y el <b>nombre</b> del guardia. Requiere unir las 3 tablas.",
@@ -15536,7 +15537,7 @@ const EJERCICIOS = [
   {
     "id": 747,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "JOIN de 4 Tablas",
     "titulo": "Reporte Global de Arkham",
     "enunciado": "Obtén la <b>fecha</b>, el <b>alias</b> del villano, su <b>bloque</b> de celda y el <b>nombre</b> del guardia del incidente, pero <b>solo</b> para el <b>turno 'Mañana'</b>.",
@@ -15558,7 +15559,7 @@ const EJERCICIOS = [
   {
     "id": 748,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "GROUP BY + HAVING + JOIN",
     "titulo": "Guardias Estresados",
     "enunciado": "Muestra el <b>nombre</b> de los <code>Guardias</code> y la <b>cantidad de incidentes</b> en los que están involucrados, <b>solo</b> aquellos con más de 2 incidentes.",
@@ -15580,7 +15581,7 @@ const EJERCICIOS = [
   {
     "id": 749,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta en WHERE",
     "titulo": "Villano de Máxima Seguridad",
     "enunciado": "Encuentra el <b>alias</b> del villano alojado en la celda con el <b>nivel de seguridad más alto</b>.",
@@ -15602,7 +15603,7 @@ const EJERCICIOS = [
   {
     "id": 750,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta con IN",
     "titulo": "Aislamiento Total",
     "enunciado": "Obtén la <b>descripcion</b> de los <code>Incidentes</code> protagonizados por villanos que estén en celdas con un <b>nivel_seguridad</b> de 5.",
@@ -15624,7 +15625,7 @@ const EJERCICIOS = [
   {
     "id": 751,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "CASE WHEN",
     "titulo": "Clasificador de Peligrosidad",
     "enunciado": "Lista los <b>bloques</b> y añade una columna <b>Gravedad</b>: Si el nivel_seguridad > 3 pon 'Peligro Alto', si no, pon 'Normal'.",
@@ -15646,7 +15647,7 @@ const EJERCICIOS = [
   {
     "id": 752,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "UNION",
     "titulo": "Censo del Asilo",
     "enunciado": "Obtén una lista combinada que contenga los <b>alias</b> de todos los <code>Villanos</code> y los <b>nombres</b> de los <code>Guardias</code> en una sola columna llamada 'Personajes'.",
@@ -15668,7 +15669,7 @@ const EJERCICIOS = [
   {
     "id": 753,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta en SELECT",
     "titulo": "Proporción de Crisis",
     "enunciado": "Muestra el <b>nombre</b> de los guardias y una columna calculada que diga el número <b>total de incidentes</b> en toda la prisión (usando un SELECT interno).",
@@ -15690,7 +15691,7 @@ const EJERCICIOS = [
   {
     "id": 754,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "NOT IN Subconsulta",
     "titulo": "Prisioneros Ejemplares",
     "enunciado": "Usa una subconsulta con <b>NOT IN</b> para encontrar los <b>alias</b> de <code>Villanos</code> que no aparecen en la tabla de <code>Incidentes</code>.",
@@ -15712,7 +15713,7 @@ const EJERCICIOS = [
   {
     "id": 755,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "EXISTS",
     "titulo": "Guardias en Acción",
     "enunciado": "Encuentra los <b>nombres</b> de guardias para los cuales <b>existe</b> al menos un incidente registrado usando la cláusula EXISTS.",
@@ -15734,7 +15735,7 @@ const EJERCICIOS = [
   {
     "id": 756,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Consulta Correlacionada",
     "titulo": "El Último Desastre",
     "enunciado": "Encuentra los villanos y la fecha de su incidente más reciente (comparando la fecha con el MAX(fecha) para ese mismo villano).",
@@ -15756,7 +15757,7 @@ const EJERCICIOS = [
   {
     "id": 757,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "GROUP_CONCAT",
     "titulo": "Lista de Peligrosos",
     "enunciado": "Para cada <b>bloque</b> de celda, muestra todos los <b>alias</b> de los villanos ahí alojados, separados por coma.",
@@ -15778,7 +15779,7 @@ const EJERCICIOS = [
   {
     "id": 758,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Self JOIN",
     "titulo": "Compañeros de Turno",
     "enunciado": "Busca parejas de <code>Guardias</code> (nombre1, nombre2) que trabajan en el <b>mismo turno</b>. Usa un Self JOIN para evitar cruzar al guardia consigo mismo.",
@@ -15800,7 +15801,7 @@ const EJERCICIOS = [
   {
     "id": 759,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "JOIN Múltiple con COUNT DISTINCT",
     "titulo": "Red de Confrontaciones",
     "enunciado": "Para cada <b>alias</b> de villano, cuenta con cuántos guardias <b>distintos</b> ha tenido incidentes.",
@@ -16152,7 +16153,7 @@ const EJERCICIOS = [
   {
     "id": 775,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT",
     "titulo": "Todos los hechizos",
     "enunciado": "Muestra toda la información de la tabla <code>Hechizos</code>.",
@@ -16174,7 +16175,7 @@ const EJERCICIOS = [
   {
     "id": 776,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "SELECT",
     "titulo": "Columnas específicas",
     "enunciado": "Muestra únicamente el <b>nombre</b> y el <b>nivel</b> de todos los <code>Personajes</code>.",
@@ -16196,7 +16197,7 @@ const EJERCICIOS = [
   {
     "id": 777,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE",
     "titulo": "Hechizos nivel 2",
     "enunciado": "Muestra todos los datos de los <code>Hechizos</code> que sean exactamente de nivel_hechizo 2.",
@@ -16218,7 +16219,7 @@ const EJERCICIOS = [
   {
     "id": 778,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "WHERE",
     "titulo": "Personajes nivel alto",
     "enunciado": "Muestra el nombre de los <code>Personajes</code> que tengan un nivel estrictamente mayor que 4.",
@@ -16240,7 +16241,7 @@ const EJERCICIOS = [
   {
     "id": 779,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "AND",
     "titulo": "Magia evocadora potente",
     "enunciado": "Muestra los <code>Hechizos</code> que sean de la escuela 'Evocación' <b>Y</b> de nivel_hechizo 3.",
@@ -16262,7 +16263,7 @@ const EJERCICIOS = [
   {
     "id": 780,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "OR",
     "titulo": "Dados de golpe grandes",
     "enunciado": "Muestra las <code>Clases</code> cuyo dado_golpe sea 'd12' <b>O</b> 'd8'.",
@@ -16284,7 +16285,7 @@ const EJERCICIOS = [
   {
     "id": 781,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "IN",
     "titulo": "Escuelas específicas",
     "enunciado": "Muestra los <code>Hechizos</code> cuya escuela esté en la lista ('Evocación', 'Ilusión').",
@@ -16306,7 +16307,7 @@ const EJERCICIOS = [
   {
     "id": 782,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "BETWEEN",
     "titulo": "Niveles intermedios",
     "enunciado": "Muestra los <code>Personajes</code> cuyo nivel esté entre 4 y 5 (ambos inclusive).",
@@ -16328,7 +16329,7 @@ const EJERCICIOS = [
   {
     "id": 783,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LIKE",
     "titulo": "Nombres con letra",
     "enunciado": "Muestra los <code>Hechizos</code> cuyo nombre empiece por la letra 'B'.",
@@ -16350,7 +16351,7 @@ const EJERCICIOS = [
   {
     "id": 784,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "ORDER BY",
     "titulo": "Ordenando por nivel",
     "enunciado": "Muestra todos los <code>Personajes</code> ordenados por su nivel de forma <b>descendente</b>.",
@@ -16372,7 +16373,7 @@ const EJERCICIOS = [
   {
     "id": 785,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LIMIT",
     "titulo": "Top 2",
     "enunciado": "Obtén los 2 <code>Personajes</code> con mayor nivel (ordénalos desc y limita a 2).",
@@ -16394,7 +16395,7 @@ const EJERCICIOS = [
   {
     "id": 786,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "DISTINCT",
     "titulo": "Escuelas distintas",
     "enunciado": "Muestra los valores únicos de la columna <code>escuela</code> en la tabla <code>Hechizos</code>.",
@@ -16416,7 +16417,7 @@ const EJERCICIOS = [
   {
     "id": 787,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "Alias AS",
     "titulo": "Renombrar en resultado",
     "enunciado": "Muestra el <code>nombre</code> de la tabla <code>Hechizos</code> bajo el alias <code>nombre_hechizo</code>.",
@@ -16438,7 +16439,7 @@ const EJERCICIOS = [
   {
     "id": 788,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "LENGTH",
     "titulo": "Nombres largos",
     "enunciado": "Muestra los <code>Hechizos</code> cuya longitud de <code>nombre</code> sea mayor a 12 caracteres.",
@@ -16460,7 +16461,7 @@ const EJERCICIOS = [
   {
     "id": 789,
     "bloque_id": 2,
-    "grupo": "Consultas Básicas",
+    "grupo": "DML Básico",
     "tema": "UPPER",
     "titulo": "Mayúsculas",
     "enunciado": "Muestra el <code>nombre</code> de todas las <code>Clases</code> convertido a <b>MAYÚSCULAS</b>.",
@@ -16482,7 +16483,7 @@ const EJERCICIOS = [
   {
     "id": 790,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "COUNT",
     "titulo": "Total de hechizos",
     "enunciado": "Cuenta el número total de registros en la tabla <code>Hechizos</code> usando <code>COUNT</code>.",
@@ -16504,7 +16505,7 @@ const EJERCICIOS = [
   {
     "id": 791,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "SUM",
     "titulo": "Suma de niveles",
     "enunciado": "Suma todos los valores de la columna <code>nivel</code> de la tabla <code>Personajes</code>.",
@@ -16526,7 +16527,7 @@ const EJERCICIOS = [
   {
     "id": 792,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "AVG",
     "titulo": "Media de nivel",
     "enunciado": "Calcula el promedio (media) de <code>nivel_hechizo</code> de todos los <code>Hechizos</code>.",
@@ -16548,7 +16549,7 @@ const EJERCICIOS = [
   {
     "id": 793,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "MAX / MIN",
     "titulo": "Personaje más alto",
     "enunciado": "Obtén el valor máximo de la columna <code>nivel</code> en la tabla <code>Personajes</code>.",
@@ -16570,7 +16571,7 @@ const EJERCICIOS = [
   {
     "id": 794,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY",
     "titulo": "Personajes por id_clase",
     "enunciado": "Cuenta cuántos <code>Personajes</code> hay por cada <code>id_clase</code>. Muestra <code>id_clase</code> y el conteo.",
@@ -16592,7 +16593,7 @@ const EJERCICIOS = [
   {
     "id": 795,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "GROUP BY",
     "titulo": "Hechizos por escuela",
     "enunciado": "Muestra cada <code>escuela</code> de la tabla <code>Hechizos</code> y cuántos hechizos pertenecen a ella.",
@@ -16614,7 +16615,7 @@ const EJERCICIOS = [
   {
     "id": 796,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "HAVING",
     "titulo": "Escuelas prolíficas",
     "enunciado": "Muestra las escuelas de <code>Hechizos</code> que tengan <b>más de 1</b> hechizo en la base de datos.",
@@ -16636,7 +16637,7 @@ const EJERCICIOS = [
   {
     "id": 797,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN",
     "titulo": "Personaje y Clase",
     "enunciado": "Usa un <b>INNER JOIN</b> para mostrar el nombre del personaje y el nombre de su clase.",
@@ -16658,7 +16659,7 @@ const EJERCICIOS = [
   {
     "id": 798,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "INNER JOIN",
     "titulo": "El libro de hechizos",
     "enunciado": "Muestra el nombre del personaje y el id del hechizo que conoce haciendo JOIN entre <code>Personajes</code> y <code>Libro_Hechizos</code>.",
@@ -16680,7 +16681,7 @@ const EJERCICIOS = [
   {
     "id": 799,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "LEFT JOIN",
     "titulo": "Todas las clases",
     "enunciado": "Muestra <b>todas</b> las <code>Clases</code> y el nombre de sus personajes asignados (si los hay), usando <b>LEFT JOIN</b>.",
@@ -16702,7 +16703,7 @@ const EJERCICIOS = [
   {
     "id": 800,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "JOIN + GROUP BY",
     "titulo": "Suma niveles hechizo por Pj",
     "enunciado": "Muestra el <code>id_personaje</code> y la <b>suma de niveles de los hechizos</b> que conoce, agrupando por personaje. (Une Libro_Hechizos y Hechizos).",
@@ -16724,7 +16725,7 @@ const EJERCICIOS = [
   {
     "id": 801,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "JOIN + AVG",
     "titulo": "Media nivel por clase",
     "enunciado": "Muestra el nombre de la <code>Clase</code> y la media de nivel de sus personajes. Agrupa por el nombre de la clase.",
@@ -16746,7 +16747,7 @@ const EJERCICIOS = [
   {
     "id": 802,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "COUNT DISTINCT",
     "titulo": "Escuelas distintas conocidas",
     "enunciado": "Muestra el <code>id_personaje</code> y cuántas escuelas de magia <b>distintas</b> conoce (Cuenta escuelas distintas de sus hechizos conocidos).",
@@ -16768,7 +16769,7 @@ const EJERCICIOS = [
   {
     "id": 803,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "JOIN + WHERE",
     "titulo": "Filtro tras el JOIN",
     "enunciado": "Muestra el <code>id_personaje</code> y el nombre del hechizo, pero <b>solo</b> para los hechizos de la escuela 'Evocación'.",
@@ -16790,7 +16791,7 @@ const EJERCICIOS = [
   {
     "id": 804,
     "bloque_id": 3,
-    "grupo": "Consultas Avanzadas",
+    "grupo": "DML Medio",
     "tema": "ORDER BY agregado",
     "titulo": "El más estudioso",
     "enunciado": "Muestra el <code>id_personaje</code> y la cantidad de hechizos que conoce, ordenado por cantidad de hechizos de forma descendente.",
@@ -16812,7 +16813,7 @@ const EJERCICIOS = [
   {
     "id": 805,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "IS NULL",
     "titulo": "Clases vacías",
     "enunciado": "Usa un <b>LEFT JOIN</b> para encontrar el nombre de las <code>Clases</code> que <b>no tienen</b> ningún personaje asociado (IS NULL en el lado derecho).",
@@ -16834,7 +16835,7 @@ const EJERCICIOS = [
   {
     "id": 806,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta WHERE =",
     "titulo": "El mejor aventurero",
     "enunciado": "Muestra los nombres de los <code>Personajes</code> que tengan el nivel <b>máximo</b> usando una subconsulta.",
@@ -16856,7 +16857,7 @@ const EJERCICIOS = [
   {
     "id": 807,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta IN",
     "titulo": "Clases de veteranos",
     "enunciado": "Muestra el nombre de las <code>Clases</code> cuyo <code>id_clase</code> pertenezca a personajes con nivel > 4, usando una subconsulta con IN.",
@@ -16878,7 +16879,7 @@ const EJERCICIOS = [
   {
     "id": 808,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta NOT IN",
     "titulo": "Hechizos olvidados",
     "enunciado": "Muestra el nombre de los <code>Hechizos</code> cuyo id_hechizo <b>no esté</b> en la tabla <code>Libro_Hechizos</code> (usando NOT IN).",
@@ -16900,7 +16901,7 @@ const EJERCICIOS = [
   {
     "id": 809,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "JOIN 3 Tablas",
     "titulo": "Hechizos de Gales",
     "enunciado": "Muestra el <b>nombre del personaje</b> y el <b>nombre del hechizo</b> uniendo las 3 tablas implicadas (Personajes, Libro_Hechizos, Hechizos).",
@@ -16922,7 +16923,7 @@ const EJERCICIOS = [
   {
     "id": 810,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "EXISTS",
     "titulo": "Clases en uso",
     "enunciado": "Muestra el nombre de las <code>Clases</code> para las cuales <b>existe</b> al menos un personaje asignado a ella (usa EXISTS).",
@@ -16944,7 +16945,7 @@ const EJERCICIOS = [
   {
     "id": 811,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "NOT EXISTS",
     "titulo": "Hechizos sin dueño",
     "enunciado": "Muestra el nombre de los <code>Hechizos</code> para los que <b>NO existe</b> un registro en Libro_Hechizos (usa NOT EXISTS).",
@@ -16966,7 +16967,7 @@ const EJERCICIOS = [
   {
     "id": 812,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "HAVING y JOIN",
     "titulo": "Maestros del fuego",
     "enunciado": "Muestra el nombre del personaje y cuántos hechizos de 'Evocación' conoce, pero <b>solo</b> si conoce más de 1. (Usa JOIN, WHERE, GROUP BY, HAVING).",
@@ -16988,7 +16989,7 @@ const EJERCICIOS = [
   {
     "id": 813,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "JOIN Múltiple",
     "titulo": "Info completa",
     "enunciado": "Muestra el nombre del personaje, su clase (Clases.nombre), y el nombre de los hechizos que conoce (4 tablas lógicas, 3 joins).",
@@ -17010,7 +17011,7 @@ const EJERCICIOS = [
   {
     "id": 814,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "MAX + JOIN",
     "titulo": "Mejor hechizo de c/u",
     "enunciado": "Muestra el nombre de cada <code>Personaje</code> y el nivel_hechizo máximo de los hechizos que conoce. Agrupa por el nombre del personaje.",
@@ -17032,7 +17033,7 @@ const EJERCICIOS = [
   {
     "id": 815,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "COUNT con LEFT JOIN",
     "titulo": "Censo absoluto",
     "enunciado": "Muestra el nombre de <b>todas</b> las <code>Clases</code> y cuántos personajes pertenecen a cada una (incluso 0).",
@@ -17054,7 +17055,7 @@ const EJERCICIOS = [
   {
     "id": 816,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "WHERE Multiple JOIN",
     "titulo": "Magos poderosos",
     "enunciado": "Muestra el nombre del hechizo conocido por los personajes que sean de la clase 'Mago' (buscando por el nombre 'Mago' en Clases).",
@@ -17076,7 +17077,7 @@ const EJERCICIOS = [
   {
     "id": 817,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta FROM",
     "titulo": "Tabla derivada",
     "enunciado": "Obtén la media del número de hechizos por personaje. Primero, en el FROM, cuenta cuántos hechizos tiene cada uno (usa alias 'Conteo'). Luego haz el AVG.",
@@ -17098,7 +17099,7 @@ const EJERCICIOS = [
   {
     "id": 818,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Subconsulta SELECT",
     "titulo": "Porcentaje/Total",
     "enunciado": "Muestra el nombre del personaje y, como segunda columna, el nivel máximo de CUALQUIER personaje en la BD (subconsulta en el SELECT).",
@@ -17120,7 +17121,7 @@ const EJERCICIOS = [
   {
     "id": 819,
     "bloque_id": 4,
-    "grupo": "Consultas Difíciles",
+    "grupo": "DML Difícil",
     "tema": "Combinación Total",
     "titulo": "Boss Final",
     "enunciado": "Muestra el nombre de <b>todas</b> las <code>Clases</code> y la media de nivel de sus personajes, pero solo para aquellas clases cuya media sea mayor a 2, ordenado descendentemente.",
@@ -17136,6 +17137,3966 @@ const EJERCICIOS = [
       {
         "enunciado": "Muestra el nombre de todos los Personajes y la cantidad de hechizos, solo si es mayor a 0, ordenado descendentemente.",
         "query_solucion": "SELECT Personajes.nombre, COUNT(Libro_Hechizos.id_hechizo) FROM Personajes LEFT JOIN Libro_Hechizos ON Personajes.id_personaje = Libro_Hechizos.id_personaje GROUP BY Personajes.nombre HAVING COUNT(Libro_Hechizos.id_hechizo) > 0 ORDER BY COUNT(Libro_Hechizos.id_hechizo) DESC;"
+      }
+    ]
+  },
+  {
+    "id": 820,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Gestión de usuarios (CREATE USER)",
+    "titulo": "Crear cuenta de usuario en El Arepazo",
+    "enunciado": "Crea una cuenta de usuario en MariaDB llamada <code>'camarero_local'@'localhost'</code> autenticada con la contraseña exacta <code>'ArepaSegura2025!'</code>.",
+    "bd": "arepazo",
+    "query_solucion": "CREATE USER 'camarero_local'@'localhost' IDENTIFIED BY 'ArepaSegura2025!';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis CREATE USER 'usuario'@'host' IDENTIFIED BY 'contraseña'; respetando exactamente las comillas simples y mayúsculas de la clave.",
+    "variaciones": [
+      {
+        "enunciado": "Crea una cuenta de usuario local llamada <code>'script_backup'@'localhost'</code> con la contraseña <code>'BackupLocal#99'</code>.",
+        "query_solucion": "CREATE USER 'script_backup'@'localhost' IDENTIFIED BY 'BackupLocal#99';"
+      },
+      {
+        "enunciado": "Crea una cuenta llamada <code>'cocina_red'@'192.168.1.%'</code> identificada con la contraseña <code>'CocinaPass*42'</code>.",
+        "query_solucion": "CREATE USER 'cocina_red'@'192.168.1.%' IDENTIFIED BY 'CocinaPass*42';"
+      }
+    ]
+  },
+  {
+    "id": 821,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Seguridad de cuentas (ALTER USER)",
+    "titulo": "Exigir conexión cifrada TLS/SSL a admin_tienda",
+    "enunciado": "Modifica la cuenta existente <code>'admin_tienda'@'192.168.1.%'</code> para exigir obligatoriamente conexión cifrada mediante <b>SSL</b>.",
+    "bd": "arepazo",
+    "query_solucion": "ALTER USER 'admin_tienda'@'192.168.1.%' REQUIRE SSL;",
+    "puntos": 10,
+    "pista": "Para modificar atributos de una cuenta existente se emplea ALTER USER 'usuario'@'host' REQUIRE SSL;",
+    "variaciones": [
+      {
+        "enunciado": "Cambia la contraseña de la cuenta <code>'camarero1'@'%'</code> por <code>'ClaveFuerte2025!'</code>.",
+        "query_solucion": "ALTER USER 'camarero1'@'%' IDENTIFIED BY 'ClaveFuerte2025!';"
+      },
+      {
+        "enunciado": "Bloquea temporalmente la cuenta <code>'cajero_web'@'192.168.1.%'</code> impidiendo que pueda iniciar sesión.",
+        "query_solucion": "ALTER USER 'cajero_web'@'192.168.1.%' ACCOUNT LOCK;"
+      }
+    ]
+  },
+  {
+    "id": 822,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Baja y mantenimiento de cuentas (DROP / RENAME USER)",
+    "titulo": "Eliminar cuenta dada de baja (empleado_baja)",
+    "enunciado": "Siguiendo las normas de seguridad en producción, elimina definitivamente la cuenta <code>'empleado_baja'@'%'</code> evitando que se produzca un error si dicha cuenta ya no existe.",
+    "bd": "arepazo",
+    "query_solucion": "DROP USER IF EXISTS 'empleado_baja'@'%';",
+    "puntos": 10,
+    "pista": "Utiliza DROP USER IF EXISTS 'usuario'@'host'; para borrar la cuenta de forma segura.",
+    "variaciones": [
+      {
+        "enunciado": "Renombra la cuenta <code>'camarero1'@'%'</code> para que pase a llamarse <code>'camarero_principal'@'%'</code> manteniendo sus privilegios.",
+        "query_solucion": "RENAME USER 'camarero1'@'%' TO 'camarero_principal'@'%';"
+      },
+      {
+        "enunciado": "Fuerza la caducidad inmediata de la contraseña de la cuenta <code>'becario_temp'@'%'</code> en su próximo inicio de sesión.",
+        "query_solucion": "ALTER USER 'becario_temp'@'%' PASSWORD EXPIRE;"
+      }
+    ]
+  },
+  {
+    "id": 823,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Base de Datos (GRANT ON bd.*)",
+    "titulo": "Conceder SELECT e INSERT sobre toda la BD arepazo",
+    "enunciado": "Aplica el principio de mínimo privilegio concediendo únicamente los permisos <b>SELECT</b> e <b>INSERT</b> sobre todas las tablas de la base de datos <code>arepazo</code> a la cuenta <code>'gestor_arepazo'@'192.168.1.%'</code>.",
+    "bd": "arepazo",
+    "query_solucion": "GRANT SELECT, INSERT ON arepazo.* TO 'gestor_arepazo'@'192.168.1.%';",
+    "puntos": 10,
+    "pista": "El alcance de base de datos completa se indica con ON arepazo.* TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Concede solo el privilegio de lectura <b>SELECT</b> sobre toda la base de datos <code>arepazo</code> a <code>'recepcion'@'%'</code>.",
+        "query_solucion": "GRANT SELECT ON arepazo.* TO 'recepcion'@'%';"
+      },
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre toda la base de datos <code>arepazo</code> a <code>'gestor_arepazo'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT, UPDATE ON arepazo.* TO 'gestor_arepazo'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 824,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Tabla (GRANT ON bd.tabla)",
+    "titulo": "Conceder permisos sobre la tabla Pedidos",
+    "enunciado": "Concede los privilegios <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la tabla <code>arepazo.Pedidos</code> al usuario <code>'cocina'@'%'</code>.",
+    "bd": "arepazo",
+    "query_solucion": "GRANT SELECT, UPDATE ON arepazo.Pedidos TO 'cocina'@'%';",
+    "puntos": 10,
+    "pista": "Para restringir permisos a una sola tabla utiliza ON arepazo.Pedidos.",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> únicamente sobre la tabla <code>arepazo.Platos</code> al usuario <code>'cocina'@'%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON arepazo.Platos TO 'cocina'@'%';"
+      },
+      {
+        "enunciado": "Concede el permiso DDL <b>INDEX</b> y lectura <b>SELECT</b> sobre la tabla <code>arepazo.Pedidos</code> al usuario <code>'gestor_arepazo'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INDEX ON arepazo.Pedidos TO 'gestor_arepazo'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 825,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Columna (GRANT SELECT (cols))",
+    "titulo": "Acceso granular por columnas en Clientes",
+    "enunciado": "Concede permiso de lectura <b>SELECT</b> únicamente sobre las columnas <b>cliente_id</b>, <b>nombre</b>, <b>email</b> de la tabla <code>arepazo.Clientes</code> a la cuenta <code>'recepcion'@'%'</code> para evitar que acceda al resto de campos.",
+    "bd": "arepazo",
+    "query_solucion": "GRANT SELECT (cliente_id, nombre, email) ON arepazo.Clientes TO 'recepcion'@'%';",
+    "puntos": 10,
+    "pista": "Indica las columnas entre paréntesis justo después de SELECT: GRANT SELECT (cliente_id, nombre, email) ON arepazo.Clientes TO ...",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> solo sobre las columnas <b>plato_id</b>, <b>nombre_plato</b>, <b>precio_venta</b> de la tabla <code>arepazo.Platos</code> a <code>'recepcion'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (plato_id, nombre_plato, precio_venta) ON arepazo.Platos TO 'recepcion'@'%';"
+      },
+      {
+        "enunciado": "Concede <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la columna <b>estado</b> de la tabla <code>arepazo.Pedidos</code> a <code>'cocina'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (estado), UPDATE (estado) ON arepazo.Pedidos TO 'cocina'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 826,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Delegación de privilegios (WITH GRANT OPTION)",
+    "titulo": "Conceder permisos delegables sobre Platos",
+    "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre la tabla <code>arepazo.Platos</code> al usuario <code>'encargado'@'192.168.1.%'</code>, permitiéndole además delegar esos mismos permisos a otros usuarios.",
+    "bd": "arepazo",
+    "query_solucion": "GRANT SELECT, INSERT, UPDATE ON arepazo.Platos TO 'encargado'@'192.168.1.%' WITH GRANT OPTION;",
+    "puntos": 10,
+    "pista": "Para permitir que un usuario delegue sus privilegios a otros se añade WITH GRANT OPTION al final del GRANT.",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> sobre toda la base de datos <code>arepazo</code> a <code>'encargado'@'192.168.1.%'</code> con capacidad de delegación.",
+        "query_solucion": "GRANT SELECT ON arepazo.* TO 'encargado'@'192.168.1.%' WITH GRANT OPTION;"
+      },
+      {
+        "enunciado": "Revoca únicamente la capacidad de delegación (<b>GRANT OPTION</b>) sobre <code>arepazo.*</code> al usuario <code>'encargado'@'192.168.1.%'</code>.",
+        "query_solucion": "REVOKE GRANT OPTION ON arepazo.* FROM 'encargado'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 827,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Privilegios administrativos globales (ON *.*)",
+    "titulo": "Permisos de monitorización global para monitor_arepazo",
+    "enunciado": "Concede los privilegios administrativos <b>RELOAD</b> y <b>PROCESS</b> a nivel global del servidor (<code>*.*</code>) a la cuenta local <code>'monitor_arepazo'@'localhost'</code>.",
+    "bd": "arepazo",
+    "query_solucion": "GRANT RELOAD, PROCESS ON *.* TO 'monitor_arepazo'@'localhost';",
+    "puntos": 10,
+    "pista": "Los privilegios administrativos globales siempre se otorgan con la cláusula ON *.*.",
+    "variaciones": [
+      {
+        "enunciado": "Concede el privilegio global <b>SHOW DATABASES</b> sobre <code>*.*</code> a la cuenta <code>'monitor_arepazo'@'localhost'</code>.",
+        "query_solucion": "GRANT SHOW DATABASES ON *.* TO 'monitor_arepazo'@'localhost';"
+      },
+      {
+        "enunciado": "Recarga manualmente las tablas de privilegios en memoria tras una edición directa en <code>mysql.user</code> usando el comando correspondiente.",
+        "query_solucion": "FLUSH PRIVILEGES;"
+      }
+    ]
+  },
+  {
+    "id": 828,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Revocación de privilegios (REVOKE)",
+    "titulo": "Revocar permisos peligrosos a camarero1",
+    "enunciado": "Por seguridad (principio de mínimo privilegio), revoca los privilegios <b>DELETE</b> y <b>DROP</b> sobre toda la base de datos <code>arepazo</code> a la cuenta <code>'camarero1'@'%'</code>.",
+    "bd": "arepazo",
+    "query_solucion": "REVOKE DELETE, DROP ON arepazo.* FROM 'camarero1'@'%';",
+    "puntos": 10,
+    "pista": "Recuerda que en REVOKE se utiliza FROM (nunca TO): REVOKE priv1, priv2 ON bd.* FROM 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Revoca el privilegio <b>UPDATE</b> sobre la tabla <code>arepazo.Pedidos</code> al usuario <code>'cocina'@'%'</code>.",
+        "query_solucion": "REVOKE UPDATE ON arepazo.Pedidos FROM 'cocina'@'%';"
+      },
+      {
+        "enunciado": "Revoca <b>todos los privilegios</b> y la capacidad de delegación (<code>ALL PRIVILEGES, GRANT OPTION</code>) a la cuenta <code>'camarero1'@'%'</code>.",
+        "query_solucion": "REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'camarero1'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 829,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Auditoría e inspección de permisos (SHOW GRANTS)",
+    "titulo": "Auditar los privilegios de auditor_arepazo",
+    "enunciado": "Escribe la sentencia SQL para inspeccionar todos los privilegios que tiene concedidos actualmente la cuenta <code>'auditor_arepazo'@'localhost'</code>.",
+    "bd": "arepazo",
+    "query_solucion": "SHOW GRANTS FOR 'auditor_arepazo'@'localhost';",
+    "puntos": 10,
+    "pista": "Utiliza SHOW GRANTS FOR 'usuario'@'host'; para auditar los permisos de una cuenta concreta.",
+    "variaciones": [
+      {
+        "enunciado": "Inspecciona los permisos concedidos al usuario actualmente conectado a la sesión (sin especificar cuenta).",
+        "query_solucion": "SHOW GRANTS;"
+      },
+      {
+        "enunciado": "Consulta los privilegios concedidos a la cuenta <code>'camarero1'@'%'</code>.",
+        "query_solucion": "SHOW GRANTS FOR 'camarero1'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 830,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Creación (CREATE ROLE)",
+    "titulo": "Crear el rol rol_cocinero",
+    "enunciado": "Implementa el modelo RBAC creando un nuevo rol llamado <code>'rol_cocinero'</code> para centralizar los permisos de este perfil en <b>El Arepazo</b>.",
+    "bd": "arepazo",
+    "query_solucion": "CREATE ROLE 'rol_cocinero';",
+    "puntos": 10,
+    "pista": "La sintaxis en MariaDB es CREATE ROLE 'nombre_rol'; (un rol no lleva '@host').",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> sobre la tabla <code>arepazo.Lineas_Pedido</code> al rol <code>'rol_cocinero'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON arepazo.Lineas_Pedido TO 'rol_cocinero';"
+      },
+      {
+        "enunciado": "Elimina el rol obsoleto <code>'rol_temporal'</code> evitando errores si no existe.",
+        "query_solucion": "DROP ROLE IF EXISTS 'rol_temporal';"
+      }
+    ]
+  },
+  {
+    "id": 831,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Asignación a usuarios (GRANT rol TO)",
+    "titulo": "Asignar el rol rol_cocinero a carlos",
+    "enunciado": "Asigna el rol <code>'rol_cocinero'</code> a la cuenta de usuario <code>'carlos'@'%'</code>.",
+    "bd": "arepazo",
+    "query_solucion": "GRANT 'rol_cocinero' TO 'carlos'@'%';",
+    "puntos": 10,
+    "pista": "Para asignar un rol a un usuario no se usa la cláusula ON: GRANT 'rol' TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Asigna el rol <code>'rol_cocinero'</code> al usuario <code>'jefe_cocina'@'%'</code> delegándole además la administración de ese rol (<code>WITH ADMIN OPTION</code>).",
+        "query_solucion": "GRANT 'rol_cocinero' TO 'jefe_cocina'@'%' WITH ADMIN OPTION;"
+      },
+      {
+        "enunciado": "Revoca el rol <code>'rol_camarero'</code> de la cuenta de usuario <code>'carlos'@'%'</code>.",
+        "query_solucion": "REVOKE 'rol_camarero' FROM 'carlos'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 832,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Activación de Roles (SET DEFAULT ROLE)",
+    "titulo": "Activar por defecto el rol rol_cocinero",
+    "enunciado": "En MariaDB los roles no se activan automáticamente al iniciar sesión. Configura el rol <code>'rol_cocinero'</code> como rol predeterminado para la cuenta <code>'carlos'@'%'</code>.",
+    "bd": "arepazo",
+    "query_solucion": "SET DEFAULT ROLE 'rol_cocinero' FOR 'carlos'@'%';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis de MariaDB: SET DEFAULT ROLE 'nombre_rol' FOR 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Activa el rol <code>'rol_cocinero'</code> manualmente en la sesión actual.",
+        "query_solucion": "SET ROLE 'rol_cocinero';"
+      },
+      {
+        "enunciado": "Desactiva todos los roles activos en la sesión actual volviendo a los privilegios base del usuario.",
+        "query_solucion": "SET ROLE NONE;"
+      }
+    ]
+  },
+  {
+    "id": 833,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Vistas como barrera de seguridad (WITH CHECK OPTION)",
+    "titulo": "Crear vista segura vista_platos_disponibles",
+    "enunciado": "Crea o reemplaza de forma atómica una vista de seguridad llamada <code>vista_platos_disponibles</code> que muestre las columnas <b>plato_id</b>, <b>nombre_plato</b>, <b>precio_venta</b> y <b>disponible</b> de la tabla <code>Platos</code> filtrando únicamente los platos disponibles (<code>disponible = 1</code>). Añade la cláusula <b>WITH CHECK OPTION</b> para impedir que se inserten o modifiquen registros que incumplan el filtro.",
+    "bd": "arepazo",
+    "query_solucion": "CREATE OR REPLACE VIEW vista_platos_disponibles AS SELECT plato_id, nombre_plato, precio_venta, disponible FROM Platos WHERE disponible = 1 WITH CHECK OPTION;",
+    "puntos": 10,
+    "pista": "Estructura: CREATE OR REPLACE VIEW nombre_vista AS SELECT col1, col2 FROM Tabla WHERE condicion WITH CHECK OPTION;",
+    "variaciones": [
+      {
+        "enunciado": "Crea o reemplaza la vista de seguridad que muestre <b>pedido_id</b>, <b>cliente_id</b>, <b>estado</b> y <b>total_pedido</b> de <code>Pedidos</code> solo para los que tienen <code>estado = 'Pagado'</code>, incluyendo <code>WITH CHECK OPTION</code>.",
+        "query_solucion": "CREATE OR REPLACE VIEW vista_pedidos_pagados AS SELECT pedido_id, cliente_id, estado, total_pedido FROM Pedidos WHERE estado = 'Pagado' WITH CHECK OPTION;"
+      },
+      {
+        "enunciado": "Crea una vista de seguridad a nivel de columna que oculte datos sensibles proyectando solo <b>cliente_id</b>, <b>nombre</b>, <b>apellido</b> y <b>email</b> de <code>Clientes</code> (sin cláusula CHECK OPTION).",
+        "query_solucion": "CREATE VIEW vista_clientes_publico AS SELECT cliente_id, nombre, apellido, email FROM Clientes;"
+      }
+    ]
+  },
+  {
+    "id": 834,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Sinónimos y abstracción de esquemas (CREATE SYNONYM)",
+    "titulo": "Crear sinónimo menu_platos para ocultar esquema",
+    "enunciado": "Crea un sinónimo privado llamado <code>menu_platos</code> que apunte a la tabla <code>arepazo.Platos</code> para abstraer el esquema físico a las aplicaciones.",
+    "bd": "arepazo",
+    "query_solucion": "CREATE SYNONYM menu_platos FOR arepazo.Platos;",
+    "puntos": 10,
+    "pista": "Sintaxis de sinónimos en MariaDB 10.5+: CREATE SYNONYM nombre_sinonimo FOR bd.tabla;",
+    "variaciones": [
+      {
+        "enunciado": "Crea un <b>sinónimo público</b> llamado <code>catalogo_platos</code> accesible por todos los usuarios apuntando a <code>arepazo.Platos</code>.",
+        "query_solucion": "CREATE PUBLIC SYNONYM catalogo_platos FOR arepazo.Platos;"
+      },
+      {
+        "enunciado": "Elimina el sinónimo privado <code>alias_antiguo_platos</code> evitando errores si no existe.",
+        "query_solucion": "DROP SYNONYM IF EXISTS alias_antiguo_platos;"
+      }
+    ]
+  },
+  {
+    "id": 835,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Gestión de usuarios (CREATE USER)",
+    "titulo": "Crear cuenta de usuario en NBA",
+    "enunciado": "Crea una cuenta de usuario en MariaDB llamada <code>'scout_nba'@'192.168.1.%'</code> autenticada con la contraseña exacta <code>'NbaScout2025!'</code>.",
+    "bd": "nba",
+    "query_solucion": "CREATE USER 'scout_nba'@'192.168.1.%' IDENTIFIED BY 'NbaScout2025!';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis CREATE USER 'usuario'@'host' IDENTIFIED BY 'contraseña'; respetando exactamente las comillas simples y mayúsculas de la clave.",
+    "variaciones": [
+      {
+        "enunciado": "Crea una cuenta de usuario local llamada <code>'backup_nba'@'localhost'</code> con la contraseña <code>'NbaLocal#77'</code>.",
+        "query_solucion": "CREATE USER 'backup_nba'@'localhost' IDENTIFIED BY 'NbaLocal#77';"
+      },
+      {
+        "enunciado": "Crea una cuenta llamada <code>'app_stats'@'%'</code> identificada con la contraseña <code>'StatsPass*24'</code>.",
+        "query_solucion": "CREATE USER 'app_stats'@'%' IDENTIFIED BY 'StatsPass*24';"
+      }
+    ]
+  },
+  {
+    "id": 836,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Seguridad de cuentas (ALTER USER)",
+    "titulo": "Exigir conexión cifrada TLS/SSL a comisionado_nba",
+    "enunciado": "Modifica la cuenta existente <code>'comisionado_nba'@'192.168.1.%'</code> para exigir obligatoriamente conexión cifrada mediante <b>SSL</b>.",
+    "bd": "nba",
+    "query_solucion": "ALTER USER 'comisionado_nba'@'192.168.1.%' REQUIRE SSL;",
+    "puntos": 10,
+    "pista": "Para modificar atributos de una cuenta existente se emplea ALTER USER 'usuario'@'host' REQUIRE SSL;",
+    "variaciones": [
+      {
+        "enunciado": "Cambia la contraseña de la cuenta <code>'periodista1'@'%'</code> por <code>'PrensaNba2025!'</code>.",
+        "query_solucion": "ALTER USER 'periodista1'@'%' IDENTIFIED BY 'PrensaNba2025!';"
+      },
+      {
+        "enunciado": "Bloquea temporalmente la cuenta <code>'agente_libre'@'%'</code> impidiendo que pueda iniciar sesión.",
+        "query_solucion": "ALTER USER 'agente_libre'@'%' ACCOUNT LOCK;"
+      }
+    ]
+  },
+  {
+    "id": 837,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Baja y mantenimiento de cuentas (DROP / RENAME USER)",
+    "titulo": "Eliminar cuenta dada de baja (becario_nba)",
+    "enunciado": "Siguiendo las normas de seguridad en producción, elimina definitivamente la cuenta <code>'becario_nba'@'%'</code> evitando que se produzca un error si dicha cuenta ya no existe.",
+    "bd": "nba",
+    "query_solucion": "DROP USER IF EXISTS 'becario_nba'@'%';",
+    "puntos": 10,
+    "pista": "Utiliza DROP USER IF EXISTS 'usuario'@'host'; para borrar la cuenta de forma segura.",
+    "variaciones": [
+      {
+        "enunciado": "Renombra la cuenta <code>'scout_nba'@'%'</code> para que pase a llamarse <code>'scout_jefe'@'%'</code> manteniendo sus privilegios.",
+        "query_solucion": "RENAME USER 'scout_nba'@'%' TO 'scout_jefe'@'%';"
+      },
+      {
+        "enunciado": "Fuerza la caducidad inmediata de la contraseña de la cuenta <code>'cuenta_prueba'@'localhost'</code> en su próximo inicio de sesión.",
+        "query_solucion": "ALTER USER 'cuenta_prueba'@'localhost' PASSWORD EXPIRE;"
+      }
+    ]
+  },
+  {
+    "id": 838,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Base de Datos (GRANT ON bd.*)",
+    "titulo": "Conceder SELECT e INSERT sobre toda la BD nba",
+    "enunciado": "Aplica el principio de mínimo privilegio concediendo únicamente los permisos <b>SELECT</b> e <b>INSERT</b> sobre todas las tablas de la base de datos <code>nba</code> a la cuenta <code>'gestor_liga'@'192.168.1.%'</code>.",
+    "bd": "nba",
+    "query_solucion": "GRANT SELECT, INSERT ON nba.* TO 'gestor_liga'@'192.168.1.%';",
+    "puntos": 10,
+    "pista": "El alcance de base de datos completa se indica con ON nba.* TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Concede solo el privilegio de lectura <b>SELECT</b> sobre toda la base de datos <code>nba</code> a <code>'prensa_nba'@'%'</code>.",
+        "query_solucion": "GRANT SELECT ON nba.* TO 'prensa_nba'@'%';"
+      },
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre toda la base de datos <code>nba</code> a <code>'gestor_liga'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT, UPDATE ON nba.* TO 'gestor_liga'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 839,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Tabla (GRANT ON bd.tabla)",
+    "titulo": "Conceder permisos sobre la tabla partidos",
+    "enunciado": "Concede los privilegios <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la tabla <code>nba.partidos</code> al usuario <code>'anotador_nba'@'%'</code>.",
+    "bd": "nba",
+    "query_solucion": "GRANT SELECT, UPDATE ON nba.partidos TO 'anotador_nba'@'%';",
+    "puntos": 10,
+    "pista": "Para restringir permisos a una sola tabla utiliza ON nba.partidos.",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> únicamente sobre la tabla <code>nba.equipos</code> al usuario <code>'anotador_nba'@'%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON nba.equipos TO 'anotador_nba'@'%';"
+      },
+      {
+        "enunciado": "Concede el permiso DDL <b>INDEX</b> y lectura <b>SELECT</b> sobre la tabla <code>nba.partidos</code> al usuario <code>'gestor_liga'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INDEX ON nba.partidos TO 'gestor_liga'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 840,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Columna (GRANT SELECT (cols))",
+    "titulo": "Acceso granular por columnas en jugadores",
+    "enunciado": "Concede permiso de lectura <b>SELECT</b> únicamente sobre las columnas <b>id</b>, <b>nombre</b>, <b>apellido1</b>, <b>nacionalidad</b> de la tabla <code>nba.jugadores</code> a la cuenta <code>'prensa_nba'@'%'</code> para evitar que acceda al resto de campos.",
+    "bd": "nba",
+    "query_solucion": "GRANT SELECT (id, nombre, apellido1, nacionalidad) ON nba.jugadores TO 'prensa_nba'@'%';",
+    "puntos": 10,
+    "pista": "Indica las columnas entre paréntesis justo después de SELECT: GRANT SELECT (id, nombre, apellido1, nacionalidad) ON nba.jugadores TO ...",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> solo sobre las columnas <b>id</b>, <b>nombre</b>, <b>ciudad</b> de la tabla <code>nba.equipos</code> a <code>'prensa_nba'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (id, nombre, ciudad) ON nba.equipos TO 'prensa_nba'@'%';"
+      },
+      {
+        "enunciado": "Concede <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la columna <b>marcadorLocal</b> de la tabla <code>nba.partidos</code> a <code>'anotador_nba'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (marcadorLocal), UPDATE (marcadorLocal) ON nba.partidos TO 'anotador_nba'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 841,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Delegación de privilegios (WITH GRANT OPTION)",
+    "titulo": "Conceder permisos delegables sobre equipos",
+    "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre la tabla <code>nba.equipos</code> al usuario <code>'director_deportivo'@'192.168.1.%'</code>, permitiéndole además delegar esos mismos permisos a otros usuarios.",
+    "bd": "nba",
+    "query_solucion": "GRANT SELECT, INSERT, UPDATE ON nba.equipos TO 'director_deportivo'@'192.168.1.%' WITH GRANT OPTION;",
+    "puntos": 10,
+    "pista": "Para permitir que un usuario delegue sus privilegios a otros se añade WITH GRANT OPTION al final del GRANT.",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> sobre toda la base de datos <code>nba</code> a <code>'director_deportivo'@'192.168.1.%'</code> con capacidad de delegación.",
+        "query_solucion": "GRANT SELECT ON nba.* TO 'director_deportivo'@'192.168.1.%' WITH GRANT OPTION;"
+      },
+      {
+        "enunciado": "Revoca únicamente la capacidad de delegación (<b>GRANT OPTION</b>) sobre <code>nba.*</code> al usuario <code>'director_deportivo'@'192.168.1.%'</code>.",
+        "query_solucion": "REVOKE GRANT OPTION ON nba.* FROM 'director_deportivo'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 842,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Privilegios administrativos globales (ON *.*)",
+    "titulo": "Permisos de monitorización global para monitor_nba",
+    "enunciado": "Concede los privilegios administrativos <b>RELOAD</b> y <b>PROCESS</b> a nivel global del servidor (<code>*.*</code>) a la cuenta local <code>'monitor_nba'@'localhost'</code>.",
+    "bd": "nba",
+    "query_solucion": "GRANT RELOAD, PROCESS ON *.* TO 'monitor_nba'@'localhost';",
+    "puntos": 10,
+    "pista": "Los privilegios administrativos globales siempre se otorgan con la cláusula ON *.*.",
+    "variaciones": [
+      {
+        "enunciado": "Concede el privilegio global <b>SHOW DATABASES</b> sobre <code>*.*</code> a la cuenta <code>'monitor_nba'@'localhost'</code>.",
+        "query_solucion": "GRANT SHOW DATABASES ON *.* TO 'monitor_nba'@'localhost';"
+      },
+      {
+        "enunciado": "Recarga manualmente las tablas de privilegios en memoria tras una edición directa en <code>mysql.user</code> usando el comando correspondiente.",
+        "query_solucion": "FLUSH PRIVILEGES;"
+      }
+    ]
+  },
+  {
+    "id": 843,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Revocación de privilegios (REVOKE)",
+    "titulo": "Revocar permisos peligrosos a analista_ext",
+    "enunciado": "Por seguridad (principio de mínimo privilegio), revoca los privilegios <b>DELETE</b> y <b>DROP</b> sobre toda la base de datos <code>nba</code> a la cuenta <code>'analista_ext'@'%'</code>.",
+    "bd": "nba",
+    "query_solucion": "REVOKE DELETE, DROP ON nba.* FROM 'analista_ext'@'%';",
+    "puntos": 10,
+    "pista": "Recuerda que en REVOKE se utiliza FROM (nunca TO): REVOKE priv1, priv2 ON bd.* FROM 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Revoca el privilegio <b>UPDATE</b> sobre la tabla <code>nba.partidos</code> al usuario <code>'anotador_nba'@'%'</code>.",
+        "query_solucion": "REVOKE UPDATE ON nba.partidos FROM 'anotador_nba'@'%';"
+      },
+      {
+        "enunciado": "Revoca <b>todos los privilegios</b> y la capacidad de delegación (<code>ALL PRIVILEGES, GRANT OPTION</code>) a la cuenta <code>'analista_ext'@'%'</code>.",
+        "query_solucion": "REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'analista_ext'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 844,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Auditoría e inspección de permisos (SHOW GRANTS)",
+    "titulo": "Auditar los privilegios de arbitro_jefe",
+    "enunciado": "Escribe la sentencia SQL para inspeccionar todos los privilegios que tiene concedidos actualmente la cuenta <code>'arbitro_jefe'@'localhost'</code>.",
+    "bd": "nba",
+    "query_solucion": "SHOW GRANTS FOR 'arbitro_jefe'@'localhost';",
+    "puntos": 10,
+    "pista": "Utiliza SHOW GRANTS FOR 'usuario'@'host'; para auditar los permisos de una cuenta concreta.",
+    "variaciones": [
+      {
+        "enunciado": "Inspecciona los permisos concedidos al usuario actualmente conectado a la sesión (sin especificar cuenta).",
+        "query_solucion": "SHOW GRANTS;"
+      },
+      {
+        "enunciado": "Consulta los privilegios concedidos a la cuenta <code>'analista_ext'@'%'</code>.",
+        "query_solucion": "SHOW GRANTS FOR 'analista_ext'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 845,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Creación (CREATE ROLE)",
+    "titulo": "Crear el rol rol_analista_nba",
+    "enunciado": "Implementa el modelo RBAC creando un nuevo rol llamado <code>'rol_analista_nba'</code> para centralizar los permisos de este perfil en <b>NBA</b>.",
+    "bd": "nba",
+    "query_solucion": "CREATE ROLE 'rol_analista_nba';",
+    "puntos": 10,
+    "pista": "La sintaxis en MariaDB es CREATE ROLE 'nombre_rol'; (un rol no lleva '@host').",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> sobre la tabla <code>nba.estadisticasPartido</code> al rol <code>'rol_analista_nba'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON nba.estadisticasPartido TO 'rol_analista_nba';"
+      },
+      {
+        "enunciado": "Elimina el rol obsoleto <code>'rol_temp_nba'</code> evitando errores si no existe.",
+        "query_solucion": "DROP ROLE IF EXISTS 'rol_temp_nba';"
+      }
+    ]
+  },
+  {
+    "id": 846,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Asignación a usuarios (GRANT rol TO)",
+    "titulo": "Asignar el rol rol_analista_nba a lebron_staff",
+    "enunciado": "Asigna el rol <code>'rol_analista_nba'</code> a la cuenta de usuario <code>'lebron_staff'@'%'</code>.",
+    "bd": "nba",
+    "query_solucion": "GRANT 'rol_analista_nba' TO 'lebron_staff'@'%';",
+    "puntos": 10,
+    "pista": "Para asignar un rol a un usuario no se usa la cláusula ON: GRANT 'rol' TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Asigna el rol <code>'rol_analista_nba'</code> al usuario <code>'gm_lakers'@'%'</code> delegándole además la administración de ese rol (<code>WITH ADMIN OPTION</code>).",
+        "query_solucion": "GRANT 'rol_analista_nba' TO 'gm_lakers'@'%' WITH ADMIN OPTION;"
+      },
+      {
+        "enunciado": "Revoca el rol <code>'rol_prensa_nba'</code> de la cuenta de usuario <code>'lebron_staff'@'%'</code>.",
+        "query_solucion": "REVOKE 'rol_prensa_nba' FROM 'lebron_staff'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 847,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Activación de Roles (SET DEFAULT ROLE)",
+    "titulo": "Activar por defecto el rol rol_analista_nba",
+    "enunciado": "En MariaDB los roles no se activan automáticamente al iniciar sesión. Configura el rol <code>'rol_analista_nba'</code> como rol predeterminado para la cuenta <code>'lebron_staff'@'%'</code>.",
+    "bd": "nba",
+    "query_solucion": "SET DEFAULT ROLE 'rol_analista_nba' FOR 'lebron_staff'@'%';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis de MariaDB: SET DEFAULT ROLE 'nombre_rol' FOR 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Activa el rol <code>'rol_analista_nba'</code> manualmente en la sesión actual.",
+        "query_solucion": "SET ROLE 'rol_analista_nba';"
+      },
+      {
+        "enunciado": "Desactiva todos los roles activos en la sesión actual volviendo a los privilegios base del usuario.",
+        "query_solucion": "SET ROLE NONE;"
+      }
+    ]
+  },
+  {
+    "id": 848,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Vistas como barrera de seguridad (WITH CHECK OPTION)",
+    "titulo": "Crear vista segura vista_equipos_oeste",
+    "enunciado": "Crea o reemplaza de forma atómica una vista de seguridad llamada <code>vista_equipos_oeste</code> que muestre las columnas <b>id</b>, <b>nombre</b>, <b>ciudad</b> y <b>conferencia</b> de la tabla <code>equipos</code> filtrando solo los de la conferencia Oeste (<code>conferencia = 'West'</code>). Añade la cláusula <b>WITH CHECK OPTION</b> para impedir que se inserten o modifiquen registros que incumplan el filtro.",
+    "bd": "nba",
+    "query_solucion": "CREATE OR REPLACE VIEW vista_equipos_oeste AS SELECT id, nombre, ciudad, conferencia FROM equipos WHERE conferencia = 'West' WITH CHECK OPTION;",
+    "puntos": 10,
+    "pista": "Estructura: CREATE OR REPLACE VIEW nombre_vista AS SELECT col1, col2 FROM Tabla WHERE condicion WITH CHECK OPTION;",
+    "variaciones": [
+      {
+        "enunciado": "Crea o reemplaza la vista de seguridad que muestre <b>id</b>, <b>nombre</b>, <b>apellido1</b> y <b>nacionalidad</b> de <code>jugadores</code> solo para jugadores de <code>'USA'</code> (ocultando el salario), con <code>WITH CHECK OPTION</code>.",
+        "query_solucion": "CREATE OR REPLACE VIEW vista_jugadores_usa AS SELECT id, nombre, apellido1, nacionalidad FROM jugadores WHERE nacionalidad = 'USA' WITH CHECK OPTION;"
+      },
+      {
+        "enunciado": "Crea una vista de seguridad a nivel de columna que oculte el salario mostrando solo <b>id</b>, <b>nombre</b>, <b>apellido1</b> y <b>nacionalidad</b> de <code>jugadores</code>.",
+        "query_solucion": "CREATE VIEW vista_jugadores_publico AS SELECT id, nombre, apellido1, nacionalidad FROM jugadores;"
+      }
+    ]
+  },
+  {
+    "id": 849,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Sinónimos y abstracción de esquemas (CREATE SYNONYM)",
+    "titulo": "Crear sinónimo plantilla_nba para ocultar esquema",
+    "enunciado": "Crea un sinónimo privado llamado <code>plantilla_nba</code> que apunte a la tabla <code>nba.jugadores</code> para abstraer el esquema físico a las aplicaciones.",
+    "bd": "nba",
+    "query_solucion": "CREATE SYNONYM plantilla_nba FOR nba.jugadores;",
+    "puntos": 10,
+    "pista": "Sintaxis de sinónimos en MariaDB 10.5+: CREATE SYNONYM nombre_sinonimo FOR bd.tabla;",
+    "variaciones": [
+      {
+        "enunciado": "Crea un <b>sinónimo público</b> llamado <code>equipos_oficiales</code> accesible por todos los usuarios apuntando a <code>nba.equipos</code>.",
+        "query_solucion": "CREATE PUBLIC SYNONYM equipos_oficiales FOR nba.equipos;"
+      },
+      {
+        "enunciado": "Elimina el sinónimo privado <code>alias_stats_old</code> evitando errores si no existe.",
+        "query_solucion": "DROP SYNONYM IF EXISTS alias_stats_old;"
+      }
+    ]
+  },
+  {
+    "id": 850,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Gestión de usuarios (CREATE USER)",
+    "titulo": "Crear cuenta de usuario en Fútbol (Blue Lock)",
+    "enunciado": "Crea una cuenta de usuario en MariaDB llamada <code>'ojeador_ego'@'192.168.1.%'</code> autenticada con la contraseña exacta <code>'BlueLock2025!'</code>.",
+    "bd": "futbol",
+    "query_solucion": "CREATE USER 'ojeador_ego'@'192.168.1.%' IDENTIFIED BY 'BlueLock2025!';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis CREATE USER 'usuario'@'host' IDENTIFIED BY 'contraseña'; respetando exactamente las comillas simples y mayúsculas de la clave.",
+    "variaciones": [
+      {
+        "enunciado": "Crea una cuenta de usuario local llamada <code>'backup_bluelock'@'localhost'</code> con la contraseña <code>'EgoBackup#11'</code>.",
+        "query_solucion": "CREATE USER 'backup_bluelock'@'localhost' IDENTIFIED BY 'EgoBackup#11';"
+      },
+      {
+        "enunciado": "Crea una cuenta llamada <code>'visor_partidos'@'%'</code> identificada con la contraseña <code>'GolazoPass*9'</code>.",
+        "query_solucion": "CREATE USER 'visor_partidos'@'%' IDENTIFIED BY 'GolazoPass*9';"
+      }
+    ]
+  },
+  {
+    "id": 851,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Seguridad de cuentas (ALTER USER)",
+    "titulo": "Exigir conexión cifrada TLS/SSL a ego_jinpachi",
+    "enunciado": "Modifica la cuenta existente <code>'ego_jinpachi'@'192.168.1.%'</code> para exigir obligatoriamente conexión cifrada mediante <b>SSL</b>.",
+    "bd": "futbol",
+    "query_solucion": "ALTER USER 'ego_jinpachi'@'192.168.1.%' REQUIRE SSL;",
+    "puntos": 10,
+    "pista": "Para modificar atributos de una cuenta existente se emplea ALTER USER 'usuario'@'host' REQUIRE SSL;",
+    "variaciones": [
+      {
+        "enunciado": "Cambia la contraseña de la cuenta <code>'anri_teieri'@'%'</code> por <code>'AnriSec2025!'</code>.",
+        "query_solucion": "ALTER USER 'anri_teieri'@'%' IDENTIFIED BY 'AnriSec2025!';"
+      },
+      {
+        "enunciado": "Bloquea temporalmente la cuenta <code>'delantero_eliminado'@'%'</code> impidiendo que pueda iniciar sesión.",
+        "query_solucion": "ALTER USER 'delantero_eliminado'@'%' ACCOUNT LOCK;"
+      }
+    ]
+  },
+  {
+    "id": 852,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Baja y mantenimiento de cuentas (DROP / RENAME USER)",
+    "titulo": "Eliminar cuenta dada de baja (jugador_eliminado)",
+    "enunciado": "Siguiendo las normas de seguridad en producción, elimina definitivamente la cuenta <code>'jugador_eliminado'@'%'</code> evitando que se produzca un error si dicha cuenta ya no existe.",
+    "bd": "futbol",
+    "query_solucion": "DROP USER IF EXISTS 'jugador_eliminado'@'%';",
+    "puntos": 10,
+    "pista": "Utiliza DROP USER IF EXISTS 'usuario'@'host'; para borrar la cuenta de forma segura.",
+    "variaciones": [
+      {
+        "enunciado": "Renombra la cuenta <code>'ojeador1'@'%'</code> para que pase a llamarse <code>'ojeador_jefe'@'%'</code> manteniendo sus privilegios.",
+        "query_solucion": "RENAME USER 'ojeador1'@'%' TO 'ojeador_jefe'@'%';"
+      },
+      {
+        "enunciado": "Fuerza la caducidad inmediata de la contraseña de la cuenta <code>'invitado_jfu'@'%'</code> en su próximo inicio de sesión.",
+        "query_solucion": "ALTER USER 'invitado_jfu'@'%' PASSWORD EXPIRE;"
+      }
+    ]
+  },
+  {
+    "id": 853,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Base de Datos (GRANT ON bd.*)",
+    "titulo": "Conceder SELECT e INSERT sobre toda la BD futbol",
+    "enunciado": "Aplica el principio de mínimo privilegio concediendo únicamente los permisos <b>SELECT</b> e <b>INSERT</b> sobre todas las tablas de la base de datos <code>futbol</code> a la cuenta <code>'gestor_bluelock'@'192.168.1.%'</code>.",
+    "bd": "futbol",
+    "query_solucion": "GRANT SELECT, INSERT ON futbol.* TO 'gestor_bluelock'@'192.168.1.%';",
+    "puntos": 10,
+    "pista": "El alcance de base de datos completa se indica con ON futbol.* TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Concede solo el privilegio de lectura <b>SELECT</b> sobre toda la base de datos <code>futbol</code> a <code>'prensa_jfu'@'%'</code>.",
+        "query_solucion": "GRANT SELECT ON futbol.* TO 'prensa_jfu'@'%';"
+      },
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre toda la base de datos <code>futbol</code> a <code>'gestor_bluelock'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT, UPDATE ON futbol.* TO 'gestor_bluelock'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 854,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Tabla (GRANT ON bd.tabla)",
+    "titulo": "Conceder permisos sobre la tabla Clasificaciones",
+    "enunciado": "Concede los privilegios <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la tabla <code>futbol.Clasificaciones</code> al usuario <code>'entrenador_fase'@'%'</code>.",
+    "bd": "futbol",
+    "query_solucion": "GRANT SELECT, UPDATE ON futbol.Clasificaciones TO 'entrenador_fase'@'%';",
+    "puntos": 10,
+    "pista": "Para restringir permisos a una sola tabla utiliza ON futbol.Clasificaciones.",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> únicamente sobre la tabla <code>futbol.Fases</code> al usuario <code>'entrenador_fase'@'%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON futbol.Fases TO 'entrenador_fase'@'%';"
+      },
+      {
+        "enunciado": "Concede el permiso DDL <b>INDEX</b> y lectura <b>SELECT</b> sobre la tabla <code>futbol.Clasificaciones</code> al usuario <code>'gestor_bluelock'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INDEX ON futbol.Clasificaciones TO 'gestor_bluelock'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 855,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Columna (GRANT SELECT (cols))",
+    "titulo": "Acceso granular por columnas en Jugadores",
+    "enunciado": "Concede permiso de lectura <b>SELECT</b> únicamente sobre las columnas <b>id_jugador</b>, <b>nombre</b>, <b>id_arma</b> de la tabla <code>futbol.Jugadores</code> a la cuenta <code>'prensa_jfu'@'%'</code> para evitar que acceda al resto de campos.",
+    "bd": "futbol",
+    "query_solucion": "GRANT SELECT (id_jugador, nombre, id_arma) ON futbol.Jugadores TO 'prensa_jfu'@'%';",
+    "puntos": 10,
+    "pista": "Indica las columnas entre paréntesis justo después de SELECT: GRANT SELECT (id_jugador, nombre, id_arma) ON futbol.Jugadores TO ...",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> solo sobre las columnas <b>id_fase</b>, <b>nombre_fase</b> de la tabla <code>futbol.Fases</code> a <code>'prensa_jfu'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (id_fase, nombre_fase) ON futbol.Fases TO 'prensa_jfu'@'%';"
+      },
+      {
+        "enunciado": "Concede <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la columna <b>ranking_obtenido</b> de la tabla <code>futbol.Clasificaciones</code> a <code>'entrenador_fase'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (ranking_obtenido), UPDATE (ranking_obtenido) ON futbol.Clasificaciones TO 'entrenador_fase'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 856,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Delegación de privilegios (WITH GRANT OPTION)",
+    "titulo": "Conceder permisos delegables sobre Fases",
+    "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre la tabla <code>futbol.Fases</code> al usuario <code>'coordinador_fases'@'192.168.1.%'</code>, permitiéndole además delegar esos mismos permisos a otros usuarios.",
+    "bd": "futbol",
+    "query_solucion": "GRANT SELECT, INSERT, UPDATE ON futbol.Fases TO 'coordinador_fases'@'192.168.1.%' WITH GRANT OPTION;",
+    "puntos": 10,
+    "pista": "Para permitir que un usuario delegue sus privilegios a otros se añade WITH GRANT OPTION al final del GRANT.",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> sobre toda la base de datos <code>futbol</code> a <code>'coordinador_fases'@'192.168.1.%'</code> con capacidad de delegación.",
+        "query_solucion": "GRANT SELECT ON futbol.* TO 'coordinador_fases'@'192.168.1.%' WITH GRANT OPTION;"
+      },
+      {
+        "enunciado": "Revoca únicamente la capacidad de delegación (<b>GRANT OPTION</b>) sobre <code>futbol.*</code> al usuario <code>'coordinador_fases'@'192.168.1.%'</code>.",
+        "query_solucion": "REVOKE GRANT OPTION ON futbol.* FROM 'coordinador_fases'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 857,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Privilegios administrativos globales (ON *.*)",
+    "titulo": "Permisos de monitorización global para monitor_bluelock",
+    "enunciado": "Concede los privilegios administrativos <b>RELOAD</b> y <b>PROCESS</b> a nivel global del servidor (<code>*.*</code>) a la cuenta local <code>'monitor_bluelock'@'localhost'</code>.",
+    "bd": "futbol",
+    "query_solucion": "GRANT RELOAD, PROCESS ON *.* TO 'monitor_bluelock'@'localhost';",
+    "puntos": 10,
+    "pista": "Los privilegios administrativos globales siempre se otorgan con la cláusula ON *.*.",
+    "variaciones": [
+      {
+        "enunciado": "Concede el privilegio global <b>SHOW DATABASES</b> sobre <code>*.*</code> a la cuenta <code>'monitor_bluelock'@'localhost'</code>.",
+        "query_solucion": "GRANT SHOW DATABASES ON *.* TO 'monitor_bluelock'@'localhost';"
+      },
+      {
+        "enunciado": "Recarga manualmente las tablas de privilegios en memoria tras una edición directa en <code>mysql.user</code> usando el comando correspondiente.",
+        "query_solucion": "FLUSH PRIVILEGES;"
+      }
+    ]
+  },
+  {
+    "id": 858,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Revocación de privilegios (REVOKE)",
+    "titulo": "Revocar permisos peligrosos a analista_rival",
+    "enunciado": "Por seguridad (principio de mínimo privilegio), revoca los privilegios <b>DELETE</b> y <b>DROP</b> sobre toda la base de datos <code>futbol</code> a la cuenta <code>'analista_rival'@'%'</code>.",
+    "bd": "futbol",
+    "query_solucion": "REVOKE DELETE, DROP ON futbol.* FROM 'analista_rival'@'%';",
+    "puntos": 10,
+    "pista": "Recuerda que en REVOKE se utiliza FROM (nunca TO): REVOKE priv1, priv2 ON bd.* FROM 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Revoca el privilegio <b>UPDATE</b> sobre la tabla <code>futbol.Clasificaciones</code> al usuario <code>'entrenador_fase'@'%'</code>.",
+        "query_solucion": "REVOKE UPDATE ON futbol.Clasificaciones FROM 'entrenador_fase'@'%';"
+      },
+      {
+        "enunciado": "Revoca <b>todos los privilegios</b> y la capacidad de delegación (<code>ALL PRIVILEGES, GRANT OPTION</code>) a la cuenta <code>'analista_rival'@'%'</code>.",
+        "query_solucion": "REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'analista_rival'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 859,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Auditoría e inspección de permisos (SHOW GRANTS)",
+    "titulo": "Auditar los privilegios de auditor_jfu",
+    "enunciado": "Escribe la sentencia SQL para inspeccionar todos los privilegios que tiene concedidos actualmente la cuenta <code>'auditor_jfu'@'localhost'</code>.",
+    "bd": "futbol",
+    "query_solucion": "SHOW GRANTS FOR 'auditor_jfu'@'localhost';",
+    "puntos": 10,
+    "pista": "Utiliza SHOW GRANTS FOR 'usuario'@'host'; para auditar los permisos de una cuenta concreta.",
+    "variaciones": [
+      {
+        "enunciado": "Inspecciona los permisos concedidos al usuario actualmente conectado a la sesión (sin especificar cuenta).",
+        "query_solucion": "SHOW GRANTS;"
+      },
+      {
+        "enunciado": "Consulta los privilegios concedidos a la cuenta <code>'analista_rival'@'%'</code>.",
+        "query_solucion": "SHOW GRANTS FOR 'analista_rival'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 860,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Creación (CREATE ROLE)",
+    "titulo": "Crear el rol rol_analista_ego",
+    "enunciado": "Implementa el modelo RBAC creando un nuevo rol llamado <code>'rol_analista_ego'</code> para centralizar los permisos de este perfil en <b>Fútbol (Blue Lock)</b>.",
+    "bd": "futbol",
+    "query_solucion": "CREATE ROLE 'rol_analista_ego';",
+    "puntos": 10,
+    "pista": "La sintaxis en MariaDB es CREATE ROLE 'nombre_rol'; (un rol no lleva '@host').",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> sobre la tabla <code>futbol.Armas_Especiales</code> al rol <code>'rol_analista_ego'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON futbol.Armas_Especiales TO 'rol_analista_ego';"
+      },
+      {
+        "enunciado": "Elimina el rol obsoleto <code>'rol_prueba_jfu'</code> evitando errores si no existe.",
+        "query_solucion": "DROP ROLE IF EXISTS 'rol_prueba_jfu';"
+      }
+    ]
+  },
+  {
+    "id": 861,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Asignación a usuarios (GRANT rol TO)",
+    "titulo": "Asignar el rol rol_analista_ego a isagi_staff",
+    "enunciado": "Asigna el rol <code>'rol_analista_ego'</code> a la cuenta de usuario <code>'isagi_staff'@'%'</code>.",
+    "bd": "futbol",
+    "query_solucion": "GRANT 'rol_analista_ego' TO 'isagi_staff'@'%';",
+    "puntos": 10,
+    "pista": "Para asignar un rol a un usuario no se usa la cláusula ON: GRANT 'rol' TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Asigna el rol <code>'rol_analista_ego'</code> al usuario <code>'director_jfu'@'%'</code> delegándole además la administración de ese rol (<code>WITH ADMIN OPTION</code>).",
+        "query_solucion": "GRANT 'rol_analista_ego' TO 'director_jfu'@'%' WITH ADMIN OPTION;"
+      },
+      {
+        "enunciado": "Revoca el rol <code>'rol_ojeador'</code> de la cuenta de usuario <code>'isagi_staff'@'%'</code>.",
+        "query_solucion": "REVOKE 'rol_ojeador' FROM 'isagi_staff'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 862,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Activación de Roles (SET DEFAULT ROLE)",
+    "titulo": "Activar por defecto el rol rol_analista_ego",
+    "enunciado": "En MariaDB los roles no se activan automáticamente al iniciar sesión. Configura el rol <code>'rol_analista_ego'</code> como rol predeterminado para la cuenta <code>'isagi_staff'@'%'</code>.",
+    "bd": "futbol",
+    "query_solucion": "SET DEFAULT ROLE 'rol_analista_ego' FOR 'isagi_staff'@'%';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis de MariaDB: SET DEFAULT ROLE 'nombre_rol' FOR 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Activa el rol <code>'rol_analista_ego'</code> manualmente en la sesión actual.",
+        "query_solucion": "SET ROLE 'rol_analista_ego';"
+      },
+      {
+        "enunciado": "Desactiva todos los roles activos en la sesión actual volviendo a los privilegios base del usuario.",
+        "query_solucion": "SET ROLE NONE;"
+      }
+    ]
+  },
+  {
+    "id": 863,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Vistas como barrera de seguridad (WITH CHECK OPTION)",
+    "titulo": "Crear vista segura vista_clasificados_ok",
+    "enunciado": "Crea o reemplaza de forma atómica una vista de seguridad llamada <code>vista_clasificados_ok</code> que muestre las columnas <b>id_jugador</b>, <b>id_fase</b>, <b>ranking_obtenido</b> y <b>superada_bool</b> de la tabla <code>Clasificaciones</code> filtrando únicamente las fases superadas (<code>superada_bool = 1</code>). Añade la cláusula <b>WITH CHECK OPTION</b> para impedir que se inserten o modifiquen registros que incumplan el filtro.",
+    "bd": "futbol",
+    "query_solucion": "CREATE OR REPLACE VIEW vista_clasificados_ok AS SELECT id_jugador, id_fase, ranking_obtenido, superada_bool FROM Clasificaciones WHERE superada_bool = 1 WITH CHECK OPTION;",
+    "puntos": 10,
+    "pista": "Estructura: CREATE OR REPLACE VIEW nombre_vista AS SELECT col1, col2 FROM Tabla WHERE condicion WITH CHECK OPTION;",
+    "variaciones": [
+      {
+        "enunciado": "Crea o reemplaza la vista de seguridad que muestre <b>id_jugador</b>, <b>nombre</b> y <b>ego_score</b> de <code>Jugadores</code> con <code>ego_score >= 80</code> e incluya <code>WITH CHECK OPTION</code>.",
+        "query_solucion": "CREATE OR REPLACE VIEW vista_delanteros_top AS SELECT id_jugador, nombre, ego_score FROM Jugadores WHERE ego_score >= 80 WITH CHECK OPTION;"
+      },
+      {
+        "enunciado": "Crea una vista de seguridad a nivel de columna que oculte la puntuación de ego mostrando solo <b>id_jugador</b>, <b>nombre</b> y <b>id_arma</b> de <code>Jugadores</code>.",
+        "query_solucion": "CREATE VIEW vista_jugadores_publico AS SELECT id_jugador, nombre, id_arma FROM Jugadores;"
+      }
+    ]
+  },
+  {
+    "id": 864,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Sinónimos y abstracción de esquemas (CREATE SYNONYM)",
+    "titulo": "Crear sinónimo delanteros_bl para ocultar esquema",
+    "enunciado": "Crea un sinónimo privado llamado <code>delanteros_bl</code> que apunte a la tabla <code>futbol.Jugadores</code> para abstraer el esquema físico a las aplicaciones.",
+    "bd": "futbol",
+    "query_solucion": "CREATE SYNONYM delanteros_bl FOR futbol.Jugadores;",
+    "puntos": 10,
+    "pista": "Sintaxis de sinónimos en MariaDB 10.5+: CREATE SYNONYM nombre_sinonimo FOR bd.tabla;",
+    "variaciones": [
+      {
+        "enunciado": "Crea un <b>sinónimo público</b> llamado <code>fases_torneo</code> accesible por todos los usuarios apuntando a <code>futbol.Fases</code>.",
+        "query_solucion": "CREATE PUBLIC SYNONYM fases_torneo FOR futbol.Fases;"
+      },
+      {
+        "enunciado": "Elimina el sinónimo privado <code>alias_ranking_old</code> evitando errores si no existe.",
+        "query_solucion": "DROP SYNONYM IF EXISTS alias_ranking_old;"
+      }
+    ]
+  },
+  {
+    "id": 865,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Gestión de usuarios (CREATE USER)",
+    "titulo": "Crear cuenta de usuario en Refugio (Vault-Tec)",
+    "enunciado": "Crea una cuenta de usuario en MariaDB llamada <code>'supervisor_vault'@'localhost'</code> autenticada con la contraseña exacta <code>'VaultTec101!'</code>.",
+    "bd": "refugio",
+    "query_solucion": "CREATE USER 'supervisor_vault'@'localhost' IDENTIFIED BY 'VaultTec101!';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis CREATE USER 'usuario'@'host' IDENTIFIED BY 'contraseña'; respetando exactamente las comillas simples y mayúsculas de la clave.",
+    "variaciones": [
+      {
+        "enunciado": "Crea una cuenta de usuario local llamada <code>'pipboy_sync'@'192.168.1.%'</code> con la contraseña <code>'PipBoy#3000'</code>.",
+        "query_solucion": "CREATE USER 'pipboy_sync'@'192.168.1.%' IDENTIFIED BY 'PipBoy#3000';"
+      },
+      {
+        "enunciado": "Crea una cuenta llamada <code>'explorador_red'@'%'</code> identificada con la contraseña <code>'YermoPass*76'</code>.",
+        "query_solucion": "CREATE USER 'explorador_red'@'%' IDENTIFIED BY 'YermoPass*76';"
+      }
+    ]
+  },
+  {
+    "id": 866,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Seguridad de cuentas (ALTER USER)",
+    "titulo": "Exigir conexión cifrada TLS/SSL a jefe_seguridad",
+    "enunciado": "Modifica la cuenta existente <code>'jefe_seguridad'@'192.168.1.%'</code> para exigir obligatoriamente conexión cifrada mediante <b>SSL</b>.",
+    "bd": "refugio",
+    "query_solucion": "ALTER USER 'jefe_seguridad'@'192.168.1.%' REQUIRE SSL;",
+    "puntos": 10,
+    "pista": "Para modificar atributos de una cuenta existente se emplea ALTER USER 'usuario'@'host' REQUIRE SSL;",
+    "variaciones": [
+      {
+        "enunciado": "Cambia la contraseña de la cuenta <code>'medico_vault'@'%'</code> por <code>'RadAway2025!'</code>.",
+        "query_solucion": "ALTER USER 'medico_vault'@'%' IDENTIFIED BY 'RadAway2025!';"
+      },
+      {
+        "enunciado": "Bloquea temporalmente la cuenta <code>'morador_exiliado'@'%'</code> impidiendo que pueda iniciar sesión.",
+        "query_solucion": "ALTER USER 'morador_exiliado'@'%' ACCOUNT LOCK;"
+      }
+    ]
+  },
+  {
+    "id": 867,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Baja y mantenimiento de cuentas (DROP / RENAME USER)",
+    "titulo": "Eliminar cuenta dada de baja (morador_exiliado)",
+    "enunciado": "Siguiendo las normas de seguridad en producción, elimina definitivamente la cuenta <code>'morador_exiliado'@'%'</code> evitando que se produzca un error si dicha cuenta ya no existe.",
+    "bd": "refugio",
+    "query_solucion": "DROP USER IF EXISTS 'morador_exiliado'@'%';",
+    "puntos": 10,
+    "pista": "Utiliza DROP USER IF EXISTS 'usuario'@'host'; para borrar la cuenta de forma segura.",
+    "variaciones": [
+      {
+        "enunciado": "Renombra la cuenta <code>'explorador1'@'%'</code> para que pase a llamarse <code>'explorador_veterano'@'%'</code> manteniendo sus privilegios.",
+        "query_solucion": "RENAME USER 'explorador1'@'%' TO 'explorador_veterano'@'%';"
+      },
+      {
+        "enunciado": "Fuerza la caducidad inmediata de la contraseña de la cuenta <code>'tecnico_baja'@'localhost'</code> en su próximo inicio de sesión.",
+        "query_solucion": "ALTER USER 'tecnico_baja'@'localhost' PASSWORD EXPIRE;"
+      }
+    ]
+  },
+  {
+    "id": 868,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Base de Datos (GRANT ON bd.*)",
+    "titulo": "Conceder SELECT e INSERT sobre toda la BD refugio",
+    "enunciado": "Aplica el principio de mínimo privilegio concediendo únicamente los permisos <b>SELECT</b> e <b>INSERT</b> sobre todas las tablas de la base de datos <code>refugio</code> a la cuenta <code>'gestor_vault'@'192.168.1.%'</code>.",
+    "bd": "refugio",
+    "query_solucion": "GRANT SELECT, INSERT ON refugio.* TO 'gestor_vault'@'192.168.1.%';",
+    "puntos": 10,
+    "pista": "El alcance de base de datos completa se indica con ON refugio.* TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Concede solo el privilegio de lectura <b>SELECT</b> sobre toda la base de datos <code>refugio</code> a <code>'registro_civil'@'%'</code>.",
+        "query_solucion": "GRANT SELECT ON refugio.* TO 'registro_civil'@'%';"
+      },
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre toda la base de datos <code>refugio</code> a <code>'gestor_vault'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT, UPDATE ON refugio.* TO 'gestor_vault'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 869,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Tabla (GRANT ON bd.tabla)",
+    "titulo": "Conceder permisos sobre la tabla Expediciones",
+    "enunciado": "Concede los privilegios <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la tabla <code>refugio.Expediciones</code> al usuario <code>'logistica_vault'@'%'</code>.",
+    "bd": "refugio",
+    "query_solucion": "GRANT SELECT, UPDATE ON refugio.Expediciones TO 'logistica_vault'@'%';",
+    "puntos": 10,
+    "pista": "Para restringir permisos a una sola tabla utiliza ON refugio.Expediciones.",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> únicamente sobre la tabla <code>refugio.Suministros</code> al usuario <code>'logistica_vault'@'%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON refugio.Suministros TO 'logistica_vault'@'%';"
+      },
+      {
+        "enunciado": "Concede el permiso DDL <b>INDEX</b> y lectura <b>SELECT</b> sobre la tabla <code>refugio.Expediciones</code> al usuario <code>'gestor_vault'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INDEX ON refugio.Expediciones TO 'gestor_vault'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 870,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Columna (GRANT SELECT (cols))",
+    "titulo": "Acceso granular por columnas en Moradores",
+    "enunciado": "Concede permiso de lectura <b>SELECT</b> únicamente sobre las columnas <b>id_morador</b>, <b>nombre</b>, <b>id_trabajo</b> de la tabla <code>refugio.Moradores</code> a la cuenta <code>'registro_civil'@'%'</code> para evitar que acceda al resto de campos.",
+    "bd": "refugio",
+    "query_solucion": "GRANT SELECT (id_morador, nombre, id_trabajo) ON refugio.Moradores TO 'registro_civil'@'%';",
+    "puntos": 10,
+    "pista": "Indica las columnas entre paréntesis justo después de SELECT: GRANT SELECT (id_morador, nombre, id_trabajo) ON refugio.Moradores TO ...",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> solo sobre las columnas <b>id_suministro</b>, <b>tipo</b> de la tabla <code>refugio.Suministros</code> a <code>'registro_civil'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (id_suministro, tipo) ON refugio.Suministros TO 'registro_civil'@'%';"
+      },
+      {
+        "enunciado": "Concede <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la columna <b>botin_recuperado</b> de la tabla <code>refugio.Expediciones</code> a <code>'logistica_vault'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (botin_recuperado), UPDATE (botin_recuperado) ON refugio.Expediciones TO 'logistica_vault'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 871,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Delegación de privilegios (WITH GRANT OPTION)",
+    "titulo": "Conceder permisos delegables sobre Suministros",
+    "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre la tabla <code>refugio.Suministros</code> al usuario <code>'oficial_suministros'@'192.168.1.%'</code>, permitiéndole además delegar esos mismos permisos a otros usuarios.",
+    "bd": "refugio",
+    "query_solucion": "GRANT SELECT, INSERT, UPDATE ON refugio.Suministros TO 'oficial_suministros'@'192.168.1.%' WITH GRANT OPTION;",
+    "puntos": 10,
+    "pista": "Para permitir que un usuario delegue sus privilegios a otros se añade WITH GRANT OPTION al final del GRANT.",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> sobre toda la base de datos <code>refugio</code> a <code>'oficial_suministros'@'192.168.1.%'</code> con capacidad de delegación.",
+        "query_solucion": "GRANT SELECT ON refugio.* TO 'oficial_suministros'@'192.168.1.%' WITH GRANT OPTION;"
+      },
+      {
+        "enunciado": "Revoca únicamente la capacidad de delegación (<b>GRANT OPTION</b>) sobre <code>refugio.*</code> al usuario <code>'oficial_suministros'@'192.168.1.%'</code>.",
+        "query_solucion": "REVOKE GRANT OPTION ON refugio.* FROM 'oficial_suministros'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 872,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Privilegios administrativos globales (ON *.*)",
+    "titulo": "Permisos de monitorización global para monitor_vault",
+    "enunciado": "Concede los privilegios administrativos <b>RELOAD</b> y <b>PROCESS</b> a nivel global del servidor (<code>*.*</code>) a la cuenta local <code>'monitor_vault'@'localhost'</code>.",
+    "bd": "refugio",
+    "query_solucion": "GRANT RELOAD, PROCESS ON *.* TO 'monitor_vault'@'localhost';",
+    "puntos": 10,
+    "pista": "Los privilegios administrativos globales siempre se otorgan con la cláusula ON *.*.",
+    "variaciones": [
+      {
+        "enunciado": "Concede el privilegio global <b>SHOW DATABASES</b> sobre <code>*.*</code> a la cuenta <code>'monitor_vault'@'localhost'</code>.",
+        "query_solucion": "GRANT SHOW DATABASES ON *.* TO 'monitor_vault'@'localhost';"
+      },
+      {
+        "enunciado": "Recarga manualmente las tablas de privilegios en memoria tras una edición directa en <code>mysql.user</code> usando el comando correspondiente.",
+        "query_solucion": "FLUSH PRIVILEGES;"
+      }
+    ]
+  },
+  {
+    "id": 873,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Revocación de privilegios (REVOKE)",
+    "titulo": "Revocar permisos peligrosos a explorador_yermo",
+    "enunciado": "Por seguridad (principio de mínimo privilegio), revoca los privilegios <b>DELETE</b> y <b>DROP</b> sobre toda la base de datos <code>refugio</code> a la cuenta <code>'explorador_yermo'@'%'</code>.",
+    "bd": "refugio",
+    "query_solucion": "REVOKE DELETE, DROP ON refugio.* FROM 'explorador_yermo'@'%';",
+    "puntos": 10,
+    "pista": "Recuerda que en REVOKE se utiliza FROM (nunca TO): REVOKE priv1, priv2 ON bd.* FROM 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Revoca el privilegio <b>UPDATE</b> sobre la tabla <code>refugio.Expediciones</code> al usuario <code>'logistica_vault'@'%'</code>.",
+        "query_solucion": "REVOKE UPDATE ON refugio.Expediciones FROM 'logistica_vault'@'%';"
+      },
+      {
+        "enunciado": "Revoca <b>todos los privilegios</b> y la capacidad de delegación (<code>ALL PRIVILEGES, GRANT OPTION</code>) a la cuenta <code>'explorador_yermo'@'%'</code>.",
+        "query_solucion": "REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'explorador_yermo'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 874,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Auditoría e inspección de permisos (SHOW GRANTS)",
+    "titulo": "Auditar los privilegios de auditor_vaulttec",
+    "enunciado": "Escribe la sentencia SQL para inspeccionar todos los privilegios que tiene concedidos actualmente la cuenta <code>'auditor_vaulttec'@'localhost'</code>.",
+    "bd": "refugio",
+    "query_solucion": "SHOW GRANTS FOR 'auditor_vaulttec'@'localhost';",
+    "puntos": 10,
+    "pista": "Utiliza SHOW GRANTS FOR 'usuario'@'host'; para auditar los permisos de una cuenta concreta.",
+    "variaciones": [
+      {
+        "enunciado": "Inspecciona los permisos concedidos al usuario actualmente conectado a la sesión (sin especificar cuenta).",
+        "query_solucion": "SHOW GRANTS;"
+      },
+      {
+        "enunciado": "Consulta los privilegios concedidos a la cuenta <code>'explorador_yermo'@'%'</code>.",
+        "query_solucion": "SHOW GRANTS FOR 'explorador_yermo'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 875,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Creación (CREATE ROLE)",
+    "titulo": "Crear el rol rol_medico_vault",
+    "enunciado": "Implementa el modelo RBAC creando un nuevo rol llamado <code>'rol_medico_vault'</code> para centralizar los permisos de este perfil en <b>Refugio (Vault-Tec)</b>.",
+    "bd": "refugio",
+    "query_solucion": "CREATE ROLE 'rol_medico_vault';",
+    "puntos": 10,
+    "pista": "La sintaxis en MariaDB es CREATE ROLE 'nombre_rol'; (un rol no lleva '@host').",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> sobre la tabla <code>refugio.Trabajos</code> al rol <code>'rol_medico_vault'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON refugio.Trabajos TO 'rol_medico_vault';"
+      },
+      {
+        "enunciado": "Elimina el rol obsoleto <code>'rol_obsoleto_vault'</code> evitando errores si no existe.",
+        "query_solucion": "DROP ROLE IF EXISTS 'rol_obsoleto_vault';"
+      }
+    ]
+  },
+  {
+    "id": 876,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Asignación a usuarios (GRANT rol TO)",
+    "titulo": "Asignar el rol rol_medico_vault a lucy_vault",
+    "enunciado": "Asigna el rol <code>'rol_medico_vault'</code> a la cuenta de usuario <code>'lucy_vault'@'%'</code>.",
+    "bd": "refugio",
+    "query_solucion": "GRANT 'rol_medico_vault' TO 'lucy_vault'@'%';",
+    "puntos": 10,
+    "pista": "Para asignar un rol a un usuario no se usa la cláusula ON: GRANT 'rol' TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Asigna el rol <code>'rol_medico_vault'</code> al usuario <code>'overseer'@'%'</code> delegándole además la administración de ese rol (<code>WITH ADMIN OPTION</code>).",
+        "query_solucion": "GRANT 'rol_medico_vault' TO 'overseer'@'%' WITH ADMIN OPTION;"
+      },
+      {
+        "enunciado": "Revoca el rol <code>'rol_explorador'</code> de la cuenta de usuario <code>'lucy_vault'@'%'</code>.",
+        "query_solucion": "REVOKE 'rol_explorador' FROM 'lucy_vault'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 877,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Activación de Roles (SET DEFAULT ROLE)",
+    "titulo": "Activar por defecto el rol rol_medico_vault",
+    "enunciado": "En MariaDB los roles no se activan automáticamente al iniciar sesión. Configura el rol <code>'rol_medico_vault'</code> como rol predeterminado para la cuenta <code>'lucy_vault'@'%'</code>.",
+    "bd": "refugio",
+    "query_solucion": "SET DEFAULT ROLE 'rol_medico_vault' FOR 'lucy_vault'@'%';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis de MariaDB: SET DEFAULT ROLE 'nombre_rol' FOR 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Activa el rol <code>'rol_medico_vault'</code> manualmente en la sesión actual.",
+        "query_solucion": "SET ROLE 'rol_medico_vault';"
+      },
+      {
+        "enunciado": "Desactiva todos los roles activos en la sesión actual volviendo a los privilegios base del usuario.",
+        "query_solucion": "SET ROLE NONE;"
+      }
+    ]
+  },
+  {
+    "id": 878,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Vistas como barrera de seguridad (WITH CHECK OPTION)",
+    "titulo": "Crear vista segura vista_trabajos_seguros",
+    "enunciado": "Crea o reemplaza de forma atómica una vista de seguridad llamada <code>vista_trabajos_seguros</code> que muestre las columnas <b>id_trabajo</b>, <b>titulo</b> y <b>riesgo</b> de la tabla <code>Trabajos</code> filtrando únicamente los trabajos de riesgo bajo (<code>riesgo = 'Bajo'</code>). Añade la cláusula <b>WITH CHECK OPTION</b> para impedir que se inserten o modifiquen registros que incumplan el filtro.",
+    "bd": "refugio",
+    "query_solucion": "CREATE OR REPLACE VIEW vista_trabajos_seguros AS SELECT id_trabajo, titulo, riesgo FROM Trabajos WHERE riesgo = 'Bajo' WITH CHECK OPTION;",
+    "puntos": 10,
+    "pista": "Estructura: CREATE OR REPLACE VIEW nombre_vista AS SELECT col1, col2 FROM Tabla WHERE condicion WITH CHECK OPTION;",
+    "variaciones": [
+      {
+        "enunciado": "Crea o reemplaza la vista de seguridad que muestre <b>id_suministro</b>, <b>tipo</b> y <b>cantidad_kilos</b> de <code>Suministros</code> con <code>cantidad_kilos >= 100</code>, incluyendo <code>WITH CHECK OPTION</code>.",
+        "query_solucion": "CREATE OR REPLACE VIEW vista_suministros_stock AS SELECT id_suministro, tipo, cantidad_kilos FROM Suministros WHERE cantidad_kilos >= 100 WITH CHECK OPTION;"
+      },
+      {
+        "enunciado": "Crea una vista de seguridad a nivel de columna que oculte los atributos SPECIAL mostrando solo <b>id_morador</b>, <b>nombre</b> y <b>id_trabajo</b> de <code>Moradores</code>.",
+        "query_solucion": "CREATE VIEW vista_moradores_publico AS SELECT id_morador, nombre, id_trabajo FROM Moradores;"
+      }
+    ]
+  },
+  {
+    "id": 879,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Sinónimos y abstracción de esquemas (CREATE SYNONYM)",
+    "titulo": "Crear sinónimo almacen_vault para ocultar esquema",
+    "enunciado": "Crea un sinónimo privado llamado <code>almacen_vault</code> que apunte a la tabla <code>refugio.Suministros</code> para abstraer el esquema físico a las aplicaciones.",
+    "bd": "refugio",
+    "query_solucion": "CREATE SYNONYM almacen_vault FOR refugio.Suministros;",
+    "puntos": 10,
+    "pista": "Sintaxis de sinónimos en MariaDB 10.5+: CREATE SYNONYM nombre_sinonimo FOR bd.tabla;",
+    "variaciones": [
+      {
+        "enunciado": "Crea un <b>sinónimo público</b> llamado <code>censo_moradores</code> accesible por todos los usuarios apuntando a <code>refugio.Suministros</code>.",
+        "query_solucion": "CREATE PUBLIC SYNONYM censo_moradores FOR refugio.Suministros;"
+      },
+      {
+        "enunciado": "Elimina el sinónimo privado <code>alias_yermo_old</code> evitando errores si no existe.",
+        "query_solucion": "DROP SYNONYM IF EXISTS alias_yermo_old;"
+      }
+    ]
+  },
+  {
+    "id": 880,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Gestión de usuarios (CREATE USER)",
+    "titulo": "Crear cuenta de usuario en Héroes (Agencias)",
+    "enunciado": "Crea una cuenta de usuario en MariaDB llamada <code>'despachador_ua'@'192.168.1.%'</code> autenticada con la contraseña exacta <code>'PlusUltra2025!'</code>.",
+    "bd": "heroes",
+    "query_solucion": "CREATE USER 'despachador_ua'@'192.168.1.%' IDENTIFIED BY 'PlusUltra2025!';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis CREATE USER 'usuario'@'host' IDENTIFIED BY 'contraseña'; respetando exactamente las comillas simples y mayúsculas de la clave.",
+    "variaciones": [
+      {
+        "enunciado": "Crea una cuenta de usuario local llamada <code>'backup_agencia'@'localhost'</code> con la contraseña <code>'HeroBak#01'</code>.",
+        "query_solucion": "CREATE USER 'backup_agencia'@'localhost' IDENTIFIED BY 'HeroBak#01';"
+      },
+      {
+        "enunciado": "Crea una cuenta llamada <code>'operador_campo'@'%'</code> identificada con la contraseña <code>'MisionPass*88'</code>.",
+        "query_solucion": "CREATE USER 'operador_campo'@'%' IDENTIFIED BY 'MisionPass*88';"
+      }
+    ]
+  },
+  {
+    "id": 881,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Seguridad de cuentas (ALTER USER)",
+    "titulo": "Exigir conexión cifrada TLS/SSL a director_agencia",
+    "enunciado": "Modifica la cuenta existente <code>'director_agencia'@'192.168.1.%'</code> para exigir obligatoriamente conexión cifrada mediante <b>SSL</b>.",
+    "bd": "heroes",
+    "query_solucion": "ALTER USER 'director_agencia'@'192.168.1.%' REQUIRE SSL;",
+    "puntos": 10,
+    "pista": "Para modificar atributos de una cuenta existente se emplea ALTER USER 'usuario'@'host' REQUIRE SSL;",
+    "variaciones": [
+      {
+        "enunciado": "Cambia la contraseña de la cuenta <code>'sidekick1'@'%'</code> por <code>'Sidekick2025!'</code>.",
+        "query_solucion": "ALTER USER 'sidekick1'@'%' IDENTIFIED BY 'Sidekick2025!';"
+      },
+      {
+        "enunciado": "Bloquea temporalmente la cuenta <code>'heroe_retirado'@'%'</code> impidiendo que pueda iniciar sesión.",
+        "query_solucion": "ALTER USER 'heroe_retirado'@'%' ACCOUNT LOCK;"
+      }
+    ]
+  },
+  {
+    "id": 882,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Baja y mantenimiento de cuentas (DROP / RENAME USER)",
+    "titulo": "Eliminar cuenta dada de baja (heroe_retirado)",
+    "enunciado": "Siguiendo las normas de seguridad en producción, elimina definitivamente la cuenta <code>'heroe_retirado'@'%'</code> evitando que se produzca un error si dicha cuenta ya no existe.",
+    "bd": "heroes",
+    "query_solucion": "DROP USER IF EXISTS 'heroe_retirado'@'%';",
+    "puntos": 10,
+    "pista": "Utiliza DROP USER IF EXISTS 'usuario'@'host'; para borrar la cuenta de forma segura.",
+    "variaciones": [
+      {
+        "enunciado": "Renombra la cuenta <code>'sidekick1'@'%'</code> para que pase a llamarse <code>'heroe_titular'@'%'</code> manteniendo sus privilegios.",
+        "query_solucion": "RENAME USER 'sidekick1'@'%' TO 'heroe_titular'@'%';"
+      },
+      {
+        "enunciado": "Fuerza la caducidad inmediata de la contraseña de la cuenta <code>'pasante_ua'@'%'</code> en su próximo inicio de sesión.",
+        "query_solucion": "ALTER USER 'pasante_ua'@'%' PASSWORD EXPIRE;"
+      }
+    ]
+  },
+  {
+    "id": 883,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Base de Datos (GRANT ON bd.*)",
+    "titulo": "Conceder SELECT e INSERT sobre toda la BD heroes",
+    "enunciado": "Aplica el principio de mínimo privilegio concediendo únicamente los permisos <b>SELECT</b> e <b>INSERT</b> sobre todas las tablas de la base de datos <code>heroes</code> a la cuenta <code>'gestor_agencias'@'192.168.1.%'</code>.",
+    "bd": "heroes",
+    "query_solucion": "GRANT SELECT, INSERT ON heroes.* TO 'gestor_agencias'@'192.168.1.%';",
+    "puntos": 10,
+    "pista": "El alcance de base de datos completa se indica con ON heroes.* TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Concede solo el privilegio de lectura <b>SELECT</b> sobre toda la base de datos <code>heroes</code> a <code>'prensa_heroes'@'%'</code>.",
+        "query_solucion": "GRANT SELECT ON heroes.* TO 'prensa_heroes'@'%';"
+      },
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre toda la base de datos <code>heroes</code> a <code>'gestor_agencias'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT, UPDATE ON heroes.* TO 'gestor_agencias'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 884,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Tabla (GRANT ON bd.tabla)",
+    "titulo": "Conceder permisos sobre la tabla Misiones",
+    "enunciado": "Concede los privilegios <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la tabla <code>heroes.Misiones</code> al usuario <code>'central_misiones'@'%'</code>.",
+    "bd": "heroes",
+    "query_solucion": "GRANT SELECT, UPDATE ON heroes.Misiones TO 'central_misiones'@'%';",
+    "puntos": 10,
+    "pista": "Para restringir permisos a una sola tabla utiliza ON heroes.Misiones.",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> únicamente sobre la tabla <code>heroes.Agencias</code> al usuario <code>'central_misiones'@'%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON heroes.Agencias TO 'central_misiones'@'%';"
+      },
+      {
+        "enunciado": "Concede el permiso DDL <b>INDEX</b> y lectura <b>SELECT</b> sobre la tabla <code>heroes.Misiones</code> al usuario <code>'gestor_agencias'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INDEX ON heroes.Misiones TO 'gestor_agencias'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 885,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Columna (GRANT SELECT (cols))",
+    "titulo": "Acceso granular por columnas en Heroes",
+    "enunciado": "Concede permiso de lectura <b>SELECT</b> únicamente sobre las columnas <b>id_heroe</b>, <b>alias</b>, <b>id_agencia</b> de la tabla <code>heroes.Heroes</code> a la cuenta <code>'prensa_heroes'@'%'</code> para evitar que acceda al resto de campos.",
+    "bd": "heroes",
+    "query_solucion": "GRANT SELECT (id_heroe, alias, id_agencia) ON heroes.Heroes TO 'prensa_heroes'@'%';",
+    "puntos": 10,
+    "pista": "Indica las columnas entre paréntesis justo después de SELECT: GRANT SELECT (id_heroe, alias, id_agencia) ON heroes.Heroes TO ...",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> solo sobre las columnas <b>id_agencia</b>, <b>nombre_agencia</b> de la tabla <code>heroes.Agencias</code> a <code>'prensa_heroes'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (id_agencia, nombre_agencia) ON heroes.Agencias TO 'prensa_heroes'@'%';"
+      },
+      {
+        "enunciado": "Concede <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la columna <b>nivel_amenaza</b> de la tabla <code>heroes.Misiones</code> a <code>'central_misiones'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (nivel_amenaza), UPDATE (nivel_amenaza) ON heroes.Misiones TO 'central_misiones'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 886,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Delegación de privilegios (WITH GRANT OPTION)",
+    "titulo": "Conceder permisos delegables sobre Agencias",
+    "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre la tabla <code>heroes.Agencias</code> al usuario <code>'comision_seguridad'@'192.168.1.%'</code>, permitiéndole además delegar esos mismos permisos a otros usuarios.",
+    "bd": "heroes",
+    "query_solucion": "GRANT SELECT, INSERT, UPDATE ON heroes.Agencias TO 'comision_seguridad'@'192.168.1.%' WITH GRANT OPTION;",
+    "puntos": 10,
+    "pista": "Para permitir que un usuario delegue sus privilegios a otros se añade WITH GRANT OPTION al final del GRANT.",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> sobre toda la base de datos <code>heroes</code> a <code>'comision_seguridad'@'192.168.1.%'</code> con capacidad de delegación.",
+        "query_solucion": "GRANT SELECT ON heroes.* TO 'comision_seguridad'@'192.168.1.%' WITH GRANT OPTION;"
+      },
+      {
+        "enunciado": "Revoca únicamente la capacidad de delegación (<b>GRANT OPTION</b>) sobre <code>heroes.*</code> al usuario <code>'comision_seguridad'@'192.168.1.%'</code>.",
+        "query_solucion": "REVOKE GRANT OPTION ON heroes.* FROM 'comision_seguridad'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 887,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Privilegios administrativos globales (ON *.*)",
+    "titulo": "Permisos de monitorización global para monitor_heroes",
+    "enunciado": "Concede los privilegios administrativos <b>RELOAD</b> y <b>PROCESS</b> a nivel global del servidor (<code>*.*</code>) a la cuenta local <code>'monitor_heroes'@'localhost'</code>.",
+    "bd": "heroes",
+    "query_solucion": "GRANT RELOAD, PROCESS ON *.* TO 'monitor_heroes'@'localhost';",
+    "puntos": 10,
+    "pista": "Los privilegios administrativos globales siempre se otorgan con la cláusula ON *.*.",
+    "variaciones": [
+      {
+        "enunciado": "Concede el privilegio global <b>SHOW DATABASES</b> sobre <code>*.*</code> a la cuenta <code>'monitor_heroes'@'localhost'</code>.",
+        "query_solucion": "GRANT SHOW DATABASES ON *.* TO 'monitor_heroes'@'localhost';"
+      },
+      {
+        "enunciado": "Recarga manualmente las tablas de privilegios en memoria tras una edición directa en <code>mysql.user</code> usando el comando correspondiente.",
+        "query_solucion": "FLUSH PRIVILEGES;"
+      }
+    ]
+  },
+  {
+    "id": 888,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Revocación de privilegios (REVOKE)",
+    "titulo": "Revocar permisos peligrosos a pasante_campo",
+    "enunciado": "Por seguridad (principio de mínimo privilegio), revoca los privilegios <b>DELETE</b> y <b>DROP</b> sobre toda la base de datos <code>heroes</code> a la cuenta <code>'pasante_campo'@'%'</code>.",
+    "bd": "heroes",
+    "query_solucion": "REVOKE DELETE, DROP ON heroes.* FROM 'pasante_campo'@'%';",
+    "puntos": 10,
+    "pista": "Recuerda que en REVOKE se utiliza FROM (nunca TO): REVOKE priv1, priv2 ON bd.* FROM 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Revoca el privilegio <b>UPDATE</b> sobre la tabla <code>heroes.Misiones</code> al usuario <code>'central_misiones'@'%'</code>.",
+        "query_solucion": "REVOKE UPDATE ON heroes.Misiones FROM 'central_misiones'@'%';"
+      },
+      {
+        "enunciado": "Revoca <b>todos los privilegios</b> y la capacidad de delegación (<code>ALL PRIVILEGES, GRANT OPTION</code>) a la cuenta <code>'pasante_campo'@'%'</code>.",
+        "query_solucion": "REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'pasante_campo'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 889,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Auditoría e inspección de permisos (SHOW GRANTS)",
+    "titulo": "Auditar los privilegios de auditor_comision",
+    "enunciado": "Escribe la sentencia SQL para inspeccionar todos los privilegios que tiene concedidos actualmente la cuenta <code>'auditor_comision'@'localhost'</code>.",
+    "bd": "heroes",
+    "query_solucion": "SHOW GRANTS FOR 'auditor_comision'@'localhost';",
+    "puntos": 10,
+    "pista": "Utiliza SHOW GRANTS FOR 'usuario'@'host'; para auditar los permisos de una cuenta concreta.",
+    "variaciones": [
+      {
+        "enunciado": "Inspecciona los permisos concedidos al usuario actualmente conectado a la sesión (sin especificar cuenta).",
+        "query_solucion": "SHOW GRANTS;"
+      },
+      {
+        "enunciado": "Consulta los privilegios concedidos a la cuenta <code>'pasante_campo'@'%'</code>.",
+        "query_solucion": "SHOW GRANTS FOR 'pasante_campo'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 890,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Creación (CREATE ROLE)",
+    "titulo": "Crear el rol rol_heroe_pro",
+    "enunciado": "Implementa el modelo RBAC creando un nuevo rol llamado <code>'rol_heroe_pro'</code> para centralizar los permisos de este perfil en <b>Héroes (Agencias)</b>.",
+    "bd": "heroes",
+    "query_solucion": "CREATE ROLE 'rol_heroe_pro';",
+    "puntos": 10,
+    "pista": "La sintaxis en MariaDB es CREATE ROLE 'nombre_rol'; (un rol no lleva '@host').",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> sobre la tabla <code>heroes.Registro_Misiones</code> al rol <code>'rol_heroe_pro'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON heroes.Registro_Misiones TO 'rol_heroe_pro';"
+      },
+      {
+        "enunciado": "Elimina el rol obsoleto <code>'rol_temporal_ua'</code> evitando errores si no existe.",
+        "query_solucion": "DROP ROLE IF EXISTS 'rol_temporal_ua';"
+      }
+    ]
+  },
+  {
+    "id": 891,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Asignación a usuarios (GRANT rol TO)",
+    "titulo": "Asignar el rol rol_heroe_pro a deku_ops",
+    "enunciado": "Asigna el rol <code>'rol_heroe_pro'</code> a la cuenta de usuario <code>'deku_ops'@'%'</code>.",
+    "bd": "heroes",
+    "query_solucion": "GRANT 'rol_heroe_pro' TO 'deku_ops'@'%';",
+    "puntos": 10,
+    "pista": "Para asignar un rol a un usuario no se usa la cláusula ON: GRANT 'rol' TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Asigna el rol <code>'rol_heroe_pro'</code> al usuario <code>'endeavor_admin'@'%'</code> delegándole además la administración de ese rol (<code>WITH ADMIN OPTION</code>).",
+        "query_solucion": "GRANT 'rol_heroe_pro' TO 'endeavor_admin'@'%' WITH ADMIN OPTION;"
+      },
+      {
+        "enunciado": "Revoca el rol <code>'rol_sidekick'</code> de la cuenta de usuario <code>'deku_ops'@'%'</code>.",
+        "query_solucion": "REVOKE 'rol_sidekick' FROM 'deku_ops'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 892,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Activación de Roles (SET DEFAULT ROLE)",
+    "titulo": "Activar por defecto el rol rol_heroe_pro",
+    "enunciado": "En MariaDB los roles no se activan automáticamente al iniciar sesión. Configura el rol <code>'rol_heroe_pro'</code> como rol predeterminado para la cuenta <code>'deku_ops'@'%'</code>.",
+    "bd": "heroes",
+    "query_solucion": "SET DEFAULT ROLE 'rol_heroe_pro' FOR 'deku_ops'@'%';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis de MariaDB: SET DEFAULT ROLE 'nombre_rol' FOR 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Activa el rol <code>'rol_heroe_pro'</code> manualmente en la sesión actual.",
+        "query_solucion": "SET ROLE 'rol_heroe_pro';"
+      },
+      {
+        "enunciado": "Desactiva todos los roles activos en la sesión actual volviendo a los privilegios base del usuario.",
+        "query_solucion": "SET ROLE NONE;"
+      }
+    ]
+  },
+  {
+    "id": 893,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Vistas como barrera de seguridad (WITH CHECK OPTION)",
+    "titulo": "Crear vista segura vista_agencias_tokio",
+    "enunciado": "Crea o reemplaza de forma atómica una vista de seguridad llamada <code>vista_agencias_tokio</code> que muestre las columnas <b>id_agencia</b>, <b>nombre_agencia</b> y <b>ciudad</b> de la tabla <code>Agencias</code> filtrando únicamente las ubicadas en Tokio (<code>ciudad = 'Tokio'</code>). Añade la cláusula <b>WITH CHECK OPTION</b> para impedir que se inserten o modifiquen registros que incumplan el filtro.",
+    "bd": "heroes",
+    "query_solucion": "CREATE OR REPLACE VIEW vista_agencias_tokio AS SELECT id_agencia, nombre_agencia, ciudad FROM Agencias WHERE ciudad = 'Tokio' WITH CHECK OPTION;",
+    "puntos": 10,
+    "pista": "Estructura: CREATE OR REPLACE VIEW nombre_vista AS SELECT col1, col2 FROM Tabla WHERE condicion WITH CHECK OPTION;",
+    "variaciones": [
+      {
+        "enunciado": "Crea o reemplaza la vista de seguridad que muestre <b>id_mision</b>, <b>descripcion</b> y <b>nivel_amenaza</b> de <code>Misiones</code> donde <code>nivel_amenaza = 'Nivel Dragón'</code> con <code>WITH CHECK OPTION</code>.",
+        "query_solucion": "CREATE OR REPLACE VIEW vista_misiones_dragon AS SELECT id_mision, descripcion, nivel_amenaza FROM Misiones WHERE nivel_amenaza = 'Nivel Dragón' WITH CHECK OPTION;"
+      },
+      {
+        "enunciado": "Crea una vista de seguridad a nivel de columna que oculte el don secreto mostrando solo <b>id_heroe</b>, <b>alias</b> y <b>id_agencia</b> de <code>Heroes</code>.",
+        "query_solucion": "CREATE VIEW vista_heroes_publico AS SELECT id_heroe, alias, id_agencia FROM Heroes;"
+      }
+    ]
+  },
+  {
+    "id": 894,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Sinónimos y abstracción de esquemas (CREATE SYNONYM)",
+    "titulo": "Crear sinónimo directorio_heroes para ocultar esquema",
+    "enunciado": "Crea un sinónimo privado llamado <code>directorio_heroes</code> que apunte a la tabla <code>heroes.Heroes</code> para abstraer el esquema físico a las aplicaciones.",
+    "bd": "heroes",
+    "query_solucion": "CREATE SYNONYM directorio_heroes FOR heroes.Heroes;",
+    "puntos": 10,
+    "pista": "Sintaxis de sinónimos en MariaDB 10.5+: CREATE SYNONYM nombre_sinonimo FOR bd.tabla;",
+    "variaciones": [
+      {
+        "enunciado": "Crea un <b>sinónimo público</b> llamado <code>misiones_activas</code> accesible por todos los usuarios apuntando a <code>heroes.Agencias</code>.",
+        "query_solucion": "CREATE PUBLIC SYNONYM misiones_activas FOR heroes.Agencias;"
+      },
+      {
+        "enunciado": "Elimina el sinónimo privado <code>alias_agencias_old</code> evitando errores si no existe.",
+        "query_solucion": "DROP SYNONYM IF EXISTS alias_agencias_old;"
+      }
+    ]
+  },
+  {
+    "id": 895,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Gestión de usuarios (CREATE USER)",
+    "titulo": "Crear cuenta de usuario en Hogwarts",
+    "enunciado": "Crea una cuenta de usuario en MariaDB llamada <code>'profesor_pociones'@'192.168.1.%'</code> autenticada con la contraseña exacta <code>'Alohomora2025!'</code>.",
+    "bd": "hogwarts",
+    "query_solucion": "CREATE USER 'profesor_pociones'@'192.168.1.%' IDENTIFIED BY 'Alohomora2025!';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis CREATE USER 'usuario'@'host' IDENTIFIED BY 'contraseña'; respetando exactamente las comillas simples y mayúsculas de la clave.",
+    "variaciones": [
+      {
+        "enunciado": "Crea una cuenta de usuario local llamada <code>'backup_castillo'@'localhost'</code> con la contraseña <code>'LumosBak#93'</code>.",
+        "query_solucion": "CREATE USER 'backup_castillo'@'localhost' IDENTIFIED BY 'LumosBak#93';"
+      },
+      {
+        "enunciado": "Crea una cuenta llamada <code>'prefecto_red'@'%'</code> identificada con la contraseña <code>'Expecto*2025'</code>.",
+        "query_solucion": "CREATE USER 'prefecto_red'@'%' IDENTIFIED BY 'Expecto*2025';"
+      }
+    ]
+  },
+  {
+    "id": 896,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Seguridad de cuentas (ALTER USER)",
+    "titulo": "Exigir conexión cifrada TLS/SSL a subdirectora",
+    "enunciado": "Modifica la cuenta existente <code>'subdirectora'@'192.168.1.%'</code> para exigir obligatoriamente conexión cifrada mediante <b>SSL</b>.",
+    "bd": "hogwarts",
+    "query_solucion": "ALTER USER 'subdirectora'@'192.168.1.%' REQUIRE SSL;",
+    "puntos": 10,
+    "pista": "Para modificar atributos de una cuenta existente se emplea ALTER USER 'usuario'@'host' REQUIRE SSL;",
+    "variaciones": [
+      {
+        "enunciado": "Cambia la contraseña de la cuenta <code>'bibliotecaria'@'%'</code> por <code>'PinceSec2025!'</code>.",
+        "query_solucion": "ALTER USER 'bibliotecaria'@'%' IDENTIFIED BY 'PinceSec2025!';"
+      },
+      {
+        "enunciado": "Bloquea temporalmente la cuenta <code>'alumno_expulsado'@'%'</code> impidiendo que pueda iniciar sesión.",
+        "query_solucion": "ALTER USER 'alumno_expulsado'@'%' ACCOUNT LOCK;"
+      }
+    ]
+  },
+  {
+    "id": 897,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Baja y mantenimiento de cuentas (DROP / RENAME USER)",
+    "titulo": "Eliminar cuenta dada de baja (alumno_expulsado)",
+    "enunciado": "Siguiendo las normas de seguridad en producción, elimina definitivamente la cuenta <code>'alumno_expulsado'@'%'</code> evitando que se produzca un error si dicha cuenta ya no existe.",
+    "bd": "hogwarts",
+    "query_solucion": "DROP USER IF EXISTS 'alumno_expulsado'@'%';",
+    "puntos": 10,
+    "pista": "Utiliza DROP USER IF EXISTS 'usuario'@'host'; para borrar la cuenta de forma segura.",
+    "variaciones": [
+      {
+        "enunciado": "Renombra la cuenta <code>'prefecto1'@'%'</code> para que pase a llamarse <code>'premio_anual'@'%'</code> manteniendo sus privilegios.",
+        "query_solucion": "RENAME USER 'prefecto1'@'%' TO 'premio_anual'@'%';"
+      },
+      {
+        "enunciado": "Fuerza la caducidad inmediata de la contraseña de la cuenta <code>'profesor_temporal'@'%'</code> en su próximo inicio de sesión.",
+        "query_solucion": "ALTER USER 'profesor_temporal'@'%' PASSWORD EXPIRE;"
+      }
+    ]
+  },
+  {
+    "id": 898,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Base de Datos (GRANT ON bd.*)",
+    "titulo": "Conceder SELECT e INSERT sobre toda la BD hogwarts",
+    "enunciado": "Aplica el principio de mínimo privilegio concediendo únicamente los permisos <b>SELECT</b> e <b>INSERT</b> sobre todas las tablas de la base de datos <code>hogwarts</code> a la cuenta <code>'secretaria_hogwarts'@'192.168.1.%'</code>.",
+    "bd": "hogwarts",
+    "query_solucion": "GRANT SELECT, INSERT ON hogwarts.* TO 'secretaria_hogwarts'@'192.168.1.%';",
+    "puntos": 10,
+    "pista": "El alcance de base de datos completa se indica con ON hogwarts.* TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Concede solo el privilegio de lectura <b>SELECT</b> sobre toda la base de datos <code>hogwarts</code> a <code>'conserje_filch'@'%'</code>.",
+        "query_solucion": "GRANT SELECT ON hogwarts.* TO 'conserje_filch'@'%';"
+      },
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre toda la base de datos <code>hogwarts</code> a <code>'secretaria_hogwarts'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT, UPDATE ON hogwarts.* TO 'secretaria_hogwarts'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 899,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Tabla (GRANT ON bd.tabla)",
+    "titulo": "Conceder permisos sobre la tabla Matriculas",
+    "enunciado": "Concede los privilegios <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la tabla <code>hogwarts.Matriculas</code> al usuario <code>'evaluador_timos'@'%'</code>.",
+    "bd": "hogwarts",
+    "query_solucion": "GRANT SELECT, UPDATE ON hogwarts.Matriculas TO 'evaluador_timos'@'%';",
+    "puntos": 10,
+    "pista": "Para restringir permisos a una sola tabla utiliza ON hogwarts.Matriculas.",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> únicamente sobre la tabla <code>hogwarts.Asignaturas</code> al usuario <code>'evaluador_timos'@'%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON hogwarts.Asignaturas TO 'evaluador_timos'@'%';"
+      },
+      {
+        "enunciado": "Concede el permiso DDL <b>INDEX</b> y lectura <b>SELECT</b> sobre la tabla <code>hogwarts.Matriculas</code> al usuario <code>'secretaria_hogwarts'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INDEX ON hogwarts.Matriculas TO 'secretaria_hogwarts'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 900,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Columna (GRANT SELECT (cols))",
+    "titulo": "Acceso granular por columnas en Alumnos",
+    "enunciado": "Concede permiso de lectura <b>SELECT</b> únicamente sobre las columnas <b>id_alumno</b>, <b>nombre</b>, <b>curso</b> de la tabla <code>hogwarts.Alumnos</code> a la cuenta <code>'conserje_filch'@'%'</code> para evitar que acceda al resto de campos.",
+    "bd": "hogwarts",
+    "query_solucion": "GRANT SELECT (id_alumno, nombre, curso) ON hogwarts.Alumnos TO 'conserje_filch'@'%';",
+    "puntos": 10,
+    "pista": "Indica las columnas entre paréntesis justo después de SELECT: GRANT SELECT (id_alumno, nombre, curso) ON hogwarts.Alumnos TO ...",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> solo sobre las columnas <b>id_asignatura</b>, <b>nombre_asig</b> de la tabla <code>hogwarts.Asignaturas</code> a <code>'conserje_filch'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (id_asignatura, nombre_asig) ON hogwarts.Asignaturas TO 'conserje_filch'@'%';"
+      },
+      {
+        "enunciado": "Concede <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la columna <b>nota_timos</b> de la tabla <code>hogwarts.Matriculas</code> a <code>'evaluador_timos'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (nota_timos), UPDATE (nota_timos) ON hogwarts.Matriculas TO 'evaluador_timos'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 901,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Delegación de privilegios (WITH GRANT OPTION)",
+    "titulo": "Conceder permisos delegables sobre Asignaturas",
+    "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre la tabla <code>hogwarts.Asignaturas</code> al usuario <code>'jefe_casa'@'192.168.1.%'</code>, permitiéndole además delegar esos mismos permisos a otros usuarios.",
+    "bd": "hogwarts",
+    "query_solucion": "GRANT SELECT, INSERT, UPDATE ON hogwarts.Asignaturas TO 'jefe_casa'@'192.168.1.%' WITH GRANT OPTION;",
+    "puntos": 10,
+    "pista": "Para permitir que un usuario delegue sus privilegios a otros se añade WITH GRANT OPTION al final del GRANT.",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> sobre toda la base de datos <code>hogwarts</code> a <code>'jefe_casa'@'192.168.1.%'</code> con capacidad de delegación.",
+        "query_solucion": "GRANT SELECT ON hogwarts.* TO 'jefe_casa'@'192.168.1.%' WITH GRANT OPTION;"
+      },
+      {
+        "enunciado": "Revoca únicamente la capacidad de delegación (<b>GRANT OPTION</b>) sobre <code>hogwarts.*</code> al usuario <code>'jefe_casa'@'192.168.1.%'</code>.",
+        "query_solucion": "REVOKE GRANT OPTION ON hogwarts.* FROM 'jefe_casa'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 902,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Privilegios administrativos globales (ON *.*)",
+    "titulo": "Permisos de monitorización global para monitor_hogwarts",
+    "enunciado": "Concede los privilegios administrativos <b>RELOAD</b> y <b>PROCESS</b> a nivel global del servidor (<code>*.*</code>) a la cuenta local <code>'monitor_hogwarts'@'localhost'</code>.",
+    "bd": "hogwarts",
+    "query_solucion": "GRANT RELOAD, PROCESS ON *.* TO 'monitor_hogwarts'@'localhost';",
+    "puntos": 10,
+    "pista": "Los privilegios administrativos globales siempre se otorgan con la cláusula ON *.*.",
+    "variaciones": [
+      {
+        "enunciado": "Concede el privilegio global <b>SHOW DATABASES</b> sobre <code>*.*</code> a la cuenta <code>'monitor_hogwarts'@'localhost'</code>.",
+        "query_solucion": "GRANT SHOW DATABASES ON *.* TO 'monitor_hogwarts'@'localhost';"
+      },
+      {
+        "enunciado": "Recarga manualmente las tablas de privilegios en memoria tras una edición directa en <code>mysql.user</code> usando el comando correspondiente.",
+        "query_solucion": "FLUSH PRIVILEGES;"
+      }
+    ]
+  },
+  {
+    "id": 903,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Revocación de privilegios (REVOKE)",
+    "titulo": "Revocar permisos peligrosos a prefecto_casa",
+    "enunciado": "Por seguridad (principio de mínimo privilegio), revoca los privilegios <b>DELETE</b> y <b>DROP</b> sobre toda la base de datos <code>hogwarts</code> a la cuenta <code>'prefecto_casa'@'%'</code>.",
+    "bd": "hogwarts",
+    "query_solucion": "REVOKE DELETE, DROP ON hogwarts.* FROM 'prefecto_casa'@'%';",
+    "puntos": 10,
+    "pista": "Recuerda que en REVOKE se utiliza FROM (nunca TO): REVOKE priv1, priv2 ON bd.* FROM 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Revoca el privilegio <b>UPDATE</b> sobre la tabla <code>hogwarts.Matriculas</code> al usuario <code>'evaluador_timos'@'%'</code>.",
+        "query_solucion": "REVOKE UPDATE ON hogwarts.Matriculas FROM 'evaluador_timos'@'%';"
+      },
+      {
+        "enunciado": "Revoca <b>todos los privilegios</b> y la capacidad de delegación (<code>ALL PRIVILEGES, GRANT OPTION</code>) a la cuenta <code>'prefecto_casa'@'%'</code>.",
+        "query_solucion": "REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'prefecto_casa'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 904,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Auditoría e inspección de permisos (SHOW GRANTS)",
+    "titulo": "Auditar los privilegios de inspector_ministerio",
+    "enunciado": "Escribe la sentencia SQL para inspeccionar todos los privilegios que tiene concedidos actualmente la cuenta <code>'inspector_ministerio'@'localhost'</code>.",
+    "bd": "hogwarts",
+    "query_solucion": "SHOW GRANTS FOR 'inspector_ministerio'@'localhost';",
+    "puntos": 10,
+    "pista": "Utiliza SHOW GRANTS FOR 'usuario'@'host'; para auditar los permisos de una cuenta concreta.",
+    "variaciones": [
+      {
+        "enunciado": "Inspecciona los permisos concedidos al usuario actualmente conectado a la sesión (sin especificar cuenta).",
+        "query_solucion": "SHOW GRANTS;"
+      },
+      {
+        "enunciado": "Consulta los privilegios concedidos a la cuenta <code>'prefecto_casa'@'%'</code>.",
+        "query_solucion": "SHOW GRANTS FOR 'prefecto_casa'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 905,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Creación (CREATE ROLE)",
+    "titulo": "Crear el rol rol_profesor",
+    "enunciado": "Implementa el modelo RBAC creando un nuevo rol llamado <code>'rol_profesor'</code> para centralizar los permisos de este perfil en <b>Hogwarts</b>.",
+    "bd": "hogwarts",
+    "query_solucion": "CREATE ROLE 'rol_profesor';",
+    "puntos": 10,
+    "pista": "La sintaxis en MariaDB es CREATE ROLE 'nombre_rol'; (un rol no lleva '@host').",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> sobre la tabla <code>hogwarts.Casas</code> al rol <code>'rol_profesor'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON hogwarts.Casas TO 'rol_profesor';"
+      },
+      {
+        "enunciado": "Elimina el rol obsoleto <code>'rol_invitado_magia'</code> evitando errores si no existe.",
+        "query_solucion": "DROP ROLE IF EXISTS 'rol_invitado_magia';"
+      }
+    ]
+  },
+  {
+    "id": 906,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Asignación a usuarios (GRANT rol TO)",
+    "titulo": "Asignar el rol rol_profesor a snape_user",
+    "enunciado": "Asigna el rol <code>'rol_profesor'</code> a la cuenta de usuario <code>'snape_user'@'%'</code>.",
+    "bd": "hogwarts",
+    "query_solucion": "GRANT 'rol_profesor' TO 'snape_user'@'%';",
+    "puntos": 10,
+    "pista": "Para asignar un rol a un usuario no se usa la cláusula ON: GRANT 'rol' TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Asigna el rol <code>'rol_profesor'</code> al usuario <code>'dumbledore_admin'@'%'</code> delegándole además la administración de ese rol (<code>WITH ADMIN OPTION</code>).",
+        "query_solucion": "GRANT 'rol_profesor' TO 'dumbledore_admin'@'%' WITH ADMIN OPTION;"
+      },
+      {
+        "enunciado": "Revoca el rol <code>'rol_prefecto'</code> de la cuenta de usuario <code>'snape_user'@'%'</code>.",
+        "query_solucion": "REVOKE 'rol_prefecto' FROM 'snape_user'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 907,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Activación de Roles (SET DEFAULT ROLE)",
+    "titulo": "Activar por defecto el rol rol_profesor",
+    "enunciado": "En MariaDB los roles no se activan automáticamente al iniciar sesión. Configura el rol <code>'rol_profesor'</code> como rol predeterminado para la cuenta <code>'snape_user'@'%'</code>.",
+    "bd": "hogwarts",
+    "query_solucion": "SET DEFAULT ROLE 'rol_profesor' FOR 'snape_user'@'%';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis de MariaDB: SET DEFAULT ROLE 'nombre_rol' FOR 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Activa el rol <code>'rol_profesor'</code> manualmente en la sesión actual.",
+        "query_solucion": "SET ROLE 'rol_profesor';"
+      },
+      {
+        "enunciado": "Desactiva todos los roles activos en la sesión actual volviendo a los privilegios base del usuario.",
+        "query_solucion": "SET ROLE NONE;"
+      }
+    ]
+  },
+  {
+    "id": 908,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Vistas como barrera de seguridad (WITH CHECK OPTION)",
+    "titulo": "Crear vista segura vista_alumnos_quinto",
+    "enunciado": "Crea o reemplaza de forma atómica una vista de seguridad llamada <code>vista_alumnos_quinto</code> que muestre las columnas <b>id_alumno</b>, <b>nombre</b>, <b>curso</b> y <b>id_casa</b> de la tabla <code>Alumnos</code> filtrando únicamente los alumnos de 5º curso (<code>curso = 5</code>). Añade la cláusula <b>WITH CHECK OPTION</b> para impedir que se inserten o modifiquen registros que incumplan el filtro.",
+    "bd": "hogwarts",
+    "query_solucion": "CREATE OR REPLACE VIEW vista_alumnos_quinto AS SELECT id_alumno, nombre, curso, id_casa FROM Alumnos WHERE curso = 5 WITH CHECK OPTION;",
+    "puntos": 10,
+    "pista": "Estructura: CREATE OR REPLACE VIEW nombre_vista AS SELECT col1, col2 FROM Tabla WHERE condicion WITH CHECK OPTION;",
+    "variaciones": [
+      {
+        "enunciado": "Crea o reemplaza la vista de seguridad que muestre <b>id_alumno</b>, <b>id_asignatura</b> y <b>nota_timos</b> de <code>Matriculas</code> con <code>nota_timos >= 5</code>, añadiendo <code>WITH CHECK OPTION</code>.",
+        "query_solucion": "CREATE OR REPLACE VIEW vista_aprobados_timos AS SELECT id_alumno, id_asignatura, nota_timos FROM Matriculas WHERE nota_timos >= 5 WITH CHECK OPTION;"
+      },
+      {
+        "enunciado": "Crea una vista de seguridad a nivel de columna que muestre únicamente <b>id_asignatura</b> y <b>nombre_asig</b> de <code>Asignaturas</code> sin exponer al profesor.",
+        "query_solucion": "CREATE VIEW vista_asignaturas_publico AS SELECT id_asignatura, nombre_asig FROM Asignaturas;"
+      }
+    ]
+  },
+  {
+    "id": 909,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Sinónimos y abstracción de esquemas (CREATE SYNONYM)",
+    "titulo": "Crear sinónimo catalogo_asignaturas para ocultar esquema",
+    "enunciado": "Crea un sinónimo privado llamado <code>catalogo_asignaturas</code> que apunte a la tabla <code>hogwarts.Asignaturas</code> para abstraer el esquema físico a las aplicaciones.",
+    "bd": "hogwarts",
+    "query_solucion": "CREATE SYNONYM catalogo_asignaturas FOR hogwarts.Asignaturas;",
+    "puntos": 10,
+    "pista": "Sintaxis de sinónimos en MariaDB 10.5+: CREATE SYNONYM nombre_sinonimo FOR bd.tabla;",
+    "variaciones": [
+      {
+        "enunciado": "Crea un <b>sinónimo público</b> llamado <code>casas_magia</code> accesible por todos los usuarios apuntando a <code>hogwarts.Asignaturas</code>.",
+        "query_solucion": "CREATE PUBLIC SYNONYM casas_magia FOR hogwarts.Asignaturas;"
+      },
+      {
+        "enunciado": "Elimina el sinónimo privado <code>alias_timos_old</code> evitando errores si no existe.",
+        "query_solucion": "DROP SYNONYM IF EXISTS alias_timos_old;"
+      }
+    ]
+  },
+  {
+    "id": 910,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Gestión de usuarios (CREATE USER)",
+    "titulo": "Crear cuenta de usuario en Arkham Asylum",
+    "enunciado": "Crea una cuenta de usuario en MariaDB llamada <code>'guardia_noche'@'192.168.1.%'</code> autenticada con la contraseña exacta <code>'ArkhamSec2025!'</code>.",
+    "bd": "arkham",
+    "query_solucion": "CREATE USER 'guardia_noche'@'192.168.1.%' IDENTIFIED BY 'ArkhamSec2025!';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis CREATE USER 'usuario'@'host' IDENTIFIED BY 'contraseña'; respetando exactamente las comillas simples y mayúsculas de la clave.",
+    "variaciones": [
+      {
+        "enunciado": "Crea una cuenta de usuario local llamada <code>'backup_asilo'@'localhost'</code> con la contraseña <code>'GothamBak#44'</code>.",
+        "query_solucion": "CREATE USER 'backup_asilo'@'localhost' IDENTIFIED BY 'GothamBak#44';"
+      },
+      {
+        "enunciado": "Crea una cuenta llamada <code>'psiquiatra_red'@'%'</code> identificada con la contraseña <code>'ClinicaPass*7'</code>.",
+        "query_solucion": "CREATE USER 'psiquiatra_red'@'%' IDENTIFIED BY 'ClinicaPass*7';"
+      }
+    ]
+  },
+  {
+    "id": 911,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Seguridad de cuentas (ALTER USER)",
+    "titulo": "Exigir conexión cifrada TLS/SSL a alcaide_arkham",
+    "enunciado": "Modifica la cuenta existente <code>'alcaide_arkham'@'192.168.1.%'</code> para exigir obligatoriamente conexión cifrada mediante <b>SSL</b>.",
+    "bd": "arkham",
+    "query_solucion": "ALTER USER 'alcaide_arkham'@'192.168.1.%' REQUIRE SSL;",
+    "puntos": 10,
+    "pista": "Para modificar atributos de una cuenta existente se emplea ALTER USER 'usuario'@'host' REQUIRE SSL;",
+    "variaciones": [
+      {
+        "enunciado": "Cambia la contraseña de la cuenta <code>'enfermero1'@'%'</code> por <code>'Enferm2025!'</code>.",
+        "query_solucion": "ALTER USER 'enfermero1'@'%' IDENTIFIED BY 'Enferm2025!';"
+      },
+      {
+        "enunciado": "Bloquea temporalmente la cuenta <code>'guardia_suspendido'@'%'</code> impidiendo que pueda iniciar sesión.",
+        "query_solucion": "ALTER USER 'guardia_suspendido'@'%' ACCOUNT LOCK;"
+      }
+    ]
+  },
+  {
+    "id": 912,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Baja y mantenimiento de cuentas (DROP / RENAME USER)",
+    "titulo": "Eliminar cuenta dada de baja (guardia_suspendido)",
+    "enunciado": "Siguiendo las normas de seguridad en producción, elimina definitivamente la cuenta <code>'guardia_suspendido'@'%'</code> evitando que se produzca un error si dicha cuenta ya no existe.",
+    "bd": "arkham",
+    "query_solucion": "DROP USER IF EXISTS 'guardia_suspendido'@'%';",
+    "puntos": 10,
+    "pista": "Utiliza DROP USER IF EXISTS 'usuario'@'host'; para borrar la cuenta de forma segura.",
+    "variaciones": [
+      {
+        "enunciado": "Renombra la cuenta <code>'guardia_novato'@'%'</code> para que pase a llamarse <code>'guardia_oficial'@'%'</code> manteniendo sus privilegios.",
+        "query_solucion": "RENAME USER 'guardia_novato'@'%' TO 'guardia_oficial'@'%';"
+      },
+      {
+        "enunciado": "Fuerza la caducidad inmediata de la contraseña de la cuenta <code>'interno_baja'@'%'</code> en su próximo inicio de sesión.",
+        "query_solucion": "ALTER USER 'interno_baja'@'%' PASSWORD EXPIRE;"
+      }
+    ]
+  },
+  {
+    "id": 913,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Base de Datos (GRANT ON bd.*)",
+    "titulo": "Conceder SELECT e INSERT sobre toda la BD arkham",
+    "enunciado": "Aplica el principio de mínimo privilegio concediendo únicamente los permisos <b>SELECT</b> e <b>INSERT</b> sobre todas las tablas de la base de datos <code>arkham</code> a la cuenta <code>'gestor_arkham'@'192.168.1.%'</code>.",
+    "bd": "arkham",
+    "query_solucion": "GRANT SELECT, INSERT ON arkham.* TO 'gestor_arkham'@'192.168.1.%';",
+    "puntos": 10,
+    "pista": "El alcance de base de datos completa se indica con ON arkham.* TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Concede solo el privilegio de lectura <b>SELECT</b> sobre toda la base de datos <code>arkham</code> a <code>'recepcion_arkham'@'%'</code>.",
+        "query_solucion": "GRANT SELECT ON arkham.* TO 'recepcion_arkham'@'%';"
+      },
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre toda la base de datos <code>arkham</code> a <code>'gestor_arkham'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT, UPDATE ON arkham.* TO 'gestor_arkham'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 914,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Tabla (GRANT ON bd.tabla)",
+    "titulo": "Conceder permisos sobre la tabla Incidentes",
+    "enunciado": "Concede los privilegios <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la tabla <code>arkham.Incidentes</code> al usuario <code>'central_incidentes'@'%'</code>.",
+    "bd": "arkham",
+    "query_solucion": "GRANT SELECT, UPDATE ON arkham.Incidentes TO 'central_incidentes'@'%';",
+    "puntos": 10,
+    "pista": "Para restringir permisos a una sola tabla utiliza ON arkham.Incidentes.",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> únicamente sobre la tabla <code>arkham.Celdas</code> al usuario <code>'central_incidentes'@'%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON arkham.Celdas TO 'central_incidentes'@'%';"
+      },
+      {
+        "enunciado": "Concede el permiso DDL <b>INDEX</b> y lectura <b>SELECT</b> sobre la tabla <code>arkham.Incidentes</code> al usuario <code>'gestor_arkham'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INDEX ON arkham.Incidentes TO 'gestor_arkham'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 915,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Columna (GRANT SELECT (cols))",
+    "titulo": "Acceso granular por columnas en Villanos",
+    "enunciado": "Concede permiso de lectura <b>SELECT</b> únicamente sobre las columnas <b>id_villano</b>, <b>alias</b>, <b>id_celda</b> de la tabla <code>arkham.Villanos</code> a la cuenta <code>'recepcion_arkham'@'%'</code> para evitar que acceda al resto de campos.",
+    "bd": "arkham",
+    "query_solucion": "GRANT SELECT (id_villano, alias, id_celda) ON arkham.Villanos TO 'recepcion_arkham'@'%';",
+    "puntos": 10,
+    "pista": "Indica las columnas entre paréntesis justo después de SELECT: GRANT SELECT (id_villano, alias, id_celda) ON arkham.Villanos TO ...",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> solo sobre las columnas <b>id_celda</b>, <b>bloque</b> de la tabla <code>arkham.Celdas</code> a <code>'recepcion_arkham'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (id_celda, bloque) ON arkham.Celdas TO 'recepcion_arkham'@'%';"
+      },
+      {
+        "enunciado": "Concede <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la columna <b>descripcion</b> de la tabla <code>arkham.Incidentes</code> a <code>'central_incidentes'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (descripcion), UPDATE (descripcion) ON arkham.Incidentes TO 'central_incidentes'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 916,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Delegación de privilegios (WITH GRANT OPTION)",
+    "titulo": "Conceder permisos delegables sobre Celdas",
+    "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre la tabla <code>arkham.Celdas</code> al usuario <code>'jefe_seguridad_asilo'@'192.168.1.%'</code>, permitiéndole además delegar esos mismos permisos a otros usuarios.",
+    "bd": "arkham",
+    "query_solucion": "GRANT SELECT, INSERT, UPDATE ON arkham.Celdas TO 'jefe_seguridad_asilo'@'192.168.1.%' WITH GRANT OPTION;",
+    "puntos": 10,
+    "pista": "Para permitir que un usuario delegue sus privilegios a otros se añade WITH GRANT OPTION al final del GRANT.",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> sobre toda la base de datos <code>arkham</code> a <code>'jefe_seguridad_asilo'@'192.168.1.%'</code> con capacidad de delegación.",
+        "query_solucion": "GRANT SELECT ON arkham.* TO 'jefe_seguridad_asilo'@'192.168.1.%' WITH GRANT OPTION;"
+      },
+      {
+        "enunciado": "Revoca únicamente la capacidad de delegación (<b>GRANT OPTION</b>) sobre <code>arkham.*</code> al usuario <code>'jefe_seguridad_asilo'@'192.168.1.%'</code>.",
+        "query_solucion": "REVOKE GRANT OPTION ON arkham.* FROM 'jefe_seguridad_asilo'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 917,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Privilegios administrativos globales (ON *.*)",
+    "titulo": "Permisos de monitorización global para monitor_arkham",
+    "enunciado": "Concede los privilegios administrativos <b>RELOAD</b> y <b>PROCESS</b> a nivel global del servidor (<code>*.*</code>) a la cuenta local <code>'monitor_arkham'@'localhost'</code>.",
+    "bd": "arkham",
+    "query_solucion": "GRANT RELOAD, PROCESS ON *.* TO 'monitor_arkham'@'localhost';",
+    "puntos": 10,
+    "pista": "Los privilegios administrativos globales siempre se otorgan con la cláusula ON *.*.",
+    "variaciones": [
+      {
+        "enunciado": "Concede el privilegio global <b>SHOW DATABASES</b> sobre <code>*.*</code> a la cuenta <code>'monitor_arkham'@'localhost'</code>.",
+        "query_solucion": "GRANT SHOW DATABASES ON *.* TO 'monitor_arkham'@'localhost';"
+      },
+      {
+        "enunciado": "Recarga manualmente las tablas de privilegios en memoria tras una edición directa en <code>mysql.user</code> usando el comando correspondiente.",
+        "query_solucion": "FLUSH PRIVILEGES;"
+      }
+    ]
+  },
+  {
+    "id": 918,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Revocación de privilegios (REVOKE)",
+    "titulo": "Revocar permisos peligrosos a guardia_patio",
+    "enunciado": "Por seguridad (principio de mínimo privilegio), revoca los privilegios <b>DELETE</b> y <b>DROP</b> sobre toda la base de datos <code>arkham</code> a la cuenta <code>'guardia_patio'@'%'</code>.",
+    "bd": "arkham",
+    "query_solucion": "REVOKE DELETE, DROP ON arkham.* FROM 'guardia_patio'@'%';",
+    "puntos": 10,
+    "pista": "Recuerda que en REVOKE se utiliza FROM (nunca TO): REVOKE priv1, priv2 ON bd.* FROM 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Revoca el privilegio <b>UPDATE</b> sobre la tabla <code>arkham.Incidentes</code> al usuario <code>'central_incidentes'@'%'</code>.",
+        "query_solucion": "REVOKE UPDATE ON arkham.Incidentes FROM 'central_incidentes'@'%';"
+      },
+      {
+        "enunciado": "Revoca <b>todos los privilegios</b> y la capacidad de delegación (<code>ALL PRIVILEGES, GRANT OPTION</code>) a la cuenta <code>'guardia_patio'@'%'</code>.",
+        "query_solucion": "REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'guardia_patio'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 919,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Auditoría e inspección de permisos (SHOW GRANTS)",
+    "titulo": "Auditar los privilegios de auditor_gotham",
+    "enunciado": "Escribe la sentencia SQL para inspeccionar todos los privilegios que tiene concedidos actualmente la cuenta <code>'auditor_gotham'@'localhost'</code>.",
+    "bd": "arkham",
+    "query_solucion": "SHOW GRANTS FOR 'auditor_gotham'@'localhost';",
+    "puntos": 10,
+    "pista": "Utiliza SHOW GRANTS FOR 'usuario'@'host'; para auditar los permisos de una cuenta concreta.",
+    "variaciones": [
+      {
+        "enunciado": "Inspecciona los permisos concedidos al usuario actualmente conectado a la sesión (sin especificar cuenta).",
+        "query_solucion": "SHOW GRANTS;"
+      },
+      {
+        "enunciado": "Consulta los privilegios concedidos a la cuenta <code>'guardia_patio'@'%'</code>.",
+        "query_solucion": "SHOW GRANTS FOR 'guardia_patio'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 920,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Creación (CREATE ROLE)",
+    "titulo": "Crear el rol rol_psiquiatra",
+    "enunciado": "Implementa el modelo RBAC creando un nuevo rol llamado <code>'rol_psiquiatra'</code> para centralizar los permisos de este perfil en <b>Arkham Asylum</b>.",
+    "bd": "arkham",
+    "query_solucion": "CREATE ROLE 'rol_psiquiatra';",
+    "puntos": 10,
+    "pista": "La sintaxis en MariaDB es CREATE ROLE 'nombre_rol'; (un rol no lleva '@host').",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> sobre la tabla <code>arkham.Guardias</code> al rol <code>'rol_psiquiatra'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON arkham.Guardias TO 'rol_psiquiatra';"
+      },
+      {
+        "enunciado": "Elimina el rol obsoleto <code>'rol_externo_gotham'</code> evitando errores si no existe.",
+        "query_solucion": "DROP ROLE IF EXISTS 'rol_externo_gotham';"
+      }
+    ]
+  },
+  {
+    "id": 921,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Asignación a usuarios (GRANT rol TO)",
+    "titulo": "Asignar el rol rol_psiquiatra a dra_quinzel",
+    "enunciado": "Asigna el rol <code>'rol_psiquiatra'</code> a la cuenta de usuario <code>'dra_quinzel'@'%'</code>.",
+    "bd": "arkham",
+    "query_solucion": "GRANT 'rol_psiquiatra' TO 'dra_quinzel'@'%';",
+    "puntos": 10,
+    "pista": "Para asignar un rol a un usuario no se usa la cláusula ON: GRANT 'rol' TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Asigna el rol <code>'rol_psiquiatra'</code> al usuario <code>'comisario_gordon'@'%'</code> delegándole además la administración de ese rol (<code>WITH ADMIN OPTION</code>).",
+        "query_solucion": "GRANT 'rol_psiquiatra' TO 'comisario_gordon'@'%' WITH ADMIN OPTION;"
+      },
+      {
+        "enunciado": "Revoca el rol <code>'rol_guardia'</code> de la cuenta de usuario <code>'dra_quinzel'@'%'</code>.",
+        "query_solucion": "REVOKE 'rol_guardia' FROM 'dra_quinzel'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 922,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Activación de Roles (SET DEFAULT ROLE)",
+    "titulo": "Activar por defecto el rol rol_psiquiatra",
+    "enunciado": "En MariaDB los roles no se activan automáticamente al iniciar sesión. Configura el rol <code>'rol_psiquiatra'</code> como rol predeterminado para la cuenta <code>'dra_quinzel'@'%'</code>.",
+    "bd": "arkham",
+    "query_solucion": "SET DEFAULT ROLE 'rol_psiquiatra' FOR 'dra_quinzel'@'%';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis de MariaDB: SET DEFAULT ROLE 'nombre_rol' FOR 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Activa el rol <code>'rol_psiquiatra'</code> manualmente en la sesión actual.",
+        "query_solucion": "SET ROLE 'rol_psiquiatra';"
+      },
+      {
+        "enunciado": "Desactiva todos los roles activos en la sesión actual volviendo a los privilegios base del usuario.",
+        "query_solucion": "SET ROLE NONE;"
+      }
+    ]
+  },
+  {
+    "id": 923,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Vistas como barrera de seguridad (WITH CHECK OPTION)",
+    "titulo": "Crear vista segura vista_guardias_manana",
+    "enunciado": "Crea o reemplaza de forma atómica una vista de seguridad llamada <code>vista_guardias_manana</code> que muestre las columnas <b>id_guardia</b>, <b>nombre</b> y <b>turno</b> de la tabla <code>Guardias</code> filtrando únicamente el turno de mañana (<code>turno = 'Mañana'</code>). Añade la cláusula <b>WITH CHECK OPTION</b> para impedir que se inserten o modifiquen registros que incumplan el filtro.",
+    "bd": "arkham",
+    "query_solucion": "CREATE OR REPLACE VIEW vista_guardias_manana AS SELECT id_guardia, nombre, turno FROM Guardias WHERE turno = 'Mañana' WITH CHECK OPTION;",
+    "puntos": 10,
+    "pista": "Estructura: CREATE OR REPLACE VIEW nombre_vista AS SELECT col1, col2 FROM Tabla WHERE condicion WITH CHECK OPTION;",
+    "variaciones": [
+      {
+        "enunciado": "Crea o reemplaza la vista de seguridad que muestre <b>id_celda</b>, <b>bloque</b> y <b>nivel_seguridad</b> de <code>Celdas</code> solo del <code>bloque = 'A'</code>, incluyendo <code>WITH CHECK OPTION</code>.",
+        "query_solucion": "CREATE OR REPLACE VIEW vista_celdas_bloque_a AS SELECT id_celda, bloque, nivel_seguridad FROM Celdas WHERE bloque = 'A' WITH CHECK OPTION;"
+      },
+      {
+        "enunciado": "Crea una vista de seguridad a nivel de columna que oculte el diagnóstico clínico (RGPD) mostrando solo <b>id_villano</b>, <b>alias</b> y <b>id_celda</b> de <code>Villanos</code>.",
+        "query_solucion": "CREATE VIEW vista_villanos_publico AS SELECT id_villano, alias, id_celda FROM Villanos;"
+      }
+    ]
+  },
+  {
+    "id": 924,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Sinónimos y abstracción de esquemas (CREATE SYNONYM)",
+    "titulo": "Crear sinónimo registro_reclusos para ocultar esquema",
+    "enunciado": "Crea un sinónimo privado llamado <code>registro_reclusos</code> que apunte a la tabla <code>arkham.Villanos</code> para abstraer el esquema físico a las aplicaciones.",
+    "bd": "arkham",
+    "query_solucion": "CREATE SYNONYM registro_reclusos FOR arkham.Villanos;",
+    "puntos": 10,
+    "pista": "Sintaxis de sinónimos en MariaDB 10.5+: CREATE SYNONYM nombre_sinonimo FOR bd.tabla;",
+    "variaciones": [
+      {
+        "enunciado": "Crea un <b>sinónimo público</b> llamado <code>pabellones_arkham</code> accesible por todos los usuarios apuntando a <code>arkham.Celdas</code>.",
+        "query_solucion": "CREATE PUBLIC SYNONYM pabellones_arkham FOR arkham.Celdas;"
+      },
+      {
+        "enunciado": "Elimina el sinónimo privado <code>alias_celdas_old</code> evitando errores si no existe.",
+        "query_solucion": "DROP SYNONYM IF EXISTS alias_celdas_old;"
+      }
+    ]
+  },
+  {
+    "id": 925,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Gestión de usuarios (CREATE USER)",
+    "titulo": "Crear cuenta de usuario en Dungeons & Dragons",
+    "enunciado": "Crea una cuenta de usuario en MariaDB llamada <code>'dungeon_master'@'localhost'</code> autenticada con la contraseña exacta <code>'Dado20Critico!'</code>.",
+    "bd": "dnd",
+    "query_solucion": "CREATE USER 'dungeon_master'@'localhost' IDENTIFIED BY 'Dado20Critico!';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis CREATE USER 'usuario'@'host' IDENTIFIED BY 'contraseña'; respetando exactamente las comillas simples y mayúsculas de la clave.",
+    "variaciones": [
+      {
+        "enunciado": "Crea una cuenta de usuario local llamada <code>'backup_campana'@'localhost'</code> con la contraseña <code>'Grimorio#20'</code>.",
+        "query_solucion": "CREATE USER 'backup_campana'@'localhost' IDENTIFIED BY 'Grimorio#20';"
+      },
+      {
+        "enunciado": "Crea una cuenta llamada <code>'bardo_red'@'192.168.1.%'</code> identificada con la contraseña <code>'TabernaPass*5'</code>.",
+        "query_solucion": "CREATE USER 'bardo_red'@'192.168.1.%' IDENTIFIED BY 'TabernaPass*5';"
+      }
+    ]
+  },
+  {
+    "id": 926,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Seguridad de cuentas (ALTER USER)",
+    "titulo": "Exigir conexión cifrada TLS/SSL a archivista_arcano",
+    "enunciado": "Modifica la cuenta existente <code>'archivista_arcano'@'192.168.1.%'</code> para exigir obligatoriamente conexión cifrada mediante <b>SSL</b>.",
+    "bd": "dnd",
+    "query_solucion": "ALTER USER 'archivista_arcano'@'192.168.1.%' REQUIRE SSL;",
+    "puntos": 10,
+    "pista": "Para modificar atributos de una cuenta existente se emplea ALTER USER 'usuario'@'host' REQUIRE SSL;",
+    "variaciones": [
+      {
+        "enunciado": "Cambia la contraseña de la cuenta <code>'jugador_mesa1'@'%'</code> por <code>'Aventura2025!'</code>.",
+        "query_solucion": "ALTER USER 'jugador_mesa1'@'%' IDENTIFIED BY 'Aventura2025!';"
+      },
+      {
+        "enunciado": "Bloquea temporalmente la cuenta <code>'jugador_inactivo'@'%'</code> impidiendo que pueda iniciar sesión.",
+        "query_solucion": "ALTER USER 'jugador_inactivo'@'%' ACCOUNT LOCK;"
+      }
+    ]
+  },
+  {
+    "id": 927,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Baja y mantenimiento de cuentas (DROP / RENAME USER)",
+    "titulo": "Eliminar cuenta dada de baja (jugador_inactivo)",
+    "enunciado": "Siguiendo las normas de seguridad en producción, elimina definitivamente la cuenta <code>'jugador_inactivo'@'%'</code> evitando que se produzca un error si dicha cuenta ya no existe.",
+    "bd": "dnd",
+    "query_solucion": "DROP USER IF EXISTS 'jugador_inactivo'@'%';",
+    "puntos": 10,
+    "pista": "Utiliza DROP USER IF EXISTS 'usuario'@'host'; para borrar la cuenta de forma segura.",
+    "variaciones": [
+      {
+        "enunciado": "Renombra la cuenta <code>'aprendiz_mago'@'%'</code> para que pase a llamarse <code>'archimago'@'%'</code> manteniendo sus privilegios.",
+        "query_solucion": "RENAME USER 'aprendiz_mago'@'%' TO 'archimago'@'%';"
+      },
+      {
+        "enunciado": "Fuerza la caducidad inmediata de la contraseña de la cuenta <code>'npc_temporal'@'%'</code> en su próximo inicio de sesión.",
+        "query_solucion": "ALTER USER 'npc_temporal'@'%' PASSWORD EXPIRE;"
+      }
+    ]
+  },
+  {
+    "id": 928,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Base de Datos (GRANT ON bd.*)",
+    "titulo": "Conceder SELECT e INSERT sobre toda la BD dnd",
+    "enunciado": "Aplica el principio de mínimo privilegio concediendo únicamente los permisos <b>SELECT</b> e <b>INSERT</b> sobre todas las tablas de la base de datos <code>dnd</code> a la cuenta <code>'gestor_campana'@'192.168.1.%'</code>.",
+    "bd": "dnd",
+    "query_solucion": "GRANT SELECT, INSERT ON dnd.* TO 'gestor_campana'@'192.168.1.%';",
+    "puntos": 10,
+    "pista": "El alcance de base de datos completa se indica con ON dnd.* TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Concede solo el privilegio de lectura <b>SELECT</b> sobre toda la base de datos <code>dnd</code> a <code>'tabernero_info'@'%'</code>.",
+        "query_solucion": "GRANT SELECT ON dnd.* TO 'tabernero_info'@'%';"
+      },
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre toda la base de datos <code>dnd</code> a <code>'gestor_campana'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT, UPDATE ON dnd.* TO 'gestor_campana'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 929,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Tabla (GRANT ON bd.tabla)",
+    "titulo": "Conceder permisos sobre la tabla Hechizos",
+    "enunciado": "Concede los privilegios <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la tabla <code>dnd.Hechizos</code> al usuario <code>'escriba_hechizos'@'%'</code>.",
+    "bd": "dnd",
+    "query_solucion": "GRANT SELECT, UPDATE ON dnd.Hechizos TO 'escriba_hechizos'@'%';",
+    "puntos": 10,
+    "pista": "Para restringir permisos a una sola tabla utiliza ON dnd.Hechizos.",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> únicamente sobre la tabla <code>dnd.Clases</code> al usuario <code>'escriba_hechizos'@'%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON dnd.Clases TO 'escriba_hechizos'@'%';"
+      },
+      {
+        "enunciado": "Concede el permiso DDL <b>INDEX</b> y lectura <b>SELECT</b> sobre la tabla <code>dnd.Hechizos</code> al usuario <code>'gestor_campana'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INDEX ON dnd.Hechizos TO 'gestor_campana'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 930,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Columna (GRANT SELECT (cols))",
+    "titulo": "Acceso granular por columnas en Personajes",
+    "enunciado": "Concede permiso de lectura <b>SELECT</b> únicamente sobre las columnas <b>id_personaje</b>, <b>nombre</b>, <b>nivel</b> de la tabla <code>dnd.Personajes</code> a la cuenta <code>'tabernero_info'@'%'</code> para evitar que acceda al resto de campos.",
+    "bd": "dnd",
+    "query_solucion": "GRANT SELECT (id_personaje, nombre, nivel) ON dnd.Personajes TO 'tabernero_info'@'%';",
+    "puntos": 10,
+    "pista": "Indica las columnas entre paréntesis justo después de SELECT: GRANT SELECT (id_personaje, nombre, nivel) ON dnd.Personajes TO ...",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> solo sobre las columnas <b>id_clase</b>, <b>nombre</b> de la tabla <code>dnd.Clases</code> a <code>'tabernero_info'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (id_clase, nombre) ON dnd.Clases TO 'tabernero_info'@'%';"
+      },
+      {
+        "enunciado": "Concede <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la columna <b>nivel_hechizo</b> de la tabla <code>dnd.Hechizos</code> a <code>'escriba_hechizos'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (nivel_hechizo), UPDATE (nivel_hechizo) ON dnd.Hechizos TO 'escriba_hechizos'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 931,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Delegación de privilegios (WITH GRANT OPTION)",
+    "titulo": "Conceder permisos delegables sobre Clases",
+    "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre la tabla <code>dnd.Clases</code> al usuario <code>'maestro_gremio'@'192.168.1.%'</code>, permitiéndole además delegar esos mismos permisos a otros usuarios.",
+    "bd": "dnd",
+    "query_solucion": "GRANT SELECT, INSERT, UPDATE ON dnd.Clases TO 'maestro_gremio'@'192.168.1.%' WITH GRANT OPTION;",
+    "puntos": 10,
+    "pista": "Para permitir que un usuario delegue sus privilegios a otros se añade WITH GRANT OPTION al final del GRANT.",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> sobre toda la base de datos <code>dnd</code> a <code>'maestro_gremio'@'192.168.1.%'</code> con capacidad de delegación.",
+        "query_solucion": "GRANT SELECT ON dnd.* TO 'maestro_gremio'@'192.168.1.%' WITH GRANT OPTION;"
+      },
+      {
+        "enunciado": "Revoca únicamente la capacidad de delegación (<b>GRANT OPTION</b>) sobre <code>dnd.*</code> al usuario <code>'maestro_gremio'@'192.168.1.%'</code>.",
+        "query_solucion": "REVOKE GRANT OPTION ON dnd.* FROM 'maestro_gremio'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 932,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Privilegios administrativos globales (ON *.*)",
+    "titulo": "Permisos de monitorización global para monitor_dnd",
+    "enunciado": "Concede los privilegios administrativos <b>RELOAD</b> y <b>PROCESS</b> a nivel global del servidor (<code>*.*</code>) a la cuenta local <code>'monitor_dnd'@'localhost'</code>.",
+    "bd": "dnd",
+    "query_solucion": "GRANT RELOAD, PROCESS ON *.* TO 'monitor_dnd'@'localhost';",
+    "puntos": 10,
+    "pista": "Los privilegios administrativos globales siempre se otorgan con la cláusula ON *.*.",
+    "variaciones": [
+      {
+        "enunciado": "Concede el privilegio global <b>SHOW DATABASES</b> sobre <code>*.*</code> a la cuenta <code>'monitor_dnd'@'localhost'</code>.",
+        "query_solucion": "GRANT SHOW DATABASES ON *.* TO 'monitor_dnd'@'localhost';"
+      },
+      {
+        "enunciado": "Recarga manualmente las tablas de privilegios en memoria tras una edición directa en <code>mysql.user</code> usando el comando correspondiente.",
+        "query_solucion": "FLUSH PRIVILEGES;"
+      }
+    ]
+  },
+  {
+    "id": 933,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Revocación de privilegios (REVOKE)",
+    "titulo": "Revocar permisos peligrosos a bardo_cronista",
+    "enunciado": "Por seguridad (principio de mínimo privilegio), revoca los privilegios <b>DELETE</b> y <b>DROP</b> sobre toda la base de datos <code>dnd</code> a la cuenta <code>'bardo_cronista'@'%'</code>.",
+    "bd": "dnd",
+    "query_solucion": "REVOKE DELETE, DROP ON dnd.* FROM 'bardo_cronista'@'%';",
+    "puntos": 10,
+    "pista": "Recuerda que en REVOKE se utiliza FROM (nunca TO): REVOKE priv1, priv2 ON bd.* FROM 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Revoca el privilegio <b>UPDATE</b> sobre la tabla <code>dnd.Hechizos</code> al usuario <code>'escriba_hechizos'@'%'</code>.",
+        "query_solucion": "REVOKE UPDATE ON dnd.Hechizos FROM 'escriba_hechizos'@'%';"
+      },
+      {
+        "enunciado": "Revoca <b>todos los privilegios</b> y la capacidad de delegación (<code>ALL PRIVILEGES, GRANT OPTION</code>) a la cuenta <code>'bardo_cronista'@'%'</code>.",
+        "query_solucion": "REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'bardo_cronista'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 934,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Auditoría e inspección de permisos (SHOW GRANTS)",
+    "titulo": "Auditar los privilegios de auditor_reinos",
+    "enunciado": "Escribe la sentencia SQL para inspeccionar todos los privilegios que tiene concedidos actualmente la cuenta <code>'auditor_reinos'@'localhost'</code>.",
+    "bd": "dnd",
+    "query_solucion": "SHOW GRANTS FOR 'auditor_reinos'@'localhost';",
+    "puntos": 10,
+    "pista": "Utiliza SHOW GRANTS FOR 'usuario'@'host'; para auditar los permisos de una cuenta concreta.",
+    "variaciones": [
+      {
+        "enunciado": "Inspecciona los permisos concedidos al usuario actualmente conectado a la sesión (sin especificar cuenta).",
+        "query_solucion": "SHOW GRANTS;"
+      },
+      {
+        "enunciado": "Consulta los privilegios concedidos a la cuenta <code>'bardo_cronista'@'%'</code>.",
+        "query_solucion": "SHOW GRANTS FOR 'bardo_cronista'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 935,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Creación (CREATE ROLE)",
+    "titulo": "Crear el rol rol_aventurero",
+    "enunciado": "Implementa el modelo RBAC creando un nuevo rol llamado <code>'rol_aventurero'</code> para centralizar los permisos de este perfil en <b>Dungeons & Dragons</b>.",
+    "bd": "dnd",
+    "query_solucion": "CREATE ROLE 'rol_aventurero';",
+    "puntos": 10,
+    "pista": "La sintaxis en MariaDB es CREATE ROLE 'nombre_rol'; (un rol no lleva '@host').",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> sobre la tabla <code>dnd.Libro_Hechizos</code> al rol <code>'rol_aventurero'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON dnd.Libro_Hechizos TO 'rol_aventurero';"
+      },
+      {
+        "enunciado": "Elimina el rol obsoleto <code>'rol_invitado_mesa'</code> evitando errores si no existe.",
+        "query_solucion": "DROP ROLE IF EXISTS 'rol_invitado_mesa';"
+      }
+    ]
+  },
+  {
+    "id": 936,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Asignación a usuarios (GRANT rol TO)",
+    "titulo": "Asignar el rol rol_aventurero a gale_player",
+    "enunciado": "Asigna el rol <code>'rol_aventurero'</code> a la cuenta de usuario <code>'gale_player'@'%'</code>.",
+    "bd": "dnd",
+    "query_solucion": "GRANT 'rol_aventurero' TO 'gale_player'@'%';",
+    "puntos": 10,
+    "pista": "Para asignar un rol a un usuario no se usa la cláusula ON: GRANT 'rol' TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Asigna el rol <code>'rol_aventurero'</code> al usuario <code>'master_principal'@'%'</code> delegándole además la administración de ese rol (<code>WITH ADMIN OPTION</code>).",
+        "query_solucion": "GRANT 'rol_aventurero' TO 'master_principal'@'%' WITH ADMIN OPTION;"
+      },
+      {
+        "enunciado": "Revoca el rol <code>'rol_cronista'</code> de la cuenta de usuario <code>'gale_player'@'%'</code>.",
+        "query_solucion": "REVOKE 'rol_cronista' FROM 'gale_player'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 937,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Activación de Roles (SET DEFAULT ROLE)",
+    "titulo": "Activar por defecto el rol rol_aventurero",
+    "enunciado": "En MariaDB los roles no se activan automáticamente al iniciar sesión. Configura el rol <code>'rol_aventurero'</code> como rol predeterminado para la cuenta <code>'gale_player'@'%'</code>.",
+    "bd": "dnd",
+    "query_solucion": "SET DEFAULT ROLE 'rol_aventurero' FOR 'gale_player'@'%';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis de MariaDB: SET DEFAULT ROLE 'nombre_rol' FOR 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Activa el rol <code>'rol_aventurero'</code> manualmente en la sesión actual.",
+        "query_solucion": "SET ROLE 'rol_aventurero';"
+      },
+      {
+        "enunciado": "Desactiva todos los roles activos en la sesión actual volviendo a los privilegios base del usuario.",
+        "query_solucion": "SET ROLE NONE;"
+      }
+    ]
+  },
+  {
+    "id": 938,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Vistas como barrera de seguridad (WITH CHECK OPTION)",
+    "titulo": "Crear vista segura vista_hechizos_evocacion",
+    "enunciado": "Crea o reemplaza de forma atómica una vista de seguridad llamada <code>vista_hechizos_evocacion</code> que muestre las columnas <b>id_hechizo</b>, <b>nombre</b>, <b>nivel_hechizo</b> y <b>escuela</b> de la tabla <code>Hechizos</code> filtrando únicamente la escuela de Evocación (<code>escuela = 'Evocación'</code>). Añade la cláusula <b>WITH CHECK OPTION</b> para impedir que se inserten o modifiquen registros que incumplan el filtro.",
+    "bd": "dnd",
+    "query_solucion": "CREATE OR REPLACE VIEW vista_hechizos_evocacion AS SELECT id_hechizo, nombre, nivel_hechizo, escuela FROM Hechizos WHERE escuela = 'Evocación' WITH CHECK OPTION;",
+    "puntos": 10,
+    "pista": "Estructura: CREATE OR REPLACE VIEW nombre_vista AS SELECT col1, col2 FROM Tabla WHERE condicion WITH CHECK OPTION;",
+    "variaciones": [
+      {
+        "enunciado": "Crea o reemplaza la vista de seguridad que muestre <b>id_personaje</b>, <b>nombre</b> y <b>nivel</b> de <code>Personajes</code> con <code>nivel >= 5</code>, incluyendo <code>WITH CHECK OPTION</code>.",
+        "query_solucion": "CREATE OR REPLACE VIEW vista_personajes_altos AS SELECT id_personaje, nombre, nivel FROM Personajes WHERE nivel >= 5 WITH CHECK OPTION;"
+      },
+      {
+        "enunciado": "Crea una vista de seguridad a nivel de columna que muestre únicamente <b>id_clase</b> y <b>nombre</b> de la tabla <code>Clases</code>.",
+        "query_solucion": "CREATE VIEW vista_clases_publico AS SELECT id_clase, nombre FROM Clases;"
+      }
+    ]
+  },
+  {
+    "id": 939,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Sinónimos y abstracción de esquemas (CREATE SYNONYM)",
+    "titulo": "Crear sinónimo grimorio_hechizos para ocultar esquema",
+    "enunciado": "Crea un sinónimo privado llamado <code>grimorio_hechizos</code> que apunte a la tabla <code>dnd.Hechizos</code> para abstraer el esquema físico a las aplicaciones.",
+    "bd": "dnd",
+    "query_solucion": "CREATE SYNONYM grimorio_hechizos FOR dnd.Hechizos;",
+    "puntos": 10,
+    "pista": "Sintaxis de sinónimos en MariaDB 10.5+: CREATE SYNONYM nombre_sinonimo FOR bd.tabla;",
+    "variaciones": [
+      {
+        "enunciado": "Crea un <b>sinónimo público</b> llamado <code>clases_aventureros</code> accesible por todos los usuarios apuntando a <code>dnd.Clases</code>.",
+        "query_solucion": "CREATE PUBLIC SYNONYM clases_aventureros FOR dnd.Clases;"
+      },
+      {
+        "enunciado": "Elimina el sinónimo privado <code>alias_conjuros_old</code> evitando errores si no existe.",
+        "query_solucion": "DROP SYNONYM IF EXISTS alias_conjuros_old;"
+      }
+    ]
+  },
+  {
+    "id": 940,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Gestión de usuarios (CREATE USER)",
+    "titulo": "Crear cuenta de usuario en MMORPG",
+    "enunciado": "Crea una cuenta de usuario en MariaDB llamada <code>'game_master'@'localhost'</code> autenticada con la contraseña exacta <code>'GmRootPass25!'</code>.",
+    "bd": "mmorpg",
+    "query_solucion": "CREATE USER 'game_master'@'localhost' IDENTIFIED BY 'GmRootPass25!';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis CREATE USER 'usuario'@'host' IDENTIFIED BY 'contraseña'; respetando exactamente las comillas simples y mayúsculas de la clave.",
+    "variaciones": [
+      {
+        "enunciado": "Crea una cuenta de usuario local llamada <code>'backup_servidor'@'localhost'</code> con la contraseña <code>'RealmBak#80'</code>.",
+        "query_solucion": "CREATE USER 'backup_servidor'@'localhost' IDENTIFIED BY 'RealmBak#80';"
+      },
+      {
+        "enunciado": "Crea una cuenta llamada <code>'bot_subastas'@'192.168.1.%'</code> identificada con la contraseña <code>'Subasta*999'</code>.",
+        "query_solucion": "CREATE USER 'bot_subastas'@'192.168.1.%' IDENTIFIED BY 'Subasta*999';"
+      }
+    ]
+  },
+  {
+    "id": 941,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Seguridad de cuentas (ALTER USER)",
+    "titulo": "Exigir conexión cifrada TLS/SSL a moderador_global",
+    "enunciado": "Modifica la cuenta existente <code>'moderador_global'@'192.168.1.%'</code> para exigir obligatoriamente conexión cifrada mediante <b>SSL</b>.",
+    "bd": "mmorpg",
+    "query_solucion": "ALTER USER 'moderador_global'@'192.168.1.%' REQUIRE SSL;",
+    "puntos": 10,
+    "pista": "Para modificar atributos de una cuenta existente se emplea ALTER USER 'usuario'@'host' REQUIRE SSL;",
+    "variaciones": [
+      {
+        "enunciado": "Cambia la contraseña de la cuenta <code>'soporte_tickets'@'%'</code> por <code>'TicketSec2025!'</code>.",
+        "query_solucion": "ALTER USER 'soporte_tickets'@'%' IDENTIFIED BY 'TicketSec2025!';"
+      },
+      {
+        "enunciado": "Bloquea temporalmente la cuenta <code>'jugador_baneado'@'%'</code> impidiendo que pueda iniciar sesión.",
+        "query_solucion": "ALTER USER 'jugador_baneado'@'%' ACCOUNT LOCK;"
+      }
+    ]
+  },
+  {
+    "id": 942,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Baja y mantenimiento de cuentas (DROP / RENAME USER)",
+    "titulo": "Eliminar cuenta dada de baja (jugador_baneado)",
+    "enunciado": "Siguiendo las normas de seguridad en producción, elimina definitivamente la cuenta <code>'jugador_baneado'@'%'</code> evitando que se produzca un error si dicha cuenta ya no existe.",
+    "bd": "mmorpg",
+    "query_solucion": "DROP USER IF EXISTS 'jugador_baneado'@'%';",
+    "puntos": 10,
+    "pista": "Utiliza DROP USER IF EXISTS 'usuario'@'host'; para borrar la cuenta de forma segura.",
+    "variaciones": [
+      {
+        "enunciado": "Renombra la cuenta <code>'mod_trial'@'%'</code> para que pase a llamarse <code>'mod_senior'@'%'</code> manteniendo sus privilegios.",
+        "query_solucion": "RENAME USER 'mod_trial'@'%' TO 'mod_senior'@'%';"
+      },
+      {
+        "enunciado": "Fuerza la caducidad inmediata de la contraseña de la cuenta <code>'bot_evento_temp'@'%'</code> en su próximo inicio de sesión.",
+        "query_solucion": "ALTER USER 'bot_evento_temp'@'%' PASSWORD EXPIRE;"
+      }
+    ]
+  },
+  {
+    "id": 943,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Base de Datos (GRANT ON bd.*)",
+    "titulo": "Conceder SELECT e INSERT sobre toda la BD mmorpg",
+    "enunciado": "Aplica el principio de mínimo privilegio concediendo únicamente los permisos <b>SELECT</b> e <b>INSERT</b> sobre todas las tablas de la base de datos <code>mmorpg</code> a la cuenta <code>'gestor_reino'@'192.168.1.%'</code>.",
+    "bd": "mmorpg",
+    "query_solucion": "GRANT SELECT, INSERT ON mmorpg.* TO 'gestor_reino'@'192.168.1.%';",
+    "puntos": 10,
+    "pista": "El alcance de base de datos completa se indica con ON mmorpg.* TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Concede solo el privilegio de lectura <b>SELECT</b> sobre toda la base de datos <code>mmorpg</code> a <code>'ranking_web'@'%'</code>.",
+        "query_solucion": "GRANT SELECT ON mmorpg.* TO 'ranking_web'@'%';"
+      },
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre toda la base de datos <code>mmorpg</code> a <code>'gestor_reino'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT, UPDATE ON mmorpg.* TO 'gestor_reino'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 944,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Tabla (GRANT ON bd.tabla)",
+    "titulo": "Conceder permisos sobre la tabla Inventarios",
+    "enunciado": "Concede los privilegios <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la tabla <code>mmorpg.Inventarios</code> al usuario <code>'economista_mmo'@'%'</code>.",
+    "bd": "mmorpg",
+    "query_solucion": "GRANT SELECT, UPDATE ON mmorpg.Inventarios TO 'economista_mmo'@'%';",
+    "puntos": 10,
+    "pista": "Para restringir permisos a una sola tabla utiliza ON mmorpg.Inventarios.",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> únicamente sobre la tabla <code>mmorpg.Objetos</code> al usuario <code>'economista_mmo'@'%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON mmorpg.Objetos TO 'economista_mmo'@'%';"
+      },
+      {
+        "enunciado": "Concede el permiso DDL <b>INDEX</b> y lectura <b>SELECT</b> sobre la tabla <code>mmorpg.Inventarios</code> al usuario <code>'gestor_reino'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INDEX ON mmorpg.Inventarios TO 'gestor_reino'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 945,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Columna (GRANT SELECT (cols))",
+    "titulo": "Acceso granular por columnas en Jugadores",
+    "enunciado": "Concede permiso de lectura <b>SELECT</b> únicamente sobre las columnas <b>id_jugador</b>, <b>nickname</b>, <b>nivel</b> de la tabla <code>mmorpg.Jugadores</code> a la cuenta <code>'ranking_web'@'%'</code> para evitar que acceda al resto de campos.",
+    "bd": "mmorpg",
+    "query_solucion": "GRANT SELECT (id_jugador, nickname, nivel) ON mmorpg.Jugadores TO 'ranking_web'@'%';",
+    "puntos": 10,
+    "pista": "Indica las columnas entre paréntesis justo después de SELECT: GRANT SELECT (id_jugador, nickname, nivel) ON mmorpg.Jugadores TO ...",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> solo sobre las columnas <b>id_objeto</b>, <b>nombre_objeto</b>, <b>rareza</b> de la tabla <code>mmorpg.Objetos</code> a <code>'ranking_web'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (id_objeto, nombre_objeto, rareza) ON mmorpg.Objetos TO 'ranking_web'@'%';"
+      },
+      {
+        "enunciado": "Concede <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la columna <b>cantidad</b> de la tabla <code>mmorpg.Inventarios</code> a <code>'economista_mmo'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (cantidad), UPDATE (cantidad) ON mmorpg.Inventarios TO 'economista_mmo'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 946,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Delegación de privilegios (WITH GRANT OPTION)",
+    "titulo": "Conceder permisos delegables sobre Objetos",
+    "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre la tabla <code>mmorpg.Objetos</code> al usuario <code>'lider_soporte'@'192.168.1.%'</code>, permitiéndole además delegar esos mismos permisos a otros usuarios.",
+    "bd": "mmorpg",
+    "query_solucion": "GRANT SELECT, INSERT, UPDATE ON mmorpg.Objetos TO 'lider_soporte'@'192.168.1.%' WITH GRANT OPTION;",
+    "puntos": 10,
+    "pista": "Para permitir que un usuario delegue sus privilegios a otros se añade WITH GRANT OPTION al final del GRANT.",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> sobre toda la base de datos <code>mmorpg</code> a <code>'lider_soporte'@'192.168.1.%'</code> con capacidad de delegación.",
+        "query_solucion": "GRANT SELECT ON mmorpg.* TO 'lider_soporte'@'192.168.1.%' WITH GRANT OPTION;"
+      },
+      {
+        "enunciado": "Revoca únicamente la capacidad de delegación (<b>GRANT OPTION</b>) sobre <code>mmorpg.*</code> al usuario <code>'lider_soporte'@'192.168.1.%'</code>.",
+        "query_solucion": "REVOKE GRANT OPTION ON mmorpg.* FROM 'lider_soporte'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 947,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Privilegios administrativos globales (ON *.*)",
+    "titulo": "Permisos de monitorización global para monitor_mmorpg",
+    "enunciado": "Concede los privilegios administrativos <b>RELOAD</b> y <b>PROCESS</b> a nivel global del servidor (<code>*.*</code>) a la cuenta local <code>'monitor_mmorpg'@'localhost'</code>.",
+    "bd": "mmorpg",
+    "query_solucion": "GRANT RELOAD, PROCESS ON *.* TO 'monitor_mmorpg'@'localhost';",
+    "puntos": 10,
+    "pista": "Los privilegios administrativos globales siempre se otorgan con la cláusula ON *.*.",
+    "variaciones": [
+      {
+        "enunciado": "Concede el privilegio global <b>SHOW DATABASES</b> sobre <code>*.*</code> a la cuenta <code>'monitor_mmorpg'@'localhost'</code>.",
+        "query_solucion": "GRANT SHOW DATABASES ON *.* TO 'monitor_mmorpg'@'localhost';"
+      },
+      {
+        "enunciado": "Recarga manualmente las tablas de privilegios en memoria tras una edición directa en <code>mysql.user</code> usando el comando correspondiente.",
+        "query_solucion": "FLUSH PRIVILEGES;"
+      }
+    ]
+  },
+  {
+    "id": 948,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Revocación de privilegios (REVOKE)",
+    "titulo": "Revocar permisos peligrosos a soporte_junior",
+    "enunciado": "Por seguridad (principio de mínimo privilegio), revoca los privilegios <b>DELETE</b> y <b>DROP</b> sobre toda la base de datos <code>mmorpg</code> a la cuenta <code>'soporte_junior'@'%'</code>.",
+    "bd": "mmorpg",
+    "query_solucion": "REVOKE DELETE, DROP ON mmorpg.* FROM 'soporte_junior'@'%';",
+    "puntos": 10,
+    "pista": "Recuerda que en REVOKE se utiliza FROM (nunca TO): REVOKE priv1, priv2 ON bd.* FROM 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Revoca el privilegio <b>UPDATE</b> sobre la tabla <code>mmorpg.Inventarios</code> al usuario <code>'economista_mmo'@'%'</code>.",
+        "query_solucion": "REVOKE UPDATE ON mmorpg.Inventarios FROM 'economista_mmo'@'%';"
+      },
+      {
+        "enunciado": "Revoca <b>todos los privilegios</b> y la capacidad de delegación (<code>ALL PRIVILEGES, GRANT OPTION</code>) a la cuenta <code>'soporte_junior'@'%'</code>.",
+        "query_solucion": "REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'soporte_junior'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 949,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Auditoría e inspección de permisos (SHOW GRANTS)",
+    "titulo": "Auditar los privilegios de auditor_antihack",
+    "enunciado": "Escribe la sentencia SQL para inspeccionar todos los privilegios que tiene concedidos actualmente la cuenta <code>'auditor_antihack'@'localhost'</code>.",
+    "bd": "mmorpg",
+    "query_solucion": "SHOW GRANTS FOR 'auditor_antihack'@'localhost';",
+    "puntos": 10,
+    "pista": "Utiliza SHOW GRANTS FOR 'usuario'@'host'; para auditar los permisos de una cuenta concreta.",
+    "variaciones": [
+      {
+        "enunciado": "Inspecciona los permisos concedidos al usuario actualmente conectado a la sesión (sin especificar cuenta).",
+        "query_solucion": "SHOW GRANTS;"
+      },
+      {
+        "enunciado": "Consulta los privilegios concedidos a la cuenta <code>'soporte_junior'@'%'</code>.",
+        "query_solucion": "SHOW GRANTS FOR 'soporte_junior'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 950,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Creación (CREATE ROLE)",
+    "titulo": "Crear el rol rol_moderador",
+    "enunciado": "Implementa el modelo RBAC creando un nuevo rol llamado <code>'rol_moderador'</code> para centralizar los permisos de este perfil en <b>MMORPG</b>.",
+    "bd": "mmorpg",
+    "query_solucion": "CREATE ROLE 'rol_moderador';",
+    "puntos": 10,
+    "pista": "La sintaxis en MariaDB es CREATE ROLE 'nombre_rol'; (un rol no lleva '@host').",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> sobre la tabla <code>mmorpg.Gremios</code> al rol <code>'rol_moderador'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON mmorpg.Gremios TO 'rol_moderador';"
+      },
+      {
+        "enunciado": "Elimina el rol obsoleto <code>'rol_evento_pasado'</code> evitando errores si no existe.",
+        "query_solucion": "DROP ROLE IF EXISTS 'rol_evento_pasado';"
+      }
+    ]
+  },
+  {
+    "id": 951,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Asignación a usuarios (GRANT rol TO)",
+    "titulo": "Asignar el rol rol_moderador a shadow_gm",
+    "enunciado": "Asigna el rol <code>'rol_moderador'</code> a la cuenta de usuario <code>'shadow_gm'@'%'</code>.",
+    "bd": "mmorpg",
+    "query_solucion": "GRANT 'rol_moderador' TO 'shadow_gm'@'%';",
+    "puntos": 10,
+    "pista": "Para asignar un rol a un usuario no se usa la cláusula ON: GRANT 'rol' TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Asigna el rol <code>'rol_moderador'</code> al usuario <code>'head_gm'@'%'</code> delegándole además la administración de ese rol (<code>WITH ADMIN OPTION</code>).",
+        "query_solucion": "GRANT 'rol_moderador' TO 'head_gm'@'%' WITH ADMIN OPTION;"
+      },
+      {
+        "enunciado": "Revoca el rol <code>'rol_soporte'</code> de la cuenta de usuario <code>'shadow_gm'@'%'</code>.",
+        "query_solucion": "REVOKE 'rol_soporte' FROM 'shadow_gm'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 952,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Activación de Roles (SET DEFAULT ROLE)",
+    "titulo": "Activar por defecto el rol rol_moderador",
+    "enunciado": "En MariaDB los roles no se activan automáticamente al iniciar sesión. Configura el rol <code>'rol_moderador'</code> como rol predeterminado para la cuenta <code>'shadow_gm'@'%'</code>.",
+    "bd": "mmorpg",
+    "query_solucion": "SET DEFAULT ROLE 'rol_moderador' FOR 'shadow_gm'@'%';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis de MariaDB: SET DEFAULT ROLE 'nombre_rol' FOR 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Activa el rol <code>'rol_moderador'</code> manualmente en la sesión actual.",
+        "query_solucion": "SET ROLE 'rol_moderador';"
+      },
+      {
+        "enunciado": "Desactiva todos los roles activos en la sesión actual volviendo a los privilegios base del usuario.",
+        "query_solucion": "SET ROLE NONE;"
+      }
+    ]
+  },
+  {
+    "id": 953,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Vistas como barrera de seguridad (WITH CHECK OPTION)",
+    "titulo": "Crear vista segura vista_objetos_legendarios",
+    "enunciado": "Crea o reemplaza de forma atómica una vista de seguridad llamada <code>vista_objetos_legendarios</code> que muestre las columnas <b>id_objeto</b>, <b>nombre_objeto</b> y <b>rareza</b> de la tabla <code>Objetos</code> filtrando únicamente los de rareza Legendaria (<code>rareza = 'Legendaria'</code>). Añade la cláusula <b>WITH CHECK OPTION</b> para impedir que se inserten o modifiquen registros que incumplan el filtro.",
+    "bd": "mmorpg",
+    "query_solucion": "CREATE OR REPLACE VIEW vista_objetos_legendarios AS SELECT id_objeto, nombre_objeto, rareza FROM Objetos WHERE rareza = 'Legendaria' WITH CHECK OPTION;",
+    "puntos": 10,
+    "pista": "Estructura: CREATE OR REPLACE VIEW nombre_vista AS SELECT col1, col2 FROM Tabla WHERE condicion WITH CHECK OPTION;",
+    "variaciones": [
+      {
+        "enunciado": "Crea o reemplaza la vista de seguridad que muestre <b>id_jugador</b>, <b>nickname</b> y <b>nivel</b> de <code>Jugadores</code> con <code>nivel >= 50</code>, incluyendo <code>WITH CHECK OPTION</code>.",
+        "query_solucion": "CREATE OR REPLACE VIEW vista_jugadores_pro AS SELECT id_jugador, nickname, nivel FROM Jugadores WHERE nivel >= 50 WITH CHECK OPTION;"
+      },
+      {
+        "enunciado": "Crea una vista de seguridad a nivel de columna que muestre únicamente <b>id_gremio</b> y <b>nombre</b> de la tabla <code>Gremios</code>.",
+        "query_solucion": "CREATE VIEW vista_gremios_publico AS SELECT id_gremio, nombre FROM Gremios;"
+      }
+    ]
+  },
+  {
+    "id": 954,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Sinónimos y abstracción de esquemas (CREATE SYNONYM)",
+    "titulo": "Crear sinónimo catalogo_loot para ocultar esquema",
+    "enunciado": "Crea un sinónimo privado llamado <code>catalogo_loot</code> que apunte a la tabla <code>mmorpg.Objetos</code> para abstraer el esquema físico a las aplicaciones.",
+    "bd": "mmorpg",
+    "query_solucion": "CREATE SYNONYM catalogo_loot FOR mmorpg.Objetos;",
+    "puntos": 10,
+    "pista": "Sintaxis de sinónimos en MariaDB 10.5+: CREATE SYNONYM nombre_sinonimo FOR bd.tabla;",
+    "variaciones": [
+      {
+        "enunciado": "Crea un <b>sinónimo público</b> llamado <code>gremios_servidor</code> accesible por todos los usuarios apuntando a <code>mmorpg.Objetos</code>.",
+        "query_solucion": "CREATE PUBLIC SYNONYM gremios_servidor FOR mmorpg.Objetos;"
+      },
+      {
+        "enunciado": "Elimina el sinónimo privado <code>alias_items_old</code> evitando errores si no existe.",
+        "query_solucion": "DROP SYNONYM IF EXISTS alias_items_old;"
+      }
+    ]
+  },
+  {
+    "id": 955,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Gestión de usuarios (CREATE USER)",
+    "titulo": "Crear cuenta de usuario en Dungeon Crawler",
+    "enunciado": "Crea una cuenta de usuario en MariaDB llamada <code>'ia_sistema'@'localhost'</code> autenticada con la contraseña exacta <code>'DungeonAI2025!'</code>.",
+    "bd": "dungeon",
+    "query_solucion": "CREATE USER 'ia_sistema'@'localhost' IDENTIFIED BY 'DungeonAI2025!';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis CREATE USER 'usuario'@'host' IDENTIFIED BY 'contraseña'; respetando exactamente las comillas simples y mayúsculas de la clave.",
+    "variaciones": [
+      {
+        "enunciado": "Crea una cuenta de usuario local llamada <code>'backup_mazmorra'@'localhost'</code> con la contraseña <code>'FloorBak#18'</code>.",
+        "query_solucion": "CREATE USER 'backup_mazmorra'@'localhost' IDENTIFIED BY 'FloorBak#18';"
+      },
+      {
+        "enunciado": "Crea una cuenta llamada <code>'showrunner_red'@'192.168.1.%'</code> identificada con la contraseña <code>'ShowPass*66'</code>.",
+        "query_solucion": "CREATE USER 'showrunner_red'@'192.168.1.%' IDENTIFIED BY 'ShowPass*66';"
+      }
+    ]
+  },
+  {
+    "id": 956,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Seguridad de cuentas (ALTER USER)",
+    "titulo": "Exigir conexión cifrada TLS/SSL a productor_borant",
+    "enunciado": "Modifica la cuenta existente <code>'productor_borant'@'192.168.1.%'</code> para exigir obligatoriamente conexión cifrada mediante <b>SSL</b>.",
+    "bd": "dungeon",
+    "query_solucion": "ALTER USER 'productor_borant'@'192.168.1.%' REQUIRE SSL;",
+    "puntos": 10,
+    "pista": "Para modificar atributos de una cuenta existente se emplea ALTER USER 'usuario'@'host' REQUIRE SSL;",
+    "variaciones": [
+      {
+        "enunciado": "Cambia la contraseña de la cuenta <code>'comentarista1'@'%'</code> por <code>'Stream2025!'</code>.",
+        "query_solucion": "ALTER USER 'comentarista1'@'%' IDENTIFIED BY 'Stream2025!';"
+      },
+      {
+        "enunciado": "Bloquea temporalmente la cuenta <code>'crawler_eliminado'@'%'</code> impidiendo que pueda iniciar sesión.",
+        "query_solucion": "ALTER USER 'crawler_eliminado'@'%' ACCOUNT LOCK;"
+      }
+    ]
+  },
+  {
+    "id": 957,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Baja y mantenimiento de cuentas (DROP / RENAME USER)",
+    "titulo": "Eliminar cuenta dada de baja (crawler_eliminado)",
+    "enunciado": "Siguiendo las normas de seguridad en producción, elimina definitivamente la cuenta <code>'crawler_eliminado'@'%'</code> evitando que se produzca un error si dicha cuenta ya no existe.",
+    "bd": "dungeon",
+    "query_solucion": "DROP USER IF EXISTS 'crawler_eliminado'@'%';",
+    "puntos": 10,
+    "pista": "Utiliza DROP USER IF EXISTS 'usuario'@'host'; para borrar la cuenta de forma segura.",
+    "variaciones": [
+      {
+        "enunciado": "Renombra la cuenta <code>'patrocinador1'@'%'</code> para que pase a llamarse <code>'patrocinador_vip'@'%'</code> manteniendo sus privilegios.",
+        "query_solucion": "RENAME USER 'patrocinador1'@'%' TO 'patrocinador_vip'@'%';"
+      },
+      {
+        "enunciado": "Fuerza la caducidad inmediata de la contraseña de la cuenta <code>'becario_borant'@'%'</code> en su próximo inicio de sesión.",
+        "query_solucion": "ALTER USER 'becario_borant'@'%' PASSWORD EXPIRE;"
+      }
+    ]
+  },
+  {
+    "id": 958,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Base de Datos (GRANT ON bd.*)",
+    "titulo": "Conceder SELECT e INSERT sobre toda la BD dungeon",
+    "enunciado": "Aplica el principio de mínimo privilegio concediendo únicamente los permisos <b>SELECT</b> e <b>INSERT</b> sobre todas las tablas de la base de datos <code>dungeon</code> a la cuenta <code>'gestor_dungeon'@'192.168.1.%'</code>.",
+    "bd": "dungeon",
+    "query_solucion": "GRANT SELECT, INSERT ON dungeon.* TO 'gestor_dungeon'@'192.168.1.%';",
+    "puntos": 10,
+    "pista": "El alcance de base de datos completa se indica con ON dungeon.* TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Concede solo el privilegio de lectura <b>SELECT</b> sobre toda la base de datos <code>dungeon</code> a <code>'audiencia_app'@'%'</code>.",
+        "query_solucion": "GRANT SELECT ON dungeon.* TO 'audiencia_app'@'%';"
+      },
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre toda la base de datos <code>dungeon</code> a <code>'gestor_dungeon'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT, UPDATE ON dungeon.* TO 'gestor_dungeon'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 959,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Tabla (GRANT ON bd.tabla)",
+    "titulo": "Conceder permisos sobre la tabla Cajas_Botin",
+    "enunciado": "Concede los privilegios <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la tabla <code>dungeon.Cajas_Botin</code> al usuario <code>'control_botin'@'%'</code>.",
+    "bd": "dungeon",
+    "query_solucion": "GRANT SELECT, UPDATE ON dungeon.Cajas_Botin TO 'control_botin'@'%';",
+    "puntos": 10,
+    "pista": "Para restringir permisos a una sola tabla utiliza ON dungeon.Cajas_Botin.",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> únicamente sobre la tabla <code>dungeon.Niveles</code> al usuario <code>'control_botin'@'%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON dungeon.Niveles TO 'control_botin'@'%';"
+      },
+      {
+        "enunciado": "Concede el permiso DDL <b>INDEX</b> y lectura <b>SELECT</b> sobre la tabla <code>dungeon.Cajas_Botin</code> al usuario <code>'gestor_dungeon'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INDEX ON dungeon.Cajas_Botin TO 'gestor_dungeon'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 960,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Columna (GRANT SELECT (cols))",
+    "titulo": "Acceso granular por columnas en Patrocinadores",
+    "enunciado": "Concede permiso de lectura <b>SELECT</b> únicamente sobre las columnas <b>id_patrocinador</b>, <b>nombre_raza</b> de la tabla <code>dungeon.Patrocinadores</code> a la cuenta <code>'audiencia_app'@'%'</code> para evitar que acceda al resto de campos.",
+    "bd": "dungeon",
+    "query_solucion": "GRANT SELECT (id_patrocinador, nombre_raza) ON dungeon.Patrocinadores TO 'audiencia_app'@'%';",
+    "puntos": 10,
+    "pista": "Indica las columnas entre paréntesis justo después de SELECT: GRANT SELECT (id_patrocinador, nombre_raza) ON dungeon.Patrocinadores TO ...",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> solo sobre las columnas <b>id_nivel</b>, <b>numero_planta</b>, <b>bioma</b> de la tabla <code>dungeon.Niveles</code> a <code>'audiencia_app'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (id_nivel, numero_planta, bioma) ON dungeon.Niveles TO 'audiencia_app'@'%';"
+      },
+      {
+        "enunciado": "Concede <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la columna <b>valor</b> de la tabla <code>dungeon.Cajas_Botin</code> a <code>'control_botin'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (valor), UPDATE (valor) ON dungeon.Cajas_Botin TO 'control_botin'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 961,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Delegación de privilegios (WITH GRANT OPTION)",
+    "titulo": "Conceder permisos delegables sobre Niveles",
+    "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre la tabla <code>dungeon.Niveles</code> al usuario <code>'jefe_produccion'@'192.168.1.%'</code>, permitiéndole además delegar esos mismos permisos a otros usuarios.",
+    "bd": "dungeon",
+    "query_solucion": "GRANT SELECT, INSERT, UPDATE ON dungeon.Niveles TO 'jefe_produccion'@'192.168.1.%' WITH GRANT OPTION;",
+    "puntos": 10,
+    "pista": "Para permitir que un usuario delegue sus privilegios a otros se añade WITH GRANT OPTION al final del GRANT.",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> sobre toda la base de datos <code>dungeon</code> a <code>'jefe_produccion'@'192.168.1.%'</code> con capacidad de delegación.",
+        "query_solucion": "GRANT SELECT ON dungeon.* TO 'jefe_produccion'@'192.168.1.%' WITH GRANT OPTION;"
+      },
+      {
+        "enunciado": "Revoca únicamente la capacidad de delegación (<b>GRANT OPTION</b>) sobre <code>dungeon.*</code> al usuario <code>'jefe_produccion'@'192.168.1.%'</code>.",
+        "query_solucion": "REVOKE GRANT OPTION ON dungeon.* FROM 'jefe_produccion'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 962,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Privilegios administrativos globales (ON *.*)",
+    "titulo": "Permisos de monitorización global para monitor_dungeon",
+    "enunciado": "Concede los privilegios administrativos <b>RELOAD</b> y <b>PROCESS</b> a nivel global del servidor (<code>*.*</code>) a la cuenta local <code>'monitor_dungeon'@'localhost'</code>.",
+    "bd": "dungeon",
+    "query_solucion": "GRANT RELOAD, PROCESS ON *.* TO 'monitor_dungeon'@'localhost';",
+    "puntos": 10,
+    "pista": "Los privilegios administrativos globales siempre se otorgan con la cláusula ON *.*.",
+    "variaciones": [
+      {
+        "enunciado": "Concede el privilegio global <b>SHOW DATABASES</b> sobre <code>*.*</code> a la cuenta <code>'monitor_dungeon'@'localhost'</code>.",
+        "query_solucion": "GRANT SHOW DATABASES ON *.* TO 'monitor_dungeon'@'localhost';"
+      },
+      {
+        "enunciado": "Recarga manualmente las tablas de privilegios en memoria tras una edición directa en <code>mysql.user</code> usando el comando correspondiente.",
+        "query_solucion": "FLUSH PRIVILEGES;"
+      }
+    ]
+  },
+  {
+    "id": 963,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Revocación de privilegios (REVOKE)",
+    "titulo": "Revocar permisos peligrosos a patrocinador_ext",
+    "enunciado": "Por seguridad (principio de mínimo privilegio), revoca los privilegios <b>DELETE</b> y <b>DROP</b> sobre toda la base de datos <code>dungeon</code> a la cuenta <code>'patrocinador_ext'@'%'</code>.",
+    "bd": "dungeon",
+    "query_solucion": "REVOKE DELETE, DROP ON dungeon.* FROM 'patrocinador_ext'@'%';",
+    "puntos": 10,
+    "pista": "Recuerda que en REVOKE se utiliza FROM (nunca TO): REVOKE priv1, priv2 ON bd.* FROM 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Revoca el privilegio <b>UPDATE</b> sobre la tabla <code>dungeon.Cajas_Botin</code> al usuario <code>'control_botin'@'%'</code>.",
+        "query_solucion": "REVOKE UPDATE ON dungeon.Cajas_Botin FROM 'control_botin'@'%';"
+      },
+      {
+        "enunciado": "Revoca <b>todos los privilegios</b> y la capacidad de delegación (<code>ALL PRIVILEGES, GRANT OPTION</code>) a la cuenta <code>'patrocinador_ext'@'%'</code>.",
+        "query_solucion": "REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'patrocinador_ext'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 964,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Auditoría e inspección de permisos (SHOW GRANTS)",
+    "titulo": "Auditar los privilegios de auditor_sindical",
+    "enunciado": "Escribe la sentencia SQL para inspeccionar todos los privilegios que tiene concedidos actualmente la cuenta <code>'auditor_sindical'@'localhost'</code>.",
+    "bd": "dungeon",
+    "query_solucion": "SHOW GRANTS FOR 'auditor_sindical'@'localhost';",
+    "puntos": 10,
+    "pista": "Utiliza SHOW GRANTS FOR 'usuario'@'host'; para auditar los permisos de una cuenta concreta.",
+    "variaciones": [
+      {
+        "enunciado": "Inspecciona los permisos concedidos al usuario actualmente conectado a la sesión (sin especificar cuenta).",
+        "query_solucion": "SHOW GRANTS;"
+      },
+      {
+        "enunciado": "Consulta los privilegios concedidos a la cuenta <code>'patrocinador_ext'@'%'</code>.",
+        "query_solucion": "SHOW GRANTS FOR 'patrocinador_ext'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 965,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Creación (CREATE ROLE)",
+    "titulo": "Crear el rol rol_crawler",
+    "enunciado": "Implementa el modelo RBAC creando un nuevo rol llamado <code>'rol_crawler'</code> para centralizar los permisos de este perfil en <b>Dungeon Crawler</b>.",
+    "bd": "dungeon",
+    "query_solucion": "CREATE ROLE 'rol_crawler';",
+    "puntos": 10,
+    "pista": "La sintaxis en MariaDB es CREATE ROLE 'nombre_rol'; (un rol no lleva '@host').",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> sobre la tabla <code>dungeon.Crawlers</code> al rol <code>'rol_crawler'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON dungeon.Crawlers TO 'rol_crawler';"
+      },
+      {
+        "enunciado": "Elimina el rol obsoleto <code>'rol_temp_floor'</code> evitando errores si no existe.",
+        "query_solucion": "DROP ROLE IF EXISTS 'rol_temp_floor';"
+      }
+    ]
+  },
+  {
+    "id": 966,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Asignación a usuarios (GRANT rol TO)",
+    "titulo": "Asignar el rol rol_crawler a carl_sys",
+    "enunciado": "Asigna el rol <code>'rol_crawler'</code> a la cuenta de usuario <code>'carl_sys'@'%'</code>.",
+    "bd": "dungeon",
+    "query_solucion": "GRANT 'rol_crawler' TO 'carl_sys'@'%';",
+    "puntos": 10,
+    "pista": "Para asignar un rol a un usuario no se usa la cláusula ON: GRANT 'rol' TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Asigna el rol <code>'rol_crawler'</code> al usuario <code>'mordecai_mgr'@'%'</code> delegándole además la administración de ese rol (<code>WITH ADMIN OPTION</code>).",
+        "query_solucion": "GRANT 'rol_crawler' TO 'mordecai_mgr'@'%' WITH ADMIN OPTION;"
+      },
+      {
+        "enunciado": "Revoca el rol <code>'rol_showrunner'</code> de la cuenta de usuario <code>'carl_sys'@'%'</code>.",
+        "query_solucion": "REVOKE 'rol_showrunner' FROM 'carl_sys'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 967,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Activación de Roles (SET DEFAULT ROLE)",
+    "titulo": "Activar por defecto el rol rol_crawler",
+    "enunciado": "En MariaDB los roles no se activan automáticamente al iniciar sesión. Configura el rol <code>'rol_crawler'</code> como rol predeterminado para la cuenta <code>'carl_sys'@'%'</code>.",
+    "bd": "dungeon",
+    "query_solucion": "SET DEFAULT ROLE 'rol_crawler' FOR 'carl_sys'@'%';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis de MariaDB: SET DEFAULT ROLE 'nombre_rol' FOR 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Activa el rol <code>'rol_crawler'</code> manualmente en la sesión actual.",
+        "query_solucion": "SET ROLE 'rol_crawler';"
+      },
+      {
+        "enunciado": "Desactiva todos los roles activos en la sesión actual volviendo a los privilegios base del usuario.",
+        "query_solucion": "SET ROLE NONE;"
+      }
+    ]
+  },
+  {
+    "id": 968,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Vistas como barrera de seguridad (WITH CHECK OPTION)",
+    "titulo": "Crear vista segura vista_crawlers_magos",
+    "enunciado": "Crea o reemplaza de forma atómica una vista de seguridad llamada <code>vista_crawlers_magos</code> que muestre las columnas <b>id_crawler</b>, <b>nombre</b>, <b>clase</b> y <b>id_nivel_actual</b> de la tabla <code>Crawlers</code> filtrando únicamente la clase Mago (<code>clase = 'Mago'</code>). Añade la cláusula <b>WITH CHECK OPTION</b> para impedir que se inserten o modifiquen registros que incumplan el filtro.",
+    "bd": "dungeon",
+    "query_solucion": "CREATE OR REPLACE VIEW vista_crawlers_magos AS SELECT id_crawler, nombre, clase, id_nivel_actual FROM Crawlers WHERE clase = 'Mago' WITH CHECK OPTION;",
+    "puntos": 10,
+    "pista": "Estructura: CREATE OR REPLACE VIEW nombre_vista AS SELECT col1, col2 FROM Tabla WHERE condicion WITH CHECK OPTION;",
+    "variaciones": [
+      {
+        "enunciado": "Crea o reemplaza la vista de seguridad que muestre <b>id_caja</b>, <b>contenido</b> y <b>valor</b> de <code>Cajas_Botin</code> con <code>valor >= 1000</code>, incluyendo <code>WITH CHECK OPTION</code>.",
+        "query_solucion": "CREATE OR REPLACE VIEW vista_cajas_valiosas AS SELECT id_caja, contenido, valor FROM Cajas_Botin WHERE valor >= 1000 WITH CHECK OPTION;"
+      },
+      {
+        "enunciado": "Crea una vista de seguridad a nivel de columna que oculte el presupuesto financiero mostrando solo <b>id_patrocinador</b> y <b>nombre_raza</b> de <code>Patrocinadores</code>.",
+        "query_solucion": "CREATE VIEW vista_patrocinadores_publico AS SELECT id_patrocinador, nombre_raza FROM Patrocinadores;"
+      }
+    ]
+  },
+  {
+    "id": 969,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Sinónimos y abstracción de esquemas (CREATE SYNONYM)",
+    "titulo": "Crear sinónimo recompensas_dungeon para ocultar esquema",
+    "enunciado": "Crea un sinónimo privado llamado <code>recompensas_dungeon</code> que apunte a la tabla <code>dungeon.Cajas_Botin</code> para abstraer el esquema físico a las aplicaciones.",
+    "bd": "dungeon",
+    "query_solucion": "CREATE SYNONYM recompensas_dungeon FOR dungeon.Cajas_Botin;",
+    "puntos": 10,
+    "pista": "Sintaxis de sinónimos en MariaDB 10.5+: CREATE SYNONYM nombre_sinonimo FOR bd.tabla;",
+    "variaciones": [
+      {
+        "enunciado": "Crea un <b>sinónimo público</b> llamado <code>pisos_mazmorra</code> accesible por todos los usuarios apuntando a <code>dungeon.Niveles</code>.",
+        "query_solucion": "CREATE PUBLIC SYNONYM pisos_mazmorra FOR dungeon.Niveles;"
+      },
+      {
+        "enunciado": "Elimina el sinónimo privado <code>alias_botin_old</code> evitando errores si no existe.",
+        "query_solucion": "DROP SYNONYM IF EXISTS alias_botin_old;"
+      }
+    ]
+  },
+  {
+    "id": 970,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Gestión de usuarios (CREATE USER)",
+    "titulo": "Crear cuenta de usuario en Club de Baloncesto",
+    "enunciado": "Crea una cuenta de usuario en MariaDB llamada <code>'entrenador_cantera'@'192.168.1.%'</code> autenticada con la contraseña exacta <code>'TripleSec2025!'</code>.",
+    "bd": "baloncesto",
+    "query_solucion": "CREATE USER 'entrenador_cantera'@'192.168.1.%' IDENTIFIED BY 'TripleSec2025!';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis CREATE USER 'usuario'@'host' IDENTIFIED BY 'contraseña'; respetando exactamente las comillas simples y mayúsculas de la clave.",
+    "variaciones": [
+      {
+        "enunciado": "Crea una cuenta de usuario local llamada <code>'backup_club'@'localhost'</code> con la contraseña <code>'CanastaBak#23'</code>.",
+        "query_solucion": "CREATE USER 'backup_club'@'localhost' IDENTIFIED BY 'CanastaBak#23';"
+      },
+      {
+        "enunciado": "Crea una cuenta llamada <code>'mesa_anotacion'@'%'</code> identificada con la contraseña <code>'ActaPass*12'</code>.",
+        "query_solucion": "CREATE USER 'mesa_anotacion'@'%' IDENTIFIED BY 'ActaPass*12';"
+      }
+    ]
+  },
+  {
+    "id": 971,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Seguridad de cuentas (ALTER USER)",
+    "titulo": "Exigir conexión cifrada TLS/SSL a director_cantera",
+    "enunciado": "Modifica la cuenta existente <code>'director_cantera'@'192.168.1.%'</code> para exigir obligatoriamente conexión cifrada mediante <b>SSL</b>.",
+    "bd": "baloncesto",
+    "query_solucion": "ALTER USER 'director_cantera'@'192.168.1.%' REQUIRE SSL;",
+    "puntos": 10,
+    "pista": "Para modificar atributos de una cuenta existente se emplea ALTER USER 'usuario'@'host' REQUIRE SSL;",
+    "variaciones": [
+      {
+        "enunciado": "Cambia la contraseña de la cuenta <code>'delegado_campo'@'%'</code> por <code>'Delegado25!'</code>.",
+        "query_solucion": "ALTER USER 'delegado_campo'@'%' IDENTIFIED BY 'Delegado25!';"
+      },
+      {
+        "enunciado": "Bloquea temporalmente la cuenta <code>'entrenador_baja'@'%'</code> impidiendo que pueda iniciar sesión.",
+        "query_solucion": "ALTER USER 'entrenador_baja'@'%' ACCOUNT LOCK;"
+      }
+    ]
+  },
+  {
+    "id": 972,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Baja y mantenimiento de cuentas (DROP / RENAME USER)",
+    "titulo": "Eliminar cuenta dada de baja (entrenador_baja)",
+    "enunciado": "Siguiendo las normas de seguridad en producción, elimina definitivamente la cuenta <code>'entrenador_baja'@'%'</code> evitando que se produzca un error si dicha cuenta ya no existe.",
+    "bd": "baloncesto",
+    "query_solucion": "DROP USER IF EXISTS 'entrenador_baja'@'%';",
+    "puntos": 10,
+    "pista": "Utiliza DROP USER IF EXISTS 'usuario'@'host'; para borrar la cuenta de forma segura.",
+    "variaciones": [
+      {
+        "enunciado": "Renombra la cuenta <code>'anotador1'@'%'</code> para que pase a llamarse <code>'anotador_principal'@'%'</code> manteniendo sus privilegios.",
+        "query_solucion": "RENAME USER 'anotador1'@'%' TO 'anotador_principal'@'%';"
+      },
+      {
+        "enunciado": "Fuerza la caducidad inmediata de la contraseña de la cuenta <code>'voluntario_torneo'@'%'</code> en su próximo inicio de sesión.",
+        "query_solucion": "ALTER USER 'voluntario_torneo'@'%' PASSWORD EXPIRE;"
+      }
+    ]
+  },
+  {
+    "id": 973,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Base de Datos (GRANT ON bd.*)",
+    "titulo": "Conceder SELECT e INSERT sobre toda la BD baloncesto",
+    "enunciado": "Aplica el principio de mínimo privilegio concediendo únicamente los permisos <b>SELECT</b> e <b>INSERT</b> sobre todas las tablas de la base de datos <code>baloncesto</code> a la cuenta <code>'gestor_club'@'192.168.1.%'</code>.",
+    "bd": "baloncesto",
+    "query_solucion": "GRANT SELECT, INSERT ON baloncesto.* TO 'gestor_club'@'192.168.1.%';",
+    "puntos": 10,
+    "pista": "El alcance de base de datos completa se indica con ON baloncesto.* TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Concede solo el privilegio de lectura <b>SELECT</b> sobre toda la base de datos <code>baloncesto</code> a <code>'web_club'@'%'</code>.",
+        "query_solucion": "GRANT SELECT ON baloncesto.* TO 'web_club'@'%';"
+      },
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre toda la base de datos <code>baloncesto</code> a <code>'gestor_club'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT, UPDATE ON baloncesto.* TO 'gestor_club'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 974,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Tabla (GRANT ON bd.tabla)",
+    "titulo": "Conceder permisos sobre la tabla Partidos",
+    "enunciado": "Concede los privilegios <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la tabla <code>baloncesto.Partidos</code> al usuario <code>'mesa_partidos'@'%'</code>.",
+    "bd": "baloncesto",
+    "query_solucion": "GRANT SELECT, UPDATE ON baloncesto.Partidos TO 'mesa_partidos'@'%';",
+    "puntos": 10,
+    "pista": "Para restringir permisos a una sola tabla utiliza ON baloncesto.Partidos.",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> únicamente sobre la tabla <code>baloncesto.Categorias</code> al usuario <code>'mesa_partidos'@'%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON baloncesto.Categorias TO 'mesa_partidos'@'%';"
+      },
+      {
+        "enunciado": "Concede el permiso DDL <b>INDEX</b> y lectura <b>SELECT</b> sobre la tabla <code>baloncesto.Partidos</code> al usuario <code>'gestor_club'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INDEX ON baloncesto.Partidos TO 'gestor_club'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 975,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Columna (GRANT SELECT (cols))",
+    "titulo": "Acceso granular por columnas en Jugadores",
+    "enunciado": "Concede permiso de lectura <b>SELECT</b> únicamente sobre las columnas <b>id_jugador</b>, <b>nombre</b>, <b>dorsal</b> de la tabla <code>baloncesto.Jugadores</code> a la cuenta <code>'web_club'@'%'</code> para evitar que acceda al resto de campos.",
+    "bd": "baloncesto",
+    "query_solucion": "GRANT SELECT (id_jugador, nombre, dorsal) ON baloncesto.Jugadores TO 'web_club'@'%';",
+    "puntos": 10,
+    "pista": "Indica las columnas entre paréntesis justo después de SELECT: GRANT SELECT (id_jugador, nombre, dorsal) ON baloncesto.Jugadores TO ...",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> solo sobre las columnas <b>id_categoria</b>, <b>nombre_categoria</b> de la tabla <code>baloncesto.Categorias</code> a <code>'web_club'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (id_categoria, nombre_categoria) ON baloncesto.Categorias TO 'web_club'@'%';"
+      },
+      {
+        "enunciado": "Concede <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la columna <b>puntos_local</b> de la tabla <code>baloncesto.Partidos</code> a <code>'mesa_partidos'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (puntos_local), UPDATE (puntos_local) ON baloncesto.Partidos TO 'mesa_partidos'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 976,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Delegación de privilegios (WITH GRANT OPTION)",
+    "titulo": "Conceder permisos delegables sobre Categorias",
+    "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre la tabla <code>baloncesto.Categorias</code> al usuario <code>'coordinador_base'@'192.168.1.%'</code>, permitiéndole además delegar esos mismos permisos a otros usuarios.",
+    "bd": "baloncesto",
+    "query_solucion": "GRANT SELECT, INSERT, UPDATE ON baloncesto.Categorias TO 'coordinador_base'@'192.168.1.%' WITH GRANT OPTION;",
+    "puntos": 10,
+    "pista": "Para permitir que un usuario delegue sus privilegios a otros se añade WITH GRANT OPTION al final del GRANT.",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> sobre toda la base de datos <code>baloncesto</code> a <code>'coordinador_base'@'192.168.1.%'</code> con capacidad de delegación.",
+        "query_solucion": "GRANT SELECT ON baloncesto.* TO 'coordinador_base'@'192.168.1.%' WITH GRANT OPTION;"
+      },
+      {
+        "enunciado": "Revoca únicamente la capacidad de delegación (<b>GRANT OPTION</b>) sobre <code>baloncesto.*</code> al usuario <code>'coordinador_base'@'192.168.1.%'</code>.",
+        "query_solucion": "REVOKE GRANT OPTION ON baloncesto.* FROM 'coordinador_base'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 977,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Privilegios administrativos globales (ON *.*)",
+    "titulo": "Permisos de monitorización global para monitor_club",
+    "enunciado": "Concede los privilegios administrativos <b>RELOAD</b> y <b>PROCESS</b> a nivel global del servidor (<code>*.*</code>) a la cuenta local <code>'monitor_club'@'localhost'</code>.",
+    "bd": "baloncesto",
+    "query_solucion": "GRANT RELOAD, PROCESS ON *.* TO 'monitor_club'@'localhost';",
+    "puntos": 10,
+    "pista": "Los privilegios administrativos globales siempre se otorgan con la cláusula ON *.*.",
+    "variaciones": [
+      {
+        "enunciado": "Concede el privilegio global <b>SHOW DATABASES</b> sobre <code>*.*</code> a la cuenta <code>'monitor_club'@'localhost'</code>.",
+        "query_solucion": "GRANT SHOW DATABASES ON *.* TO 'monitor_club'@'localhost';"
+      },
+      {
+        "enunciado": "Recarga manualmente las tablas de privilegios en memoria tras una edición directa en <code>mysql.user</code> usando el comando correspondiente.",
+        "query_solucion": "FLUSH PRIVILEGES;"
+      }
+    ]
+  },
+  {
+    "id": 978,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Revocación de privilegios (REVOKE)",
+    "titulo": "Revocar permisos peligrosos a anotador_mesa",
+    "enunciado": "Por seguridad (principio de mínimo privilegio), revoca los privilegios <b>DELETE</b> y <b>DROP</b> sobre toda la base de datos <code>baloncesto</code> a la cuenta <code>'anotador_mesa'@'%'</code>.",
+    "bd": "baloncesto",
+    "query_solucion": "REVOKE DELETE, DROP ON baloncesto.* FROM 'anotador_mesa'@'%';",
+    "puntos": 10,
+    "pista": "Recuerda que en REVOKE se utiliza FROM (nunca TO): REVOKE priv1, priv2 ON bd.* FROM 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Revoca el privilegio <b>UPDATE</b> sobre la tabla <code>baloncesto.Partidos</code> al usuario <code>'mesa_partidos'@'%'</code>.",
+        "query_solucion": "REVOKE UPDATE ON baloncesto.Partidos FROM 'mesa_partidos'@'%';"
+      },
+      {
+        "enunciado": "Revoca <b>todos los privilegios</b> y la capacidad de delegación (<code>ALL PRIVILEGES, GRANT OPTION</code>) a la cuenta <code>'anotador_mesa'@'%'</code>.",
+        "query_solucion": "REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'anotador_mesa'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 979,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Auditoría e inspección de permisos (SHOW GRANTS)",
+    "titulo": "Auditar los privilegios de auditor_federacion",
+    "enunciado": "Escribe la sentencia SQL para inspeccionar todos los privilegios que tiene concedidos actualmente la cuenta <code>'auditor_federacion'@'localhost'</code>.",
+    "bd": "baloncesto",
+    "query_solucion": "SHOW GRANTS FOR 'auditor_federacion'@'localhost';",
+    "puntos": 10,
+    "pista": "Utiliza SHOW GRANTS FOR 'usuario'@'host'; para auditar los permisos de una cuenta concreta.",
+    "variaciones": [
+      {
+        "enunciado": "Inspecciona los permisos concedidos al usuario actualmente conectado a la sesión (sin especificar cuenta).",
+        "query_solucion": "SHOW GRANTS;"
+      },
+      {
+        "enunciado": "Consulta los privilegios concedidos a la cuenta <code>'anotador_mesa'@'%'</code>.",
+        "query_solucion": "SHOW GRANTS FOR 'anotador_mesa'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 980,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Creación (CREATE ROLE)",
+    "titulo": "Crear el rol rol_entrenador",
+    "enunciado": "Implementa el modelo RBAC creando un nuevo rol llamado <code>'rol_entrenador'</code> para centralizar los permisos de este perfil en <b>Club de Baloncesto</b>.",
+    "bd": "baloncesto",
+    "query_solucion": "CREATE ROLE 'rol_entrenador';",
+    "puntos": 10,
+    "pista": "La sintaxis en MariaDB es CREATE ROLE 'nombre_rol'; (un rol no lleva '@host').",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> sobre la tabla <code>baloncesto.Estadisticas</code> al rol <code>'rol_entrenador'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON baloncesto.Estadisticas TO 'rol_entrenador';"
+      },
+      {
+        "enunciado": "Elimina el rol obsoleto <code>'rol_campus_verano'</code> evitando errores si no existe.",
+        "query_solucion": "DROP ROLE IF EXISTS 'rol_campus_verano';"
+      }
+    ]
+  },
+  {
+    "id": 981,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Asignación a usuarios (GRANT rol TO)",
+    "titulo": "Asignar el rol rol_entrenador a coach_mario",
+    "enunciado": "Asigna el rol <code>'rol_entrenador'</code> a la cuenta de usuario <code>'coach_mario'@'%'</code>.",
+    "bd": "baloncesto",
+    "query_solucion": "GRANT 'rol_entrenador' TO 'coach_mario'@'%';",
+    "puntos": 10,
+    "pista": "Para asignar un rol a un usuario no se usa la cláusula ON: GRANT 'rol' TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Asigna el rol <code>'rol_entrenador'</code> al usuario <code>'presidente_club'@'%'</code> delegándole además la administración de ese rol (<code>WITH ADMIN OPTION</code>).",
+        "query_solucion": "GRANT 'rol_entrenador' TO 'presidente_club'@'%' WITH ADMIN OPTION;"
+      },
+      {
+        "enunciado": "Revoca el rol <code>'rol_anotador'</code> de la cuenta de usuario <code>'coach_mario'@'%'</code>.",
+        "query_solucion": "REVOKE 'rol_anotador' FROM 'coach_mario'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 982,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Activación de Roles (SET DEFAULT ROLE)",
+    "titulo": "Activar por defecto el rol rol_entrenador",
+    "enunciado": "En MariaDB los roles no se activan automáticamente al iniciar sesión. Configura el rol <code>'rol_entrenador'</code> como rol predeterminado para la cuenta <code>'coach_mario'@'%'</code>.",
+    "bd": "baloncesto",
+    "query_solucion": "SET DEFAULT ROLE 'rol_entrenador' FOR 'coach_mario'@'%';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis de MariaDB: SET DEFAULT ROLE 'nombre_rol' FOR 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Activa el rol <code>'rol_entrenador'</code> manualmente en la sesión actual.",
+        "query_solucion": "SET ROLE 'rol_entrenador';"
+      },
+      {
+        "enunciado": "Desactiva todos los roles activos en la sesión actual volviendo a los privilegios base del usuario.",
+        "query_solucion": "SET ROLE NONE;"
+      }
+    ]
+  },
+  {
+    "id": 983,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Vistas como barrera de seguridad (WITH CHECK OPTION)",
+    "titulo": "Crear vista segura vista_partidos_ganados",
+    "enunciado": "Crea o reemplaza de forma atómica una vista de seguridad llamada <code>vista_partidos_ganados</code> que muestre las columnas <b>id_partido</b>, <b>rival</b>, <b>puntos_local</b> y <b>puntos_visitante</b> de la tabla <code>Partidos</code> filtrando únicamente las victorias locales (<code>puntos_local &gt; puntos_visitante</code>). Añade la cláusula <b>WITH CHECK OPTION</b> para impedir que se inserten o modifiquen registros que incumplan el filtro.",
+    "bd": "baloncesto",
+    "query_solucion": "CREATE OR REPLACE VIEW vista_partidos_ganados AS SELECT id_partido, rival, puntos_local, puntos_visitante FROM Partidos WHERE puntos_local > puntos_visitante WITH CHECK OPTION;",
+    "puntos": 10,
+    "pista": "Estructura: CREATE OR REPLACE VIEW nombre_vista AS SELECT col1, col2 FROM Tabla WHERE condicion WITH CHECK OPTION;",
+    "variaciones": [
+      {
+        "enunciado": "Crea o reemplaza la vista de seguridad que muestre <b>id_jugador</b>, <b>id_partido</b> y <b>puntos</b> de <code>Estadisticas</code> con <code>puntos >= 15</code>, incluyendo <code>WITH CHECK OPTION</code>.",
+        "query_solucion": "CREATE OR REPLACE VIEW vista_anotadores_top AS SELECT id_jugador, id_partido, puntos FROM Estadisticas WHERE puntos >= 15 WITH CHECK OPTION;"
+      },
+      {
+        "enunciado": "Crea una vista de seguridad a nivel de columna que muestre únicamente <b>id_jugador</b>, <b>nombre</b> y <b>dorsal</b> de <code>Jugadores</code>.",
+        "query_solucion": "CREATE VIEW vista_jugadores_publico AS SELECT id_jugador, nombre, dorsal FROM Jugadores;"
+      }
+    ]
+  },
+  {
+    "id": 984,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Sinónimos y abstracción de esquemas (CREATE SYNONYM)",
+    "titulo": "Crear sinónimo calendario_club para ocultar esquema",
+    "enunciado": "Crea un sinónimo privado llamado <code>calendario_club</code> que apunte a la tabla <code>baloncesto.Partidos</code> para abstraer el esquema físico a las aplicaciones.",
+    "bd": "baloncesto",
+    "query_solucion": "CREATE SYNONYM calendario_club FOR baloncesto.Partidos;",
+    "puntos": 10,
+    "pista": "Sintaxis de sinónimos en MariaDB 10.5+: CREATE SYNONYM nombre_sinonimo FOR bd.tabla;",
+    "variaciones": [
+      {
+        "enunciado": "Crea un <b>sinónimo público</b> llamado <code>categorias_club</code> accesible por todos los usuarios apuntando a <code>baloncesto.Categorias</code>.",
+        "query_solucion": "CREATE PUBLIC SYNONYM categorias_club FOR baloncesto.Categorias;"
+      },
+      {
+        "enunciado": "Elimina el sinónimo privado <code>alias_actas_old</code> evitando errores si no existe.",
+        "query_solucion": "DROP SYNONYM IF EXISTS alias_actas_old;"
+      }
+    ]
+  },
+  {
+    "id": 985,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Gestión de usuarios (CREATE USER)",
+    "titulo": "Crear cuenta de usuario en El Cosmere",
+    "enunciado": "Crea una cuenta de usuario en MariaDB llamada <code>'erudito_esquirlas'@'192.168.1.%'</code> autenticada con la contraseña exacta <code>'Stormlight25!'</code>.",
+    "bd": "cosmere",
+    "query_solucion": "CREATE USER 'erudito_esquirlas'@'192.168.1.%' IDENTIFIED BY 'Stormlight25!';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis CREATE USER 'usuario'@'host' IDENTIFIED BY 'contraseña'; respetando exactamente las comillas simples y mayúsculas de la clave.",
+    "variaciones": [
+      {
+        "enunciado": "Crea una cuenta de usuario local llamada <code>'backup_kharbranth'@'localhost'</code> con la contraseña <code>'Diagrama#16'</code>.",
+        "query_solucion": "CREATE USER 'backup_kharbranth'@'localhost' IDENTIFIED BY 'Diagrama#16';"
+      },
+      {
+        "enunciado": "Crea una cuenta llamada <code>'saltamundos_red'@'%'</code> identificada con la contraseña <code>'Investidura*8'</code>.",
+        "query_solucion": "CREATE USER 'saltamundos_red'@'%' IDENTIFIED BY 'Investidura*8';"
+      }
+    ]
+  },
+  {
+    "id": 986,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Seguridad de cuentas (ALTER USER)",
+    "titulo": "Exigir conexión cifrada TLS/SSL a archivista_khriss",
+    "enunciado": "Modifica la cuenta existente <code>'archivista_khriss'@'192.168.1.%'</code> para exigir obligatoriamente conexión cifrada mediante <b>SSL</b>.",
+    "bd": "cosmere",
+    "query_solucion": "ALTER USER 'archivista_khriss'@'192.168.1.%' REQUIRE SSL;",
+    "puntos": 10,
+    "pista": "Para modificar atributos de una cuenta existente se emplea ALTER USER 'usuario'@'host' REQUIRE SSL;",
+    "variaciones": [
+      {
+        "enunciado": "Cambia la contraseña de la cuenta <code>'escriba_vorin'@'%'</code> por <code>'VorinSec2025!'</code>.",
+        "query_solucion": "ALTER USER 'escriba_vorin'@'%' IDENTIFIED BY 'VorinSec2025!';"
+      },
+      {
+        "enunciado": "Bloquea temporalmente la cuenta <code>'inquisidor_baja'@'%'</code> impidiendo que pueda iniciar sesión.",
+        "query_solucion": "ALTER USER 'inquisidor_baja'@'%' ACCOUNT LOCK;"
+      }
+    ]
+  },
+  {
+    "id": 987,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Baja y mantenimiento de cuentas (DROP / RENAME USER)",
+    "titulo": "Eliminar cuenta dada de baja (inquisidor_baja)",
+    "enunciado": "Siguiendo las normas de seguridad en producción, elimina definitivamente la cuenta <code>'inquisidor_baja'@'%'</code> evitando que se produzca un error si dicha cuenta ya no existe.",
+    "bd": "cosmere",
+    "query_solucion": "DROP USER IF EXISTS 'inquisidor_baja'@'%';",
+    "puntos": 10,
+    "pista": "Utiliza DROP USER IF EXISTS 'usuario'@'host'; para borrar la cuenta de forma segura.",
+    "variaciones": [
+      {
+        "enunciado": "Renombra la cuenta <code>'cronista1'@'%'</code> para que pase a llamarse <code>'cronista_mayor'@'%'</code> manteniendo sus privilegios.",
+        "query_solucion": "RENAME USER 'cronista1'@'%' TO 'cronista_mayor'@'%';"
+      },
+      {
+        "enunciado": "Fuerza la caducidad inmediata de la contraseña de la cuenta <code>'aprendiz_silverlight'@'%'</code> en su próximo inicio de sesión.",
+        "query_solucion": "ALTER USER 'aprendiz_silverlight'@'%' PASSWORD EXPIRE;"
+      }
+    ]
+  },
+  {
+    "id": 988,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Base de Datos (GRANT ON bd.*)",
+    "titulo": "Conceder SELECT e INSERT sobre toda la BD cosmere",
+    "enunciado": "Aplica el principio de mínimo privilegio concediendo únicamente los permisos <b>SELECT</b> e <b>INSERT</b> sobre todas las tablas de la base de datos <code>cosmere</code> a la cuenta <code>'gestor_cosmere'@'192.168.1.%'</code>.",
+    "bd": "cosmere",
+    "query_solucion": "GRANT SELECT, INSERT ON cosmere.* TO 'gestor_cosmere'@'192.168.1.%';",
+    "puntos": 10,
+    "pista": "El alcance de base de datos completa se indica con ON cosmere.* TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Concede solo el privilegio de lectura <b>SELECT</b> sobre toda la base de datos <code>cosmere</code> a <code>'lector_arcanum'@'%'</code>.",
+        "query_solucion": "GRANT SELECT ON cosmere.* TO 'lector_arcanum'@'%';"
+      },
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre toda la base de datos <code>cosmere</code> a <code>'gestor_cosmere'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT, UPDATE ON cosmere.* TO 'gestor_cosmere'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 989,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Tabla (GRANT ON bd.tabla)",
+    "titulo": "Conceder permisos sobre la tabla Habilidades",
+    "enunciado": "Concede los privilegios <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la tabla <code>cosmere.Habilidades</code> al usuario <code>'investigador_magia'@'%'</code>.",
+    "bd": "cosmere",
+    "query_solucion": "GRANT SELECT, UPDATE ON cosmere.Habilidades TO 'investigador_magia'@'%';",
+    "puntos": 10,
+    "pista": "Para restringir permisos a una sola tabla utiliza ON cosmere.Habilidades.",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> únicamente sobre la tabla <code>cosmere.Sistemas_Magia</code> al usuario <code>'investigador_magia'@'%'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON cosmere.Sistemas_Magia TO 'investigador_magia'@'%';"
+      },
+      {
+        "enunciado": "Concede el permiso DDL <b>INDEX</b> y lectura <b>SELECT</b> sobre la tabla <code>cosmere.Habilidades</code> al usuario <code>'gestor_cosmere'@'192.168.1.%'</code>.",
+        "query_solucion": "GRANT SELECT, INDEX ON cosmere.Habilidades TO 'gestor_cosmere'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 990,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Granularidad a nivel de Columna (GRANT SELECT (cols))",
+    "titulo": "Acceso granular por columnas en Planetas",
+    "enunciado": "Concede permiso de lectura <b>SELECT</b> únicamente sobre las columnas <b>id_planeta</b>, <b>nombre</b> de la tabla <code>cosmere.Planetas</code> a la cuenta <code>'lector_arcanum'@'%'</code> para evitar que acceda al resto de campos.",
+    "bd": "cosmere",
+    "query_solucion": "GRANT SELECT (id_planeta, nombre) ON cosmere.Planetas TO 'lector_arcanum'@'%';",
+    "puntos": 10,
+    "pista": "Indica las columnas entre paréntesis justo después de SELECT: GRANT SELECT (id_planeta, nombre) ON cosmere.Planetas TO ...",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> solo sobre las columnas <b>id_magia</b>, <b>nombre</b> de la tabla <code>cosmere.Sistemas_Magia</code> a <code>'lector_arcanum'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (id_magia, nombre) ON cosmere.Sistemas_Magia TO 'lector_arcanum'@'%';"
+      },
+      {
+        "enunciado": "Concede <b>SELECT</b> y <b>UPDATE</b> exclusivamente sobre la columna <b>nivel_poder</b> de la tabla <code>cosmere.Habilidades</code> a <code>'investigador_magia'@'%'</code>.",
+        "query_solucion": "GRANT SELECT (nivel_poder), UPDATE (nivel_poder) ON cosmere.Habilidades TO 'investigador_magia'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 991,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Delegación de privilegios (WITH GRANT OPTION)",
+    "titulo": "Conceder permisos delegables sobre Sistemas_Magia",
+    "enunciado": "Concede los privilegios <b>SELECT</b>, <b>INSERT</b> y <b>UPDATE</b> sobre la tabla <code>cosmere.Sistemas_Magia</code> al usuario <code>'maestro_silverlight'@'192.168.1.%'</code>, permitiéndole además delegar esos mismos permisos a otros usuarios.",
+    "bd": "cosmere",
+    "query_solucion": "GRANT SELECT, INSERT, UPDATE ON cosmere.Sistemas_Magia TO 'maestro_silverlight'@'192.168.1.%' WITH GRANT OPTION;",
+    "puntos": 10,
+    "pista": "Para permitir que un usuario delegue sus privilegios a otros se añade WITH GRANT OPTION al final del GRANT.",
+    "variaciones": [
+      {
+        "enunciado": "Concede <b>SELECT</b> sobre toda la base de datos <code>cosmere</code> a <code>'maestro_silverlight'@'192.168.1.%'</code> con capacidad de delegación.",
+        "query_solucion": "GRANT SELECT ON cosmere.* TO 'maestro_silverlight'@'192.168.1.%' WITH GRANT OPTION;"
+      },
+      {
+        "enunciado": "Revoca únicamente la capacidad de delegación (<b>GRANT OPTION</b>) sobre <code>cosmere.*</code> al usuario <code>'maestro_silverlight'@'192.168.1.%'</code>.",
+        "query_solucion": "REVOKE GRANT OPTION ON cosmere.* FROM 'maestro_silverlight'@'192.168.1.%';"
+      }
+    ]
+  },
+  {
+    "id": 992,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Privilegios administrativos globales (ON *.*)",
+    "titulo": "Permisos de monitorización global para monitor_cosmere",
+    "enunciado": "Concede los privilegios administrativos <b>RELOAD</b> y <b>PROCESS</b> a nivel global del servidor (<code>*.*</code>) a la cuenta local <code>'monitor_cosmere'@'localhost'</code>.",
+    "bd": "cosmere",
+    "query_solucion": "GRANT RELOAD, PROCESS ON *.* TO 'monitor_cosmere'@'localhost';",
+    "puntos": 10,
+    "pista": "Los privilegios administrativos globales siempre se otorgan con la cláusula ON *.*.",
+    "variaciones": [
+      {
+        "enunciado": "Concede el privilegio global <b>SHOW DATABASES</b> sobre <code>*.*</code> a la cuenta <code>'monitor_cosmere'@'localhost'</code>.",
+        "query_solucion": "GRANT SHOW DATABASES ON *.* TO 'monitor_cosmere'@'localhost';"
+      },
+      {
+        "enunciado": "Recarga manualmente las tablas de privilegios en memoria tras una edición directa en <code>mysql.user</code> usando el comando correspondiente.",
+        "query_solucion": "FLUSH PRIVILEGES;"
+      }
+    ]
+  },
+  {
+    "id": 993,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Revocación de privilegios (REVOKE)",
+    "titulo": "Revocar permisos peligrosos a cronista_kharbranth",
+    "enunciado": "Por seguridad (principio de mínimo privilegio), revoca los privilegios <b>DELETE</b> y <b>DROP</b> sobre toda la base de datos <code>cosmere</code> a la cuenta <code>'cronista_kharbranth'@'%'</code>.",
+    "bd": "cosmere",
+    "query_solucion": "REVOKE DELETE, DROP ON cosmere.* FROM 'cronista_kharbranth'@'%';",
+    "puntos": 10,
+    "pista": "Recuerda que en REVOKE se utiliza FROM (nunca TO): REVOKE priv1, priv2 ON bd.* FROM 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Revoca el privilegio <b>UPDATE</b> sobre la tabla <code>cosmere.Habilidades</code> al usuario <code>'investigador_magia'@'%'</code>.",
+        "query_solucion": "REVOKE UPDATE ON cosmere.Habilidades FROM 'investigador_magia'@'%';"
+      },
+      {
+        "enunciado": "Revoca <b>todos los privilegios</b> y la capacidad de delegación (<code>ALL PRIVILEGES, GRANT OPTION</code>) a la cuenta <code>'cronista_kharbranth'@'%'</code>.",
+        "query_solucion": "REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'cronista_kharbranth'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 994,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Auditoría e inspección de permisos (SHOW GRANTS)",
+    "titulo": "Auditar los privilegios de auditor_esquirlas",
+    "enunciado": "Escribe la sentencia SQL para inspeccionar todos los privilegios que tiene concedidos actualmente la cuenta <code>'auditor_esquirlas'@'localhost'</code>.",
+    "bd": "cosmere",
+    "query_solucion": "SHOW GRANTS FOR 'auditor_esquirlas'@'localhost';",
+    "puntos": 10,
+    "pista": "Utiliza SHOW GRANTS FOR 'usuario'@'host'; para auditar los permisos de una cuenta concreta.",
+    "variaciones": [
+      {
+        "enunciado": "Inspecciona los permisos concedidos al usuario actualmente conectado a la sesión (sin especificar cuenta).",
+        "query_solucion": "SHOW GRANTS;"
+      },
+      {
+        "enunciado": "Consulta los privilegios concedidos a la cuenta <code>'cronista_kharbranth'@'%'</code>.",
+        "query_solucion": "SHOW GRANTS FOR 'cronista_kharbranth'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 995,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Creación (CREATE ROLE)",
+    "titulo": "Crear el rol rol_radiante",
+    "enunciado": "Implementa el modelo RBAC creando un nuevo rol llamado <code>'rol_radiante'</code> para centralizar los permisos de este perfil en <b>El Cosmere</b>.",
+    "bd": "cosmere",
+    "query_solucion": "CREATE ROLE 'rol_radiante';",
+    "puntos": 10,
+    "pista": "La sintaxis en MariaDB es CREATE ROLE 'nombre_rol'; (un rol no lleva '@host').",
+    "variaciones": [
+      {
+        "enunciado": "Concede los privilegios <b>SELECT</b> e <b>INSERT</b> sobre la tabla <code>cosmere.Personajes</code> al rol <code>'rol_radiante'</code>.",
+        "query_solucion": "GRANT SELECT, INSERT ON cosmere.Personajes TO 'rol_radiante';"
+      },
+      {
+        "enunciado": "Elimina el rol obsoleto <code>'rol_orden_antigua'</code> evitando errores si no existe.",
+        "query_solucion": "DROP ROLE IF EXISTS 'rol_orden_antigua';"
+      }
+    ]
+  },
+  {
+    "id": 996,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Roles RBAC: Asignación a usuarios (GRANT rol TO)",
+    "titulo": "Asignar el rol rol_radiante a kaladin_user",
+    "enunciado": "Asigna el rol <code>'rol_radiante'</code> a la cuenta de usuario <code>'kaladin_user'@'%'</code>.",
+    "bd": "cosmere",
+    "query_solucion": "GRANT 'rol_radiante' TO 'kaladin_user'@'%';",
+    "puntos": 10,
+    "pista": "Para asignar un rol a un usuario no se usa la cláusula ON: GRANT 'rol' TO 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Asigna el rol <code>'rol_radiante'</code> al usuario <code>'dalinar_admin'@'%'</code> delegándole además la administración de ese rol (<code>WITH ADMIN OPTION</code>).",
+        "query_solucion": "GRANT 'rol_radiante' TO 'dalinar_admin'@'%' WITH ADMIN OPTION;"
+      },
+      {
+        "enunciado": "Revoca el rol <code>'rol_cronista'</code> de la cuenta de usuario <code>'kaladin_user'@'%'</code>.",
+        "query_solucion": "REVOKE 'rol_cronista' FROM 'kaladin_user'@'%';"
+      }
+    ]
+  },
+  {
+    "id": 997,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Activación de Roles (SET DEFAULT ROLE)",
+    "titulo": "Activar por defecto el rol rol_radiante",
+    "enunciado": "En MariaDB los roles no se activan automáticamente al iniciar sesión. Configura el rol <code>'rol_radiante'</code> como rol predeterminado para la cuenta <code>'kaladin_user'@'%'</code>.",
+    "bd": "cosmere",
+    "query_solucion": "SET DEFAULT ROLE 'rol_radiante' FOR 'kaladin_user'@'%';",
+    "puntos": 10,
+    "pista": "Usa la sintaxis de MariaDB: SET DEFAULT ROLE 'nombre_rol' FOR 'usuario'@'host';",
+    "variaciones": [
+      {
+        "enunciado": "Activa el rol <code>'rol_radiante'</code> manualmente en la sesión actual.",
+        "query_solucion": "SET ROLE 'rol_radiante';"
+      },
+      {
+        "enunciado": "Desactiva todos los roles activos en la sesión actual volviendo a los privilegios base del usuario.",
+        "query_solucion": "SET ROLE NONE;"
+      }
+    ]
+  },
+  {
+    "id": 998,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Vistas como barrera de seguridad (WITH CHECK OPTION)",
+    "titulo": "Crear vista segura vista_habilidades_altas",
+    "enunciado": "Crea o reemplaza de forma atómica una vista de seguridad llamada <code>vista_habilidades_altas</code> que muestre las columnas <b>id_personaje</b>, <b>id_magia</b> y <b>nivel_poder</b> de la tabla <code>Habilidades</code> filtrando únicamente las de nivel de poder igual o superior a 50 (<code>nivel_poder &gt;= 50</code>). Añade la cláusula <b>WITH CHECK OPTION</b> para impedir que se inserten o modifiquen registros que incumplan el filtro.",
+    "bd": "cosmere",
+    "query_solucion": "CREATE OR REPLACE VIEW vista_habilidades_altas AS SELECT id_personaje, id_magia, nivel_poder FROM Habilidades WHERE nivel_poder >= 50 WITH CHECK OPTION;",
+    "puntos": 10,
+    "pista": "Estructura: CREATE OR REPLACE VIEW nombre_vista AS SELECT col1, col2 FROM Tabla WHERE condicion WITH CHECK OPTION;",
+    "variaciones": [
+      {
+        "enunciado": "Crea o reemplaza la vista de seguridad que muestre <b>id_planeta</b>, <b>nombre</b> y <b>esquirla_residente</b> de <code>Planetas</code> filtrando solo <code>nombre = 'Scadrial'</code> con <code>WITH CHECK OPTION</code>.",
+        "query_solucion": "CREATE OR REPLACE VIEW vista_planetas_scadrial AS SELECT id_planeta, nombre, esquirla_residente FROM Planetas WHERE nombre = 'Scadrial' WITH CHECK OPTION;"
+      },
+      {
+        "enunciado": "Crea una vista de seguridad a nivel de columna que oculte la esquirla residente mostrando solo <b>id_planeta</b> y <b>nombre</b> de <code>Planetas</code>.",
+        "query_solucion": "CREATE VIEW vista_planetas_publico AS SELECT id_planeta, nombre FROM Planetas;"
+      }
+    ]
+  },
+  {
+    "id": 999,
+    "bloque_id": 7,
+    "grupo": "DCL",
+    "tema": "Sinónimos y abstracción de esquemas (CREATE SYNONYM)",
+    "titulo": "Crear sinónimo atlas_planetas para ocultar esquema",
+    "enunciado": "Crea un sinónimo privado llamado <code>atlas_planetas</code> que apunte a la tabla <code>cosmere.Planetas</code> para abstraer el esquema físico a las aplicaciones.",
+    "bd": "cosmere",
+    "query_solucion": "CREATE SYNONYM atlas_planetas FOR cosmere.Planetas;",
+    "puntos": 10,
+    "pista": "Sintaxis de sinónimos en MariaDB 10.5+: CREATE SYNONYM nombre_sinonimo FOR bd.tabla;",
+    "variaciones": [
+      {
+        "enunciado": "Crea un <b>sinónimo público</b> llamado <code>artes_investidura</code> accesible por todos los usuarios apuntando a <code>cosmere.Sistemas_Magia</code>.",
+        "query_solucion": "CREATE PUBLIC SYNONYM artes_investidura FOR cosmere.Sistemas_Magia;"
+      },
+      {
+        "enunciado": "Elimina el sinónimo privado <code>alias_esquirlas_old</code> evitando errores si no existe.",
+        "query_solucion": "DROP SYNONYM IF EXISTS alias_esquirlas_old;"
       }
     ]
   }

@@ -103,15 +103,17 @@ async function loadTandas() {
         if (b.tipo === 'ejercicios') {
           let name = b.nombre.replace('Ejercicios: ', '');
           if (name === 'Modelo Físico (DDL)') name = 'DDL';
+          if (name === 'Seguridad y Control de Acceso (DCL)') name = 'DCL';
           bloquesMap[b.id] = `RA${b.ra}: ${name}`;
         }
       });
     }
     // Fallback
     if (!bloquesMap[1]) bloquesMap[1] = 'RA3: DDL';
-    if (!bloquesMap[2]) bloquesMap[2] = 'RA4: Consultas Básicas';
-    if (!bloquesMap[3]) bloquesMap[3] = 'RA4: Consultas Avanzadas';
-    if (!bloquesMap[4]) bloquesMap[4] = 'RA4: Consultas Difíciles';
+    if (!bloquesMap[2]) bloquesMap[2] = 'RA4: DML Básico';
+    if (!bloquesMap[3]) bloquesMap[3] = 'RA4: DML Medio';
+    if (!bloquesMap[4]) bloquesMap[4] = 'RA4: DML Difícil';
+    if (!bloquesMap[7]) bloquesMap[7] = 'RA3: DCL';
 
     const validBds = window.EJERCICIOS_DB ? Object.keys(window.EJERCICIOS_DB) : ['arepazo', 'nba', 'alquiler', 'pokemon'];
     const bdIcons = { arepazo: '🍽️', nba: '🏀', alquiler: '🚗', pokemon: '⚡', futbol: '⚽', refugio: '☢️', heroes: '🦸', hogwarts: '🧙', arkham: '🦇', dnd: '🎲', mmorpg: '⚔️', dungeon: '🐉', baloncesto: '🏀', cosmere: '🌌' };
@@ -122,7 +124,7 @@ async function loadTandas() {
     const bloquesActivosFull = window.BLOQUES ? window.BLOQUES.filter(b => bloquesActivos.includes(b.id)) : [];
     
     // Inyectar tareas legacy en la lista para que se agrupen por Tema
-    for (let b = 1; b <= 4; b++) {
+    for (const b of [1, 2, 3, 4, 5, 6, 7]) {
       validBds.forEach(bd => {
         const tId = `${b}:${bd}`;
         if (tandasModo[tId]) {
@@ -134,7 +136,7 @@ async function loadTandas() {
             tId: tId,
             modo: modo,
             bd: bd,
-            nombre: bloquesMap[b],
+            nombre: bloquesMap[b] || `Bloque ${b}`,
             desc: `Base de datos: <strong>${bd.charAt(0).toUpperCase() + bd.slice(1)}</strong>`,
             temaRef: bloqueRef ? bloqueRef.temaRef : null,
             modulo: bloqueRef ? bloqueRef.modulo : '0372',
@@ -257,27 +259,27 @@ window._showMyGrades = async function() {
       activeTasks.push({ id: `tanda:${tId}`, mappedId: `tanda:${b}:${modo}`, type: 'tanda', b: b, bd: bd, modo: modo });
     });
     
-    // Add default web practices for 0372 if not already added
-    if (claseModulo !== '0377') {
-      const webPractices = [
-        { b: '1', ra: 3 },
-        { b: '2', ra: 4 },
-        { b: '3', ra: 4 },
-        { b: '4', ra: 4 }
-      ];
-      webPractices.forEach(wp => {
-        if (!activeTasks.some(t => t.type === 'tanda' && t.b === wp.b && t.modo === 'practica')) {
-          activeTasks.push({
-            id: `tanda:${wp.b}:practica`,
-            mappedId: `tanda:${wp.b}:practica`,
-            type: 'tanda',
-            b: wp.b,
-            bd: null,
-            modo: 'practica'
-          });
-        }
-      });
-    }
+    // Add default web practices for 0372 / 0377 if not already added
+    const webPractices = claseModulo === '0377'
+      ? [{ b: '7', ra: 3 }]
+      : [
+          { b: '1', ra: 3 },
+          { b: '2', ra: 4 },
+          { b: '3', ra: 4 },
+          { b: '4', ra: 4 }
+        ];
+    webPractices.forEach(wp => {
+      if (!activeTasks.some(t => t.type === 'tanda' && t.b === wp.b && t.modo === 'practica')) {
+        activeTasks.push({
+          id: `tanda:${wp.b}:practica`,
+          mappedId: `tanda:${wp.b}:practica`,
+          type: 'tanda',
+          b: wp.b,
+          bd: null,
+          modo: 'practica'
+        });
+      }
+    });
 
     // Calculate grades for web practices
     activeTasks.forEach(t => {

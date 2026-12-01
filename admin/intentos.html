@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explorador de Intentos — AprenderSQL Admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/shared-admin.css?v=2">
+  <script src="../js/theme-switcher.js"></script>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+</head>
+<body>
+<div class="admin-wrapper">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+
+    <div class="admin-page-title d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>
+        <i class="fas fa-history text-info"></i> Explorador de Intentos SQL
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button class="btn btn-sm btn-outline-success" id="btn-export-csv" title="Exportar resultados filtrados a CSV">
+          <i class="fas fa-file-csv me-1"></i> Exportar CSV
+        </button>
+        <a href="dashboard.html" class="btn btn-sm btn-outline-secondary">
+          <i class="fas fa-arrow-left me-1"></i> Volver al Dashboard
+        </a>
+      </div>
+    </div>
+
+    <!-- Barra de Filtros -->
+    <div class="admin-table-wrapper mb-4">
+      <div class="admin-table-header flex-wrap gap-2">
+        <h5><i class="fas fa-filter me-2 text-primary"></i>Filtros y Búsqueda</h5>
+        <div class="d-flex align-items-center gap-2">
+          <span class="small text-muted" id="intentos-loaded-info">Cargando...</span>
+          <button class="btn btn-sm btn-outline-warning" id="btn-clear-filters">
+            <i class="fas fa-eraser me-1"></i> Limpiar filtros
+          </button>
+        </div>
+      </div>
+      <div class="p-3">
+        <div class="row g-3">
+          <!-- Buscador texto libre -->
+          <div class="col-md-6 col-lg-4">
+            <label class="form-label small text-secondary mb-1">Buscar (alumno, #ID, título o SQL)</label>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-dark border-secondary text-secondary"><i class="fas fa-search"></i></span>
+              <input type="text" id="filter-search" class="form-control dark-input" placeholder="Ej: SELECT, #286, juan...">
+            </div>
+          </div>
+
+          <!-- Rango temporal -->
+          <div class="col-md-6 col-lg-2">
+            <label class="form-label small text-secondary mb-1">Periodo</label>
+            <select id="filter-range" class="form-select form-select-sm dark-input">
+              <option value="1">Últimas 24h</option>
+              <option value="7" selected>Últimos 7 días</option>
+              <option value="30">Últimos 30 días</option>
+              <option value="all">Histórico (máx. 3000)</option>
+            </select>
+          </div>
+
+          <!-- Clase -->
+          <div class="col-md-6 col-lg-3">
+            <label class="form-label small text-secondary mb-1">Clase</label>
+            <select id="filter-clase" class="form-select form-select-sm dark-input">
+              <option value="">Todas las clases</option>
+            </select>
+          </div>
+
+          <!-- Alumno -->
+          <div class="col-md-6 col-lg-3">
+            <label class="form-label small text-secondary mb-1">Alumno</label>
+            <select id="filter-alumno" class="form-select form-select-sm dark-input">
+              <option value="">Todos los alumnos</option>
+            </select>
+          </div>
+
+          <!-- Resultado -->
+          <div class="col-md-4 col-lg-3">
+            <label class="form-label small text-secondary mb-1">Resultado</label>
+            <select id="filter-result" class="form-select form-select-sm dark-input">
+              <option value="">Todos (Aciertos y Fallos)</option>
+              <option value="ok">✅ Solo Aciertos</option>
+              <option value="fail">❌ Solo Fallos</option>
+            </select>
+          </div>
+
+          <!-- Tipo de ejercicio -->
+          <div class="col-md-4 col-lg-3">
+            <label class="form-label small text-secondary mb-1">Tipo de ejercicio</label>
+            <select id="filter-tipo" class="form-select form-select-sm dark-input">
+              <option value="">Todos los tipos</option>
+              <option value="DDL">DDL (Modelo Físico)</option>
+              <option value="DML Básico">DML Básico</option>
+              <option value="DML Medio">DML Medio</option>
+              <option value="DML Difícil">DML Difícil</option>
+              <option value="DCL">DCL (Seguridad 2º ASIR)</option>
+            </select>
+          </div>
+
+          <!-- BBDD -->
+          <div class="col-md-4 col-lg-3">
+            <label class="form-label small text-secondary mb-1">Base de Datos</label>
+            <select id="filter-bd" class="form-select form-select-sm dark-input">
+              <option value="">Todas las BBDD</option>
+            </select>
+          </div>
+
+          <!-- Ordenación -->
+          <div class="col-md-12 col-lg-3">
+            <label class="form-label small text-secondary mb-1">Ordenar por</label>
+            <select id="filter-sort" class="form-select form-select-sm dark-input">
+              <option value="date_desc" selected>Más recientes primero</option>
+              <option value="date_asc">Más antiguos primero</option>
+              <option value="len_asc">SQL más corto (Golf)</option>
+              <option value="ex_asc">Ejercicio (#ID)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resumen dinámico de filtros -->
+    <div class="stat-grid mb-4">
+      <div class="stat-card primary">
+        <div class="stat-label"><i class="fas fa-list-ul me-1"></i>Intentos Filtrados</div>
+        <div class="stat-value" id="kpi-total">—</div>
+        <div class="stat-sub" id="kpi-alumnos-unicos">— alumnos distintos</div>
+      </div>
+      <div class="stat-card success">
+        <div class="stat-label"><i class="fas fa-check-circle me-1"></i>Aciertos</div>
+        <div class="stat-value" id="kpi-ok">—</div>
+        <div class="stat-sub" id="kpi-xp">0 XP ganados</div>
+      </div>
+      <div class="stat-card danger">
+        <div class="stat-label"><i class="fas fa-times-circle me-1"></i>Fallos</div>
+        <div class="stat-value" id="kpi-fail">—</div>
+        <div class="stat-sub" id="kpi-ejercicios-unicos">— ejercicios distintos</div>
+      </div>
+      <div class="stat-card info">
+        <div class="stat-label"><i class="fas fa-percentage me-1"></i>Tasa de Acierto</div>
+        <div class="stat-value" id="kpi-rate">—</div>
+        <div class="stat-sub">Sobre resultados filtrados</div>
+      </div>
+    </div>
+
+    <!-- Tabla de resultados -->
+    <div class="admin-table-wrapper">
+      <div class="admin-table-header flex-wrap gap-2">
+        <h5><i class="fas fa-table me-2 text-info"></i>Listado de Intentos</h5>
+        <span class="small text-muted">Haz clic en cualquier fila para inspeccionar el SQL completo</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-dark table-sm mb-0 align-middle">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Alumno</th>
+              <th>Clase</th>
+              <th>Ejercicio</th>
+              <th>Tipo</th>
+              <th>BBDD</th>
+              <th>Consulta SQL</th>
+              <th>Resultado</th>
+              <th class="text-end">Pts</th>
+            </tr>
+          </thead>
+          <tbody id="intentos-tbody">
+            <tr><td colspan="9" class="text-center text-muted py-5"><i class="fas fa-spinner fa-spin me-2"></i>Cargando intentos...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="p-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center flex-wrap gap-2" id="intentos-pagination" style="display:none !important;">
+        <span class="small text-muted" id="pagination-info">Mostrando 0 de 0</span>
+        <div class="btn-group btn-group-sm">
+          <button class="btn btn-outline-secondary" id="btn-prev-page" disabled><i class="fas fa-chevron-left me-1"></i>Anterior</button>
+          <button class="btn btn-outline-secondary" id="btn-next-page" disabled>Siguiente<i class="fas fa-chevron-right ms-1"></i></button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Modal Detalle de Intento -->
+<div class="modal fade" id="modal-intento-detalle" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content bg-dark text-white border-info">
+      <div class="modal-header border-info bg-info bg-opacity-10">
+        <h5 class="modal-title text-info" id="detalle-titulo">
+          <i class="fas fa-code me-2"></i>Detalle del Intento
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4" id="detalle-body"></div>
+      <div class="modal-footer border-secondary d-flex justify-content-between">
+        <a href="#" id="detalle-btn-alumno" class="btn btn-sm btn-outline-info">
+          <i class="fas fa-user me-1"></i>Ver Ficha del Alumno
+        </a>
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/ejercicios-data.js?v=4"></script>
+<script>window.FIREBASE_CONFIG = FIREBASE_CONFIG; window.APP_CONFIG = APP_CONFIG;</script>
+<script type="module" src="js/intentos.js?v=1"></script>
+<script src="../js/load-footer.js"></script>
+</body>
+</html>

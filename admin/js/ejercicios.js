@@ -3,8 +3,11 @@ import {
   registerCustomFunctions, 
   adaptSqlScriptForSqlite, 
   adaptSqlForSqlite, 
-  compareResults 
-} from '../../js/sql-engine-utils.js?v=6';
+  compareResults,
+  isDCLQuery,
+  validateDCL,
+  DCL_CMD_LABELS
+} from '../../js/sql-engine-utils.js?v=7';
 
 
 const { db, user, userDoc, fb } = await initAdminPage();
@@ -34,14 +37,16 @@ function loadEjerciciosAdmin() {
       if (b.tipo === 'ejercicios') {
         let name = b.nombre.replace('Ejercicios: ', '');
         if (name === 'Modelo Físico (DDL)') name = 'DDL';
+        if (name === 'Seguridad y Control de Acceso (DCL)') name = 'DCL (2º ASIR)';
         bloquesMap[b.id] = `RA${b.ra}: ${name}`;
       }
     });
   }
   if (!bloquesMap[1]) bloquesMap[1] = 'RA3: DDL';
-  if (!bloquesMap[2]) bloquesMap[2] = 'RA4: Consultas Básicas';
-  if (!bloquesMap[3]) bloquesMap[3] = 'RA4: Consultas Avanzadas';
-  if (!bloquesMap[4]) bloquesMap[4] = 'RA4: Consultas Difíciles';
+  if (!bloquesMap[2]) bloquesMap[2] = 'RA4: DML Básico';
+  if (!bloquesMap[3]) bloquesMap[3] = 'RA4: DML Medio';
+  if (!bloquesMap[4]) bloquesMap[4] = 'RA4: DML Difícil';
+  if (!bloquesMap[7]) bloquesMap[7] = 'RA3: DCL (2º ASIR)';
 
   const bloques = {};
   EJERCICIOS.forEach(e => {
@@ -321,7 +326,7 @@ async function runAudit({ filterTanda = null } = {}) {
     titleEl.innerHTML = `<i class="fas fa-stethoscope text-warning me-2"></i> Diagnóstico: Tanda ${filterTanda.toUpperCase()}`;
     list = list.filter(e => e.bd === filterTanda || e.tanda === filterTanda);
   } else {
-    titleEl.innerHTML = `<i class="fas fa-stethoscope text-warning me-2"></i> Diagnóstico: Catálogo Completo (720 ej.)`;
+    titleEl.innerHTML = `<i class="fas fa-stethoscope text-warning me-2"></i> Diagnóstico: Catálogo Completo (${list.length} ej.)`;
   }
 
   const total = list.length;
@@ -352,10 +357,19 @@ async function runAudit({ filterTanda = null } = {}) {
 
     try {
       const db = await getOrLoadDb(ex.bd);
-      const isDML = /^\s*(INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|RENAME|TRUNCATE)/i.test(ex.query_solucion);
+      const isDCL = ex.bloque_id === 7 || ex.grupo === 'DCL' || isDCLQuery(ex.query_solucion);
+      const isDML = !isDCL && /^\s*(INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|RENAME|TRUNCATE)/i.test(ex.query_solucion);
       const adapted = adaptSqlForSqlite(ex.query_solucion);
 
-      if (isDML) {
+      if (isDCL) {
+        const dclCheck = validateDCL(ex.query_solucion, ex.query_solucion, db);
+        if (dclCheck.valid) {
+          status = 'pass';
+          message = `DCL válido (${DCL_CMD_LABELS[dclCheck.commandType] || dclCheck.commandType})`;
+        } else {
+          throw new Error(dclCheck.error || 'Error de sintaxis DCL');
+        }
+      } else if (isDML) {
         try {
           db.exec(adapted);
           status = 'pass';
@@ -502,10 +516,19 @@ if (btnTestEdit) {
 
     try {
       const db = await getOrLoadDb(ex.bd);
-      const isDML = /^\s*(INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|RENAME|TRUNCATE)/i.test(sql);
+      const isDCL = ex.bloque_id === 7 || ex.grupo === 'DCL' || isDCLQuery(sql);
+      const isDML = !isDCL && /^\s*(INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|RENAME|TRUNCATE)/i.test(sql);
       const adapted = adaptSqlForSqlite(sql);
 
-      if (isDML) {
+      if (isDCL) {
+        const dclCheck = validateDCL(sql, sql, db);
+        if (dclCheck.valid) {
+          feedbackEl.className = 'alert alert-success p-2 small';
+          feedbackEl.innerHTML = `<i class="fas fa-check-circle me-1"></i> Sintaxis DCL MariaDB válida: <b>${DCL_CMD_LABELS[dclCheck.commandType] || dclCheck.commandType}</b>.`;
+        } else {
+          throw new Error(dclCheck.error || 'Error de sintaxis DCL');
+        }
+      } else if (isDML) {
         try {
           db.exec(adapted);
           feedbackEl.className = 'alert alert-success p-2 small';

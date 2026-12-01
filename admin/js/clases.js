@@ -1,9 +1,10 @@
-import { initAdminPage, showAdminToast } from './shared.js';
+import { initAdminPage, showAdminToast, getFavoriteClasses, toggleFavoriteClass } from './shared.js';
 
 const { db, user, userDoc, fb } = await initAdminPage();
 
 let currentUser = user;
 let classroomToken = null;
+let favClasesSet = getFavoriteClasses(userDoc, user.uid);
 
 await loadClases();
 
@@ -15,7 +16,7 @@ window._startClassroomImport = startClassroomImport;
 // ── Cargar lista de clases ───────────────────────────────────
 async function loadClases() {
   const tbody = document.getElementById('clases-tbody');
-  tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i></td></tr>';
+  tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i></td></tr>';
 
   try {
     let clasesQuery;
@@ -29,12 +30,22 @@ async function loadClases() {
     tbody.innerHTML = '';
 
     if (snap.empty) {
-      tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No hay clases creadas aún.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No hay clases creadas aún.</td></tr>';
       return;
     }
 
-    snap.forEach(d => {
-      const data      = d.data();
+    const clasesArr = [];
+    snap.forEach(d => clasesArr.push({ id: d.id, ...d.data() }));
+    // Ordenar: favoritas primero, luego alfabéticamente
+    clasesArr.sort((a, b) => {
+      const fA = favClasesSet.has(a.id) ? 0 : 1;
+      const fB = favClasesSet.has(b.id) ? 0 : 1;
+      if (fA !== fB) return fA - fB;
+      return (a.nombre || '').localeCompare(b.nombre || '', 'es');
+    });
+
+    clasesArr.forEach(data => {
+      const isFav     = favClasesSet.has(data.id);
       const registr   = (data.alumnosIds || []).length;
       const total     = (data.alumnosEmails || []).length;
       const pendient  = total > registr ? total - registr : 0;
@@ -43,7 +54,18 @@ async function loadClases() {
         : '<span class="badge" style="background:rgba(79,142,247,0.2);color:#4f8ef7;border:1px solid rgba(79,142,247,0.4)">0372 · 1º</span>';
 
       const tr = document.createElement('tr');
+      tr.className = 'clickable-row';
+      tr.title = `Abrir clase: ${data.nombre}`;
+      tr.addEventListener('click', () => {
+        window.location.href = `clase.html?id=${data.id}`;
+      });
+
       tr.innerHTML = `
+        <td class="text-center">
+          <button type="button" class="btn-fav-star ${isFav ? 'active' : ''}" title="${isFav ? 'Quitar de favoritas' : 'Marcar como favorita'}" aria-label="Favorita">
+            <i class="${isFav ? 'fas' : 'far'} fa-star"></i>
+          </button>
+        </td>
         <td class="fw-bold text-info">${data.nombre}</td>
         <td>${moduloBadge}</td>
         <td class="text-secondary small">${data.curso || '—'}</td>
@@ -53,18 +75,28 @@ async function loadClases() {
           ${pendient > 0 ? `<br><span class="badge bg-warning text-dark mt-1">${pendient} pendientes</span>` : ''}
         </td>
         <td>
-          <a href="clase.html?id=${d.id}" class="btn btn-sm btn-outline-primary me-2">
+          <a href="clase.html?id=${data.id}" class="btn btn-sm btn-outline-primary me-2" onclick="event.stopPropagation()">
             <i class="fas fa-eye me-1"></i>Ver
           </a>
-          <button class="btn btn-sm btn-outline-danger" onclick="window._deleteClase('${d.id}')">
+          <button class="btn btn-sm btn-outline-danger" onclick="event.stopPropagation(); window._deleteClase('${data.id}')">
             <i class="fas fa-trash"></i>
           </button>
         </td>
       `;
+
+      const starBtn = tr.querySelector('.btn-fav-star');
+      starBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const { isFav: nowFav, favSet } = await toggleFavoriteClass(db, fb, user, userDoc, data.id);
+        favClasesSet = favSet;
+        showAdminToast(nowFav ? '⭐' : '☆', nowFav ? `"${data.nombre}" añadida a favoritas` : `"${data.nombre}" quitada de favoritas`, 'info');
+        loadClases();
+      });
+
       tbody.appendChild(tr);
     });
   } catch (e) {
-    tbody.innerHTML = `<tr><td colspan="6" class="text-danger text-center py-4">${e.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="text-danger text-center py-4">${e.message}</td></tr>`;
   }
 }
 
