@@ -12,6 +12,7 @@ let visibilityConfig = {};
 let examenesActivos = []; // "RA1": true, "tanda:1:arepazo": true
 let collapsedRAs = new Set(); // Conjunto de números de RA plegados horizontalmente
 let studentSortBy = localStorage.getItem('gradebook_student_sort') || 'apellidos'; // 'apellidos' | 'nombre'
+let evalRAs = null; // null (todos los RAs) o Array de strings ['1', '2', ...]
 
 function getStudentSortKeys(st) {
   let apellidos = (st.apellidos || '').trim();
@@ -122,6 +123,15 @@ export async function initGradebook(claseActual, curriculum, currentTandasIds, c
   currentClase = claseActual;
   currentCurriculum = curriculum;
   examenesActivos = currentExamenesActivos;
+  evalRAs = null;
+  if (currentClase?.evalRAs && Array.isArray(currentClase.evalRAs)) {
+    evalRAs = currentClase.evalRAs.map(String);
+  } else if (currentClase?.id) {
+    try {
+      const local = localStorage.getItem(`gradebook_eval_ras_${currentClase.id}`);
+      if (local) evalRAs = JSON.parse(local);
+    } catch (e) {}
+  }
 
   // 1. Identify active tasks
   activeTasks = [];
@@ -231,7 +241,7 @@ export async function initGradebook(claseActual, curriculum, currentTandasIds, c
             activeTasks.push({
               id: taskId,
               mappedId: `tanda:${b}:${modo}`,
-              label: `Práctica Web: ${bLabel}`,
+              label: modo === 'examen' ? `Examen Web: ${bLabel}` : `Práctica Web: ${bLabel}`,
               type: 'tanda',
               b: b,
               bd: null,
@@ -436,7 +446,7 @@ async function fetchGrades() {
       // 3. Exámenes entregados e Intentos Tandas
       const studentExams = [];
       if (examsSnap && !examsSnap.empty) {
-        examsSnap.forEach(d => studentExams.push(d.data()));
+        examsSnap.forEach(d => studentExams.push({ id: d.id, ...d.data() }));
       }
       const studentIntentos = [];
       if (intentosSnap && !intentosSnap.empty) {
@@ -493,30 +503,47 @@ async function fetchGrades() {
         } else {
           // Modo examen
           let bestScore = null;
-          studentIntentos.forEach(att => {
-            if (att.modo === 'examen' && String(att.bloque) === String(t.b) && (t.bd ? att.bd === t.bd : true)) {
-              if (att.nota !== undefined && att.nota !== null) {
-                if (bestScore === null || att.nota > bestScore) bestScore = att.nota;
+          const isExamEnabled = (currentClase?.examenesActivos || []).includes(t.id) ||
+            (currentClase?.examenesActivos || []).includes(t.mappedId) ||
+            Object.entries(currentClase?.tandasModo || {}).some(([tid, m]) => tid.startsWith(`${t.b}:`) && m === 'examen');
+
+          if (isExamEnabled) {
+            studentIntentos.forEach(att => {
+              if (att.modo === 'examen' && String(att.bloque) === String(t.b) && (t.bd ? att.bd === t.bd : true)) {
+                if (att.nota !== undefined && att.nota !== null) {
+                  if (bestScore === null || att.nota > bestScore) bestScore = att.nota;
+                }
               }
-            }
-          });
-          studentExams.forEach(ex => {
-            const match = ex.tandaId?.match(/Bloque\s*(\d+)\s*-\s*(.+)/i);
-            let bMatch = null, bdMatch = null;
-            if (match) {
-              bMatch = match[1];
-              bdMatch = match[2].trim().toLowerCase();
-            } else if (ex.tandaId?.includes(':')) {
-              const parts = ex.tandaId.split(':');
-              bMatch = parts[0];
-              bdMatch = parts[1]?.toLowerCase();
-            }
-            if (bMatch === String(t.b) && (t.bd ? bdMatch === t.bd?.toLowerCase() : true)) {
-              const score = ex.puntosMaximos > 0 ? (ex.puntuacion / ex.puntosMaximos) * 10 : (ex.puntuacion || 0);
-              if (bestScore === null || score > bestScore) bestScore = parseFloat(score.toFixed(2));
-            }
-          });
+            });
+            studentExams.forEach(ex => {
+              if (ex.id?.startsWith('practica_') || ex.tipoRegistro === 'practica' || ex.modo === 'practica') return;
+              if (ex.puntuacion === undefined && ex.puntosMaximos === undefined) return;
+              if (ex.completados !== undefined && ex.total !== undefined && ex.puntuacion === undefined) return;
+              if (ex.cerradoAutomatico && (!ex.respuestas || Object.keys(ex.respuestas).length === 0)) return;
+              if (ex.claseId && currentClase?.id && ex.claseId !== currentClase.id) return;
+
+              const match = ex.tandaId?.match(/Bloque\s*(\d+)\s*-\s*(.+)/i);
+              let bMatch = null, bdMatch = null;
+              if (match) {
+                bMatch = match[1];
+                bdMatch = match[2].trim().toLowerCase();
+              } else if (ex.tandaId?.includes(':')) {
+                const parts = ex.tandaId.split(':');
+                bMatch = parts[0];
+                bdMatch = parts[1]?.toLowerCase();
+              }
+              if (bMatch === String(t.b) && (t.bd ? bdMatch === t.bd?.toLowerCase() : true)) {
+                const score = ex.puntosMaximos > 0 ? (ex.puntuacion / ex.puntosMaximos) * 10 : (typeof ex.puntuacion === 'number' ? ex.puntuacion : null);
+                if (score !== null && (bestScore === null || score > bestScore)) bestScore = parseFloat(score.toFixed(2));
+              }
+            });
+          }
           tandaGrades[st.uid][t.id] = bestScore;
+
+          // Limpiar de manualGrades cualquier 0 espurio generado por sincronización previa si el examen no está habilitado
+          if (!isExamEnabled && manualGrades[st.uid] && (manualGrades[st.uid][t.id] === 0 || manualGrades[st.uid][t.id] === '0')) {
+            delete manualGrades[st.uid][t.id];
+          }
         }
       });
 
@@ -568,6 +595,12 @@ async function fetchGrades() {
     const visSnap = await fb.getDoc(fb.doc(db, 'clases', currentClase.id, 'config', 'visibilidad'));
     if (visSnap.exists()) {
       visibilityConfig = visSnap.data();
+      if (visibilityConfig.evalRAs && Array.isArray(visibilityConfig.evalRAs)) {
+        evalRAs = visibilityConfig.evalRAs.map(String);
+      }
+    }
+    if (currentClase?.evalRAs && Array.isArray(currentClase.evalRAs)) {
+      evalRAs = currentClase.evalRAs.map(String);
     }
   } catch (e) {
     console.error("Error fetching grades", e);
@@ -661,12 +694,20 @@ function syncCurrentInputsToMemory() {
     const val = inp.value.trim();
     const uid = inp.dataset.uid;
     const tid = inp.dataset.tid;
+    const isManual = inp.dataset.isManual === 'true' || inp.classList.contains('border-warning');
+    const isOffline = inp.dataset.taskType === 'offline';
     if (uid && tid) {
       if (!manualGrades[uid]) manualGrades[uid] = {};
-      if (val !== '') {
-        manualGrades[uid][tid] = parseFloat(val);
+      if (isManual || isOffline) {
+        if (val !== '') {
+          manualGrades[uid][tid] = parseFloat(val);
+        } else {
+          delete manualGrades[uid][tid];
+        }
       } else {
-        delete manualGrades[uid][tid];
+        if (val === '') {
+          delete manualGrades[uid][tid];
+        }
       }
     }
   });
@@ -1045,14 +1086,14 @@ function renderGradebookTasks() {
             if (hasRubrica) {
               html += `<td>
                 <div class="d-flex align-items-center justify-content-center">
-                  <input type="number" step="0.01" min="0" max="10" class="form-control form-control-sm text-center dark-input grade-input ${isManual ? 'border-warning' : ''}" placeholder="${placeholder}" data-uid="${st.uid}" data-tid="${t.id}" value="${score !== '' && score !== null ? score : ''}" style="width: 75px;" title="${cellTitle || (isManual ? 'Nota manual del profesor' : '')}">
+                  <input type="number" step="0.01" min="0" max="10" class="form-control form-control-sm text-center dark-input grade-input ${isManual ? 'border-warning' : ''}" placeholder="${placeholder}" data-uid="${st.uid}" data-tid="${t.id}" data-task-type="${t.type}" data-is-manual="${isManual ? 'true' : 'false'}" value="${score !== '' && score !== null ? score : ''}" style="width: 75px;" title="${cellTitle || (isManual ? 'Nota manual del profesor' : '')}">
                   <button class="btn btn-sm btn-outline-primary ms-1" onclick="window._openRubricaModal('${st.uid}', '${t.id}', '${escape(getStudentFullName(st))}')" title="Evaluar con Rúbrica">
                     <i class="fas fa-tasks"></i>
                   </button>
                 </div>
               </td>`;
             } else {
-              html += `<td><input type="number" step="0.01" min="0" max="10" class="form-control form-control-sm text-center dark-input grade-input ${isManual ? 'border-warning' : ''}" placeholder="${placeholder}" data-uid="${st.uid}" data-tid="${t.id}" value="${score !== '' && score !== null ? score : ''}" style="width: 78px; margin: 0 auto;" title="${cellTitle || (isManual ? 'Nota manual del profesor' : '')}"></td>`;
+              html += `<td><input type="number" step="0.01" min="0" max="10" class="form-control form-control-sm text-center dark-input grade-input ${isManual ? 'border-warning' : ''}" placeholder="${placeholder}" data-uid="${st.uid}" data-tid="${t.id}" data-task-type="${t.type}" data-is-manual="${isManual ? 'true' : 'false'}" value="${score !== '' && score !== null ? score : ''}" style="width: 78px; margin: 0 auto;" title="${cellTitle || (isManual ? 'Nota manual del profesor' : '')}"></td>`;
             }
           });
         }
@@ -1185,7 +1226,7 @@ function renderGradebookTasks() {
         if (hasRubrica) {
           html += `<td>
             <div class="d-flex align-items-center justify-content-center">
-              <input type="number" step="0.01" min="0" max="10" class="form-control form-control-sm text-center dark-input grade-input ${isManual ? 'border-warning' : ''}" placeholder="${placeholder}" data-uid="${st.uid}" data-tid="${selectedTask.id}" value="${score !== '' && score !== null ? score : ''}" style="width: 85px;">
+              <input type="number" step="0.01" min="0" max="10" class="form-control form-control-sm text-center dark-input grade-input ${isManual ? 'border-warning' : ''}" placeholder="${placeholder}" data-uid="${st.uid}" data-tid="${selectedTask.id}" data-task-type="${selectedTask.type}" data-is-manual="${isManual ? 'true' : 'false'}" value="${score !== '' && score !== null ? score : ''}" style="width: 85px;">
               <button class="btn btn-sm btn-outline-primary ms-2" onclick="window._openRubricaModal('${st.uid}', '${selectedTask.id}', '${escape(getStudentFullName(st))}')" title="Evaluar con Rúbrica">
                 <i class="fas fa-tasks"></i>
               </button>
@@ -1194,7 +1235,7 @@ function renderGradebookTasks() {
         } else {
           html += `<td>
             <div class="d-flex align-items-center justify-content-center">
-              <input type="number" step="0.01" min="0" max="10" class="form-control form-control-sm text-center dark-input grade-input ${isManual ? 'border-warning' : ''}" placeholder="${placeholder}" data-uid="${st.uid}" data-tid="${selectedTask.id}" value="${score !== '' && score !== null ? score : ''}" style="width: 85px;">
+              <input type="number" step="0.01" min="0" max="10" class="form-control form-control-sm text-center dark-input grade-input ${isManual ? 'border-warning' : ''}" placeholder="${placeholder}" data-uid="${st.uid}" data-tid="${selectedTask.id}" data-task-type="${selectedTask.type}" data-is-manual="${isManual ? 'true' : 'false'}" value="${score !== '' && score !== null ? score : ''}" style="width: 85px;">
               ${tandaBadge}
             </div>
           </td></tr>`;
@@ -1330,8 +1371,12 @@ async function saveGrades() {
     }
     manualGrades = newManualGrades;
 
-    // 3. Save visibility
+    // 3. Save visibility & eval config
+    visibilityConfig.evalRAs = evalRAs;
     await fb.setDoc(fb.doc(db, 'clases', currentClase.id, 'config', 'visibilidad'), visibilityConfig);
+    if (evalRAs !== undefined) {
+      await fb.updateDoc(fb.doc(db, 'clases', currentClase.id), { evalRAs }).catch(() => {});
+    }
 
     showAdminToast('✅', 'Notas guardadas correctamente');
     
@@ -1397,6 +1442,35 @@ function renderGradebookRAs() {
   });
 
   const sortedRAs = Array.from(activeRAs).sort((a, b) => parseInt(a) - parseInt(b));
+  window._currentGradebookSortedRAs = sortedRAs;
+
+  const isRaEvaluated = (ra) => (!evalRAs || evalRAs.includes(String(ra)));
+
+  // Actualizar botones de conmutación de RAs en la barra de herramientas
+  const togglesContainer = document.getElementById('eval-ras-toggles');
+  if (togglesContainer) {
+    const allSelected = !evalRAs || sortedRAs.every(r => evalRAs.includes(String(r)));
+    const noneSelected = evalRAs && evalRAs.length === 0;
+    let tHtml = `
+      <button type="button" class="btn btn-xs ${allSelected ? 'btn-info text-dark' : 'btn-outline-secondary text-light'} py-0 px-2 rounded-pill me-1 fw-bold" onclick="window._setAllRAsEval(true)" title="Incluir todos los RAs en la nota del módulo">
+        Todos
+      </button>
+      <button type="button" class="btn btn-xs ${noneSelected ? 'btn-danger' : 'btn-outline-secondary text-muted'} py-0 px-2 rounded-pill me-2" onclick="window._setAllRAsEval(false)" title="Excluir todos los RAs de la nota del módulo">
+        Ninguno
+      </button>
+    `;
+    sortedRAs.forEach(ra => {
+      const isInc = isRaEvaluated(ra);
+      const btnClass = isInc ? 'btn-success fw-bold' : 'btn-outline-secondary text-muted';
+      const icon = isInc ? 'fa-check' : 'fa-times';
+      tHtml += `
+        <button type="button" class="btn btn-xs ${btnClass} py-0 px-2 rounded-pill me-1" onclick="window._toggleRaEval('${ra}')" title="Clic para alternar inclusión del RA ${ra} en la nota del módulo">
+          <i class="fas ${icon} me-1"></i>RA ${ra}
+        </button>
+      `;
+    });
+    togglesContainer.innerHTML = tHtml;
+  }
 
   // 2. Build Header
   let thHtml = `<th style="width: 220px; cursor: pointer;" class="text-start sticky-left user-select-none" onclick="window._toggleStudentSort()" title="Clic para alternar ordenación (Apellidos / Nombre)">Alumno <span class="badge bg-secondary ms-1 fw-normal text-info" style="font-size: 0.72rem;"><i class="fas fa-sort me-1"></i>${studentSortBy === 'apellidos' ? 'Apellidos' : 'Nombre'}</span></th>`;
@@ -1406,12 +1480,24 @@ function renderGradebookRAs() {
     const isVisible = visibilityConfig[`ra_${ra}`] === true;
     const eyeIcon = isVisible ? 'fa-eye text-success' : 'fa-eye-slash text-muted';
     const pesoHtml = raPesoGlobal > 0 ? `<div class="small text-muted fw-normal" style="font-size: 0.72rem;">(${raPesoGlobal}% del módulo)</div>` : '';
+    
+    const isIncludedInGlobal = isRaEvaluated(ra);
+    const inclBadge = isIncludedInGlobal
+      ? `<span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 mt-1 d-inline-block" style="font-size: 0.65rem;" title="Clic para excluir del cálculo de la Nota del Módulo"><i class="fas fa-check-circle me-1"></i>En Nota Módulo</span>`
+      : `<span class="badge bg-secondary bg-opacity-25 text-muted border border-secondary mt-1 d-inline-block" style="font-size: 0.65rem;" title="Clic para incluir en el cálculo de la Nota del Módulo"><i class="fas fa-ban me-1"></i>Excluido de Módulo</span>`;
+    const colStyle = isIncludedInGlobal ? '' : 'opacity: 0.7;';
+
     thHtml += `
-      <th class="text-center align-middle" style="min-width: 120px;">
+      <th class="text-center align-middle" style="min-width: 125px; ${colStyle}">
         <div class="fw-bold mb-1">RA ${ra}</div>
         ${pesoHtml}
+        <div>
+          <button type="button" class="btn btn-link p-0 text-decoration-none" onclick="window._toggleRaEval('${ra}')" title="Alternar inclusión en la Nota del Módulo">
+            ${inclBadge}
+          </button>
+        </div>
         <button class="btn btn-sm btn-link p-0 text-decoration-none mt-1" onclick="window._toggleVisibility('ra_${ra}')">
-          <i class="fas ${eyeIcon}" title="Alternar visibilidad del RA ${ra}"></i>
+          <i class="fas ${eyeIcon}" title="Alternar visibilidad del RA ${ra} para alumnos"></i>
         </button>
       </th>
     `;
@@ -1439,9 +1525,10 @@ function renderGradebookRAs() {
     let globalWeightTotal = 0;
 
     sortedRAs.forEach(ra => {
+      const isIncludedInGlobal = isRaEvaluated(ra);
       const mod = raModules[ra];
-      const critPesos = currentCurriculum[mod].critPesos[ra] || {};
-      const raPesoGlobal = currentCurriculum[mod].raPesos[ra] || 0;
+      const critPesos = currentCurriculum[mod]?.critPesos?.[ra] || {};
+      const raPesoGlobal = currentCurriculum[mod]?.raPesos?.[ra] || 0;
       
       // Calculate each criterion score
       let raScore = 0;
@@ -1453,7 +1540,7 @@ function renderGradebookRAs() {
         // Find tasks that evaluate this criterion and get their grades
         const gradesForCrit = [];
         activeTasks.forEach(t => {
-          if (currentCurriculum[mod].mapeo[ra] && currentCurriculum[mod].mapeo[ra][crit] && currentCurriculum[mod].mapeo[ra][crit].includes(t.mappedId)) {
+          if (currentCurriculum[mod]?.mapeo?.[ra] && currentCurriculum[mod].mapeo[ra][crit] && currentCurriculum[mod].mapeo[ra][crit].includes(t.mappedId)) {
             const score = getTaskScoreForStudent(t, st.uid);
             if (score !== null && !isNaN(score)) {
               gradesForCrit.push(score);
@@ -1476,8 +1563,10 @@ function renderGradebookRAs() {
       let finalRaScore = null;
       if (evaluatedWeightsSum > 0) {
         finalRaScore = (raScore / (evaluatedWeightsSum / 100));
-        globalScore += finalRaScore * (raPesoGlobal / 100);
-        globalWeightTotal += raPesoGlobal;
+        if (isIncludedInGlobal) {
+          globalScore += finalRaScore * (raPesoGlobal / 100);
+          globalWeightTotal += raPesoGlobal;
+        }
       } else {
         // Fallback: Si el profe no ha configurado pesos, hacemos media aritmética simple de los criterios evaluados
         let sumFallback = 0;
@@ -1490,20 +1579,23 @@ function renderGradebookRAs() {
         }
         if (countFallback > 0) {
           finalRaScore = sumFallback / countFallback;
-          globalScore += finalRaScore * (raPesoGlobal > 0 ? raPesoGlobal / 100 : 1 / sortedRAs.length);
-          globalWeightTotal += (raPesoGlobal > 0 ? raPesoGlobal : 100 / sortedRAs.length);
+          if (isIncludedInGlobal) {
+            globalScore += finalRaScore * (raPesoGlobal > 0 ? raPesoGlobal / 100 : 1 / sortedRAs.length);
+            globalWeightTotal += (raPesoGlobal > 0 ? raPesoGlobal : 100 / sortedRAs.length);
+          }
         }
       }
       
+      const cellStyle = isIncludedInGlobal ? '' : 'style="opacity: 0.7;"';
       if (finalRaScore === null) {
-        tbHtml += `<td class="text-muted text-center">-</td>`;
+        tbHtml += `<td class="text-muted text-center" ${cellStyle}>-</td>`;
       } else {
         const passClass = finalRaScore >= 5 ? 'btn-outline-success' : 'btn-outline-danger fw-bold';
-        if (finalRaScore < 5) allRAsPassed = false;
+        if (isIncludedInGlobal && finalRaScore < 5) allRAsPassed = false;
         
         const displayScore = finalRaScore >= 5 ? finalRaScore.toFixed(2) : Math.trunc(finalRaScore);
         const critDataJson = encodeURIComponent(JSON.stringify(st._critDetails[ra] || {}));
-        tbHtml += `<td class="text-center">
+        tbHtml += `<td class="text-center" ${cellStyle}>
                      <button class="btn btn-sm ${passClass} w-100 fw-bold" onclick="window._showRaDetails('${escape(getStudentFullName(st))}', '${ra}', '${displayScore}', '${critDataJson}')">
                        ${displayScore}
                      </button>
@@ -1530,6 +1622,58 @@ function renderGradebookRAs() {
   });
   
   body.innerHTML = tbHtml;
+}
+
+window._toggleRaEval = async function(ra) {
+  const raStr = String(ra);
+  const activeRAsList = window._currentGradebookSortedRAs || [];
+  
+  if (!evalRAs) {
+    evalRAs = activeRAsList.map(String);
+  }
+  
+  if (evalRAs.includes(raStr)) {
+    evalRAs = evalRAs.filter(r => r !== raStr);
+  } else {
+    evalRAs = [...evalRAs, raStr];
+  }
+  
+  if (activeRAsList.length > 0 && activeRAsList.every(r => evalRAs.includes(String(r)))) {
+    evalRAs = null;
+  }
+  
+  await saveEvalRAs();
+  renderGradebookRAs();
+};
+
+window._setAllRAsEval = async function(includeAll) {
+  if (includeAll) {
+    evalRAs = null;
+  } else {
+    evalRAs = [];
+  }
+  await saveEvalRAs();
+  renderGradebookRAs();
+};
+
+async function saveEvalRAs() {
+  if (currentClase?.id) {
+    localStorage.setItem(`gradebook_eval_ras_${currentClase.id}`, JSON.stringify(evalRAs));
+    currentClase.evalRAs = evalRAs;
+    visibilityConfig.evalRAs = evalRAs;
+    try {
+      await Promise.all([
+        fb.updateDoc(fb.doc(db, 'clases', currentClase.id), { evalRAs: evalRAs }),
+        fb.setDoc(fb.doc(db, 'clases', currentClase.id, 'config', 'visibilidad'), visibilityConfig, { merge: true })
+      ]);
+    } catch (err) {
+      console.warn('Error guardando evalRAs en Firestore:', err);
+    }
+  }
+  const msg = !evalRAs
+    ? 'Evaluando todos los RAs en la Nota del Módulo'
+    : (evalRAs.length === 0 ? 'Ningún RA seleccionado para la Nota del Módulo' : `RAs evaluados en Módulo: ${evalRAs.slice().sort((a,b)=>parseInt(a)-parseInt(b)).join(', ')}`);
+  showAdminToast('info', msg);
 }
 
 function toggleGradebookView() {
@@ -2006,9 +2150,11 @@ function handleGradeInputNavigation(currentInput, isShift = false) {
     if (!manualGrades[uid]) manualGrades[uid] = {};
     if (val !== '') {
       manualGrades[uid][tid] = parseFloat(val);
+      currentInput.dataset.isManual = 'true';
       currentInput.classList.add('border-warning');
     } else {
       delete manualGrades[uid][tid];
+      currentInput.dataset.isManual = 'false';
       currentInput.classList.remove('border-warning');
     }
   }
@@ -2100,9 +2246,11 @@ if (!window._gradebookKeydownAttached) {
       if (!manualGrades[uid]) manualGrades[uid] = {};
       if (val !== '') {
         manualGrades[uid][tid] = parseFloat(val);
+        inp.dataset.isManual = 'true';
         inp.classList.add('border-warning');
       } else {
         delete manualGrades[uid][tid];
+        inp.dataset.isManual = 'false';
         inp.classList.remove('border-warning');
       }
     }

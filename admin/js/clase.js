@@ -1663,9 +1663,10 @@ async function verResultados(tId) {
       if (modo === 'examen') {
         const qEx = fb.query(fb.collection(db, 'usuarios', uid, 'examenes'), fb.where('tandaId', '==', currentTandaName));
         const snapEx = await fb.getDocs(qEx);
-        totalIntentos = snapEx.docs.length;
-        if (!snapEx.empty) {
-          const sortedExams = snapEx.docs.map(d => d.data()).sort((a,b) => (b.fecha || '').localeCompare(a.fecha || ''));
+        const validExams = snapEx.docs.filter(d => !d.id.startsWith('practica_') && d.data().tipoRegistro !== 'practica' && d.data().modo !== 'practica');
+        totalIntentos = validExams.length;
+        if (validExams.length > 0) {
+          const sortedExams = validExams.map(d => d.data()).sort((a,b) => (b.fecha || '').localeCompare(a.fecha || ''));
           const lastExam = sortedExams[0];
           nota = lastExam.puntuacion || 0;
           Object.keys(lastExam.respuestas || {}).forEach(k => {
@@ -1886,8 +1887,9 @@ window._syncTanda = async (tId, bName, bd) => {
       if (modo === 'examen') {
         const qEx = fb.query(fb.collection(db, 'usuarios', uid, 'examenes'), fb.where('tandaId', '==', `Bloque ${bId} - ${bd.toUpperCase()}`));
         const snapEx = await fb.getDocs(qEx);
-        if (!snapEx.empty) {
-          const lastExam = snapEx.docs.sort((a,b) => b.data().fecha.localeCompare(a.data().fecha))[0].data();
+        const validExams = snapEx.docs.filter(d => !d.id.startsWith('practica_') && d.data().tipoRegistro !== 'practica' && d.data().modo !== 'practica');
+        if (validExams.length > 0) {
+          const lastExam = validExams.sort((a,b) => (b.data().fecha || '').localeCompare(a.data().fecha || ''))[0].data();
           nota = lastExam.puntuacion || 0;
         }
       } else {

@@ -474,10 +474,58 @@ const BLOQUES = [
   4. Capturas ejecutando consultas SELECT sobre la BD <i>Pokedata</i> en los tres sistemas.
 </div>`,
     rubricaDocente: [
-      "Archivos Docker Compose (3 pts): Los tres docker-compose.yml están correctamente estructurados, exponen puertos locales sin conflicto (ej. 3306, 1433, 1521) y configuran contraseñas requeridas.",
-      "Ejecución de contenedores (2 pts): La captura de 'docker ps' demuestra que los 3 contenedores pueden coexistir en ejecución sin fallos.",
-      "Conectividad Cliente-Servidor (2 pts): Hay evidencias claras de conexión remota desde un cliente externo.",
-      "Creación de BD y Consultas (3 pts): Se demuestra la importación del script 'Pokedata', sus 3 tablas y la ejecución de consultas en los 3 SGBD."
+      {
+        bloque: "Parte A: Entrega Documental y Contenedores (7,0 pts)",
+        codigo: "C1",
+        criterio: "Archivos Docker Compose",
+        maxPts: 3.0,
+        orientacion: "Crea un docker-compose.yml independiente para MariaDB, SQL Server y Oracle Database sin conflicto de puertos (3306, 1433, 1521).",
+        niveles: [
+          { nombre: "Mal", pts: 0.75, desc: "No entrega archivos o no tienen la estructura básica mínima indispensable." },
+          { nombre: "Regular", pts: 1.50, desc: "Entrega 1 o 2 archivos funcionales, o existen conflictos graves de configuración, puertos o credenciales." },
+          { nombre: "Bien", pts: 2.25, desc: "Entrega 3 archivos compose funcionales pero sustituye un motor requerido (ej. MySQL en vez de SQL Server) o presenta detalles menores." },
+          { nombre: "Muy bien", pts: 3.00, desc: "Los tres archivos docker-compose.yml independientes están correctamente estructurados, con los motores exigidos (MariaDB, SQL Server, Oracle), puertos locales sin conflicto (3306, 1433, 1521) y contraseñas configuradas." }
+        ]
+      },
+      {
+        bloque: "Parte A: Entrega Documental y Contenedores (7,0 pts)",
+        codigo: "C2",
+        criterio: "Ejecución de Contenedores (docker ps)",
+        maxPts: 2.0,
+        orientacion: "Aporta captura de terminal con docker ps verificando el estado simultáneo de los 3 contenedores.",
+        niveles: [
+          { nombre: "Mal", pts: 0.50, desc: "No aporta captura de terminal con docker ps (o solo muestra docker compose up sin verificar el estado de los contenedores)." },
+          { nombre: "Regular", pts: 1.00, desc: "La captura de docker ps muestra únicamente 1 contenedor activo/saludable (los otros en estado Restarting, Exited o ausentes)." },
+          { nombre: "Bien", pts: 1.50, desc: "La captura de docker ps muestra 2 contenedores activos simultáneamente (1 contenedor en Restarting o ausente)." },
+          { nombre: "Muy bien", pts: 2.00, desc: "La captura de docker ps demuestra claramente que los 3 contenedores coexisten en ejecución simultánea sin fallos (todos en estado Up)." }
+        ]
+      },
+      {
+        bloque: "Parte A: Entrega Documental y Contenedores (7,0 pts)",
+        codigo: "C3",
+        criterio: "Conectividad Cliente-Servidor",
+        maxPts: 2.0,
+        orientacion: "Evidencias desde cliente gráfico (DBeaver, Azure Data Studio, SQL Developer) conectando a los tres motores.",
+        niveles: [
+          { nombre: "Mal", pts: 0.50, desc: "No aporta evidencias claras de conexión remota o muestra capturas muy recortadas sin verificar la conexión externa." },
+          { nombre: "Regular", pts: 1.00, desc: "Evidencia clara de conexión remota exitosa desde cliente gráfico a 1 de los SGBD." },
+          { nombre: "Bien", pts: 1.50, desc: "Evidencias claras de conexión remota exitosa desde cliente gráfico a 2 de los SGBD (el tercero aparece desconectado o con error)." },
+          { nombre: "Muy bien", pts: 2.00, desc: "Capturas demostrando conexión remota exitosa desde cliente gráfico (DBeaver, SQL Developer, etc.) a los 3 motores simultáneamente." }
+        ]
+      },
+      {
+        bloque: "Parte B: Demostración Presencial y Consultas BD (3,0 pts)",
+        codigo: "C4",
+        criterio: "Demostración en clase y Consultas SELECT",
+        maxPts: 3.0,
+        orientacion: "Importación de BD y demostración funcional de consultas SELECT en clase sobre los motores desplegados (0,00 pts si no demuestra ningún motor).",
+        niveles: [
+          { nombre: "Mal", pts: 0.75, desc: "1 SGBD: demostración funcional y consultas SELECT en 1 motor SGBD." },
+          { nombre: "Regular", pts: 1.50, desc: "2 SGBD: demostración funcional y consultas SELECT en 2 motores SGBD." },
+          { nombre: "Bien", pts: 2.25, desc: "3 SGBD: demostración funcional y consultas SELECT en los 3 motores SGBD fuera de plazo o con retraso." },
+          { nombre: "Muy bien", pts: 3.00, desc: "3 a tiempo: demostración funcional y consultas SELECT en los 3 motores SGBD completadas a tiempo." }
+        ]
+      }
     ],
     solucionDocente: `Aquí tienes una solución de referencia para los tres archivos docker-compose.yml (puedes facilitarlos a los alumnos si se atascan).
 
@@ -533,10 +581,58 @@ services:
   2. <b>Defensa Presencial:</b> El día límite, deberás encender tus máquinas y demostrar en directo al profesor cómo te conectas a los 3 servidores simultáneamente desde el equipo físico.
 </div>`,
     rubricaDocente: [
-      "MariaDB (2 pts): Instalación por SSH evidenciada. Configuración correcta de bind-address y permisos de usuario remoto (GRANT ALL ON *.* TO user@'%').",
-      "SQL Server (2 pts): Instalación en Windows Server exitosa con autenticación mixta. Reglas de Firewall de Windows creadas y protocolo TCP/IP habilitado.",
-      "Oracle Cloud (2 pts): Despliegue correcto en la nube. Security Lists (Ingress Rules) configuradas en la VCN de Oracle Cloud para abrir el puerto de escucha.",
-      "Conectividad y Defensa (4 pts): Logra conectar en directo desde la máquina anfitriona física a los 3 sistemas, demostrando privilegios de creación y consulta."
+      {
+        bloque: "Parte A: Despliegue en VMs, Cloud y Documentación (7,5 pts)",
+        codigo: "C1",
+        criterio: "Despliegue de MariaDB y SQL Server en VMs",
+        maxPts: 2.5,
+        orientacion: "Instalación nativa de MariaDB en Linux (SSH y bind-address) y SQL Server en Windows Server (autenticación mixta y TCP/IP) en VirtualBox.",
+        niveles: [
+          { nombre: "Mal", pts: 0.00, desc: "Despliegue incompleto, faltan motores o no se justifica la configuración en VirtualBox." },
+          { nombre: "Regular", pts: 1.40, desc: "Despliegue básico con carencias en SSH o en la autenticación mixta/TCP-IP de SQL Server." },
+          { nombre: "Bien", pts: 2.10, desc: "Ambos motores instalados y configurados según requisitos (Debian/Ubuntu SSH y Windows Server TCP/IP)." },
+          { nombre: "Muy bien", pts: 2.50, desc: "Despliegue impecable, evidenciando usuarios remotos, SSH securizado y optimizaciones." }
+        ]
+      },
+      {
+        bloque: "Parte A: Despliegue en VMs, Cloud y Documentación (7,5 pts)",
+        codigo: "C2",
+        criterio: "Despliegue de Oracle Database en Cloud (OCI)",
+        maxPts: 2.5,
+        orientacion: "Instancia operativa en Oracle Cloud Infrastructure con VCN, Security Lists e Ingress Rules para el puerto 1521.",
+        niveles: [
+          { nombre: "Mal", pts: 0.00, desc: "No se despliega en Cloud o no se configuran las reglas de red en OCI." },
+          { nombre: "Regular", pts: 1.40, desc: "Instancia creada pero con problemas en Security Lists/Ingress Rules o sin acceso remoto." },
+          { nombre: "Bien", pts: 2.10, desc: "Instancia OCI operativa con Ingress Rules para puerto 1521 y esquema creado." },
+          { nombre: "Muy bien", pts: 2.50, desc: "Configuración completa y detallada en OCI (VCN, Ingress, usuario/esquema y listener)." }
+        ]
+      },
+      {
+        bloque: "Parte A: Despliegue en VMs, Cloud y Documentación (7,5 pts)",
+        codigo: "C3",
+        criterio: "Configuración de Red, Cortafuegos y Documentación",
+        maxPts: 2.5,
+        orientacion: "Memoria técnica en PDF explicando configuración de red, reglas de UFW/Windows Firewall y pruebas de conexión remota.",
+        niveles: [
+          { nombre: "Mal", pts: 0.00, desc: "Memoria inexistente o sin evidencias de configuración de cortafuegos." },
+          { nombre: "Regular", pts: 1.40, desc: "Documentación escasa, solo capturas sin explicar reglas de UFW/Windows Firewall." },
+          { nombre: "Bien", pts: 2.10, desc: "Memoria bien estructurada con capturas claras de cortafuegos, red y DBeaver." },
+          { nombre: "Muy bien", pts: 2.50, desc: "Documentación excelente, paso a paso, con comandos explicados y evidencias de testeo." }
+        ]
+      },
+      {
+        bloque: "Parte B: Defensa y Verificación Presencial (2,5 pts)",
+        codigo: "C4",
+        criterio: "Demostración y Verificación con Script (Presencial)",
+        maxPts: 2.5,
+        orientacion: "Conectividad real verificada desde el equipo del profesor mediante el script de comprobación (0,00 pts si 0 SGBD o no presentado).",
+        niveles: [
+          { nombre: "Mal", pts: 1.00, desc: "1 SGBD operativo comprobado con el script." },
+          { nombre: "Regular", pts: 1.70, desc: "2 SGBD operativos comprobados con el script." },
+          { nombre: "Bien", pts: 2.20, desc: "3 SGBD operativos demostrados en evaluaciones posteriores." },
+          { nombre: "Muy bien", pts: 2.50, desc: "3 SGBD a tiempo demostrados en directo en la fecha límite." }
+        ]
+      }
     ],
     solucionDocente: `Notas de ayuda para evaluar y ayudar a los alumnos atascados en esta tarea:
 

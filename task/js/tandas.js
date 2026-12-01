@@ -20,7 +20,10 @@ async function fetchUserSubmittedExams() {
     const qExam = fb.query(fb.collection(db, 'usuarios', user.uid, 'examenes'));
     const examSnap = await fb.getDocs(qExam);
     examSnap.forEach(doc => {
+      if (doc.id.startsWith('practica_')) return;
       const d = doc.data();
+      if (d.tipoRegistro === 'practica' || d.modo === 'practica') return;
+      if (d.completados !== undefined && d.total !== undefined && d.puntuacion === undefined) return;
       if (d.tandaId) {
         window.userSubmittedExams.add(d.tandaId);
         window.userSubmittedExams.add(d.tandaId.toLowerCase());
@@ -88,7 +91,7 @@ async function loadTandas() {
 
     // Migración de tandasIds y tandasModo (legacy) y bloquesActivos
     const tandasModo = clase.tandasModo || {};
-    (clase.tandasIds || []).forEach(tId => { if(!tandasModo[tId]) tandasModo[tId] = 'examen'; });
+    (clase.tandasIds || []).forEach(tId => { if(!tandasModo[tId]) tandasModo[tId] = 'practica'; });
     const bloquesActivos = clase.bloquesActivos || [];
 
     // Tareas legacy por BD y bloque (modo grid de admin/clase.html)
@@ -182,6 +185,19 @@ window._showMyGrades = async function() {
     // Fetch manual grades
     const manualSnap = await fb.getDoc(fb.doc(db, 'clases', claseId, 'notas', user.uid));
     const manualGrades = manualSnap.exists() ? manualSnap.data() : {};
+    
+    // Limpiar notas espurias de exámenes web no habilitados en la clase
+    Object.keys(manualGrades).forEach(k => {
+      if (k.startsWith('tanda:') && k.endsWith(':examen')) {
+        const parts = k.split(':');
+        const b = parts[1];
+        const isExamEnabled = (clase.examenesActivos || []).includes(k) ||
+          Object.entries(clase.tandasModo || {}).some(([tid, m]) => tid.startsWith(`${b}:`) && m === 'examen');
+        if (!isExamEnabled && (manualGrades[k] === 0 || manualGrades[k] === '0')) {
+          delete manualGrades[k];
+        }
+      }
+    });
     window.myStudentNotas = manualGrades;
     
     // Fetch tanda grades
@@ -189,18 +205,33 @@ window._showMyGrades = async function() {
     const q = fb.query(fb.collection(db, 'usuarios', user.uid, 'examenes'));
     const querySnapshot = await fb.getDocs(q);
     querySnapshot.forEach(doc => {
+      if (doc.id.startsWith('practica_')) return;
       const data = doc.data();
+      if (data.tipoRegistro === 'practica' || data.modo === 'practica') return;
+      if (data.puntuacion === undefined && data.puntosMaximos === undefined) return;
+      if (data.completados !== undefined && data.total !== undefined && data.puntuacion === undefined) return;
+      if (data.cerradoAutomatico && (!data.respuestas || Object.keys(data.respuestas).length === 0)) return;
+      if (data.claseId && data.claseId !== claseId) return;
+
       // data.tandaId is "Bloque 101 - AREPAZO"
       const match = data.tandaId?.match(/Bloque (\d+) - (.+)/i);
       if (match) {
         const bId = match[1];
         const bd = match[2].toLowerCase();
+        
+        // Comprobar si el examen está habilitado en la clase
+        const isExamEnabled = (clase.examenesActivos || []).includes(`tanda:${bId}:examen`) ||
+          (clase.tandasModo || {})[`${bId}:${bd}`] === 'examen';
+        if (!isExamEnabled) return;
+
         // Since activeTasks pushes `tanda:{mappedId}` where mappedId is e.g. `tanda:101:arepazo`
         const tId = `tanda:${bId}:${bd}`;
-        const notaStr = data.puntosMaximos > 0 ? ((data.puntuacion / data.puntosMaximos) * 10).toFixed(2) : (data.puntuacion || 0);
-        const nota = parseFloat(notaStr);
-        // For student view, we just take the max score they got across modes
-        if (!tandaGrades[tId] || nota > tandaGrades[tId]) tandaGrades[tId] = nota;
+        const notaStr = data.puntosMaximos > 0 ? ((data.puntuacion / data.puntosMaximos) * 10).toFixed(2) : (typeof data.puntuacion === 'number' ? data.puntuacion : null);
+        if (notaStr !== null) {
+          const nota = parseFloat(notaStr);
+          // For student view, we just take the max score they got across modes
+          if (!tandaGrades[tId] || nota > tandaGrades[tId]) tandaGrades[tId] = nota;
+        }
       }
     });
 
@@ -385,7 +416,8 @@ window._showMyGrades = async function() {
     let globalScore = 0;
     let globalWeightTotal = 0;
     let allRAsPassed = true;
-    let evaluatedAnyRA = false;
+    const evalRAs = claseData.evalRAs || visConfig.evalRAs || null;
+    const isRaEvaluated = (ra) => (!evalRAs || evalRAs.includes(String(ra)));
 
     // Identify active RAs (like in gradebook)
     const activeRAs = new Set();
@@ -477,11 +509,15 @@ window._showMyGrades = async function() {
           }
         }
         
+        const isIncludedInGlobal = isRaEvaluated(ra);
+
         let finalRaScore = null;
         if (evaluatedWeightsSum > 0) {
           finalRaScore = (raScore / (evaluatedWeightsSum / 100));
-          globalScore += finalRaScore * (raPesoGlobal / 100);
-          globalWeightTotal += raPesoGlobal;
+          if (isIncludedInGlobal) {
+            globalScore += finalRaScore * (raPesoGlobal / 100);
+            globalWeightTotal += raPesoGlobal;
+          }
         } else {
           // Fallback
           let sumFallback = 0;
@@ -492,8 +528,10 @@ window._showMyGrades = async function() {
           }
           if (countFallback > 0) {
             finalRaScore = sumFallback / countFallback;
-            globalScore += finalRaScore * (raPesoGlobal / 100);
-            globalWeightTotal += raPesoGlobal;
+            if (isIncludedInGlobal) {
+              globalScore += finalRaScore * (raPesoGlobal / 100);
+              globalWeightTotal += raPesoGlobal;
+            }
           }
         }
         
@@ -504,11 +542,13 @@ window._showMyGrades = async function() {
         }
         
         if (finalRaScore !== null) {
-          evaluatedAnyRA = true;
+          if (isIncludedInGlobal) {
+            evaluatedAnyRA = true;
+            const isPassed = finalRaScore >= 5;
+            if (!isPassed) allRAsPassed = false;
+          }
 
           const isPassed = finalRaScore >= 5;
-          if (!isPassed) allRAsPassed = false;
-          
           const scoreDisplay = isPassed ? finalRaScore.toFixed(2) : Math.trunc(finalRaScore);
           const badgeClass = isPassed ? 'bg-success' : 'bg-danger';
           const passText = isPassed ? 'Superado' : 'No superado';
@@ -517,7 +557,7 @@ window._showMyGrades = async function() {
             <div class="list-group-item bg-dark border-secondary p-3">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <div>
-                  <div class="fw-bold text-light mb-1"><span class="badge bg-secondary me-2">RA ${ra}</span>${raTitle}</div>
+                  <div class="fw-bold text-light mb-1"><span class="badge bg-secondary me-2">RA ${ra}</span>${raTitle}${!isIncludedInGlobal ? '<span class="badge bg-secondary bg-opacity-50 text-light border border-secondary ms-2 small fw-normal"><i class="fas fa-clock me-1"></i>En curso (No evaluado en módulo aún)</span>' : ''}</div>
                   <div class="small text-muted d-flex align-items-center gap-2 flex-wrap">
                     <span>Módulo ${mod}</span>
                     <span class="text-secondary">&bull;</span>
@@ -731,11 +771,11 @@ window._showMyGrades = async function() {
           if (allRAsPassed) {
             globalDisplay = finalGlobal.toFixed(2);
             globalClass = 'text-success';
-            globalLabel = 'Media Global (Aprobado)';
+            globalLabel = evalRAs ? `Media Global (${evalRAs.length} RAs evaluados)` : 'Media Global (Aprobado)';
           } else {
             globalDisplay = 'Suspenso';
             globalClass = 'text-danger';
-            globalLabel = 'Módulo Suspenso (Requiere RAs)';
+            globalLabel = evalRAs ? `Módulo Suspenso (${evalRAs.length} RAs evaluados)` : 'Módulo Suspenso (Requiere RAs)';
           }
           
           globalHtml = `

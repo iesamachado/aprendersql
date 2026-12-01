@@ -166,10 +166,11 @@ async function initEditorPage() {
     try {
       const qEx = fb.query(fb.collection(db, 'usuarios', user.uid, 'examenes'), fb.where('tandaId', '==', currentTanda));
       const snapEx = await fb.getDocs(qEx);
-      if (!snapEx.empty) {
+      const validExams = snapEx.docs.filter(d => !d.id.startsWith('practica_') && d.data().tipoRegistro !== 'practica' && d.data().modo !== 'practica' && (d.data().puntuacion !== undefined || d.data().puntosMaximos !== undefined));
+      if (validExams.length > 0) {
         // Ya lo entregó -> Modo revisión permanente (un examen NUNCA puede repetirse)
         isExamSubmitted = true;
-        const lastExam = snapEx.docs.sort((a,b) => b.data().fecha.localeCompare(a.data().fecha))[0].data();
+        const lastExam = validExams.sort((a,b) => (b.data().fecha || '').localeCompare(a.data().fecha || ''))[0].data();
         window.examAnswers = lastExam.respuestas || {};
         const btnSubmit = document.getElementById('btn-submit-tanda');
         btnSubmit.disabled = true;
