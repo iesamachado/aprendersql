@@ -582,55 +582,79 @@ services:
 </div>`,
     rubricaDocente: [
       {
-        bloque: "Parte A: Despliegue en VMs, Cloud y Documentación (7,5 pts)",
+        bloque: "Parte A: Funcionamiento y Puntualidad de los 3 SGBD (6,0 pts)",
         codigo: "C1",
-        criterio: "Despliegue de MariaDB y SQL Server en VMs",
-        maxPts: 2.5,
-        orientacion: "Instalación nativa de MariaDB en Linux (SSH y bind-address) y SQL Server en Windows Server (autenticación mixta y TCP/IP) en VirtualBox.",
+        criterio: "MariaDB (Linux / VirtualBox) — Funcionamiento",
+        maxPts: 1.5,
+        orientacion: "Cuenta el mejor resultado de MariaDB en cualquiera de las pruebas del script de comprobación.",
         niveles: [
-          { nombre: "Mal", pts: 0.00, desc: "Despliegue incompleto, faltan motores o no se justifica la configuración en VirtualBox." },
-          { nombre: "Regular", pts: 1.40, desc: "Despliegue básico con carencias en SSH o en la autenticación mixta/TCP-IP de SQL Server." },
-          { nombre: "Bien", pts: 2.10, desc: "Ambos motores instalados y configurados según requisitos (Debian/Ubuntu SSH y Windows Server TCP/IP)." },
-          { nombre: "Muy bien", pts: 2.50, desc: "Despliegue impecable, evidenciando usuarios remotos, SSH securizado y optimizaciones." }
+          { nombre: "Mal", pts: 0.00, desc: "IP inalcanzable o puerto cerrado en todas las pruebas." },
+          { nombre: "Regular", pts: 0.50, desc: "Puerto abierto, pero falla la autenticación (p. ej. error 1130 o 1045)." },
+          { nombre: "Bien", pts: 1.00, desc: "Conecta a la BD correctamente, pero no existen tablas o datos." },
+          { nombre: "Muy bien", pts: 1.50, desc: "OK: conecta remotamente y lee una tabla con registros." }
         ]
       },
       {
-        bloque: "Parte A: Despliegue en VMs, Cloud y Documentación (7,5 pts)",
+        bloque: "Parte A: Funcionamiento y Puntualidad de los 3 SGBD (6,0 pts)",
         codigo: "C2",
-        criterio: "Despliegue de Oracle Database en Cloud (OCI)",
-        maxPts: 2.5,
-        orientacion: "Instancia operativa en Oracle Cloud Infrastructure con VCN, Security Lists e Ingress Rules para el puerto 1521.",
+        criterio: "SQL Server (Windows Server / VirtualBox) — Funcionamiento",
+        maxPts: 1.5,
+        orientacion: "Cuenta el mejor resultado de SQL Server en cualquiera de las pruebas del script de comprobación.",
         niveles: [
-          { nombre: "Mal", pts: 0.00, desc: "No se despliega en Cloud o no se configuran las reglas de red en OCI." },
-          { nombre: "Regular", pts: 1.40, desc: "Instancia creada pero con problemas en Security Lists/Ingress Rules o sin acceso remoto." },
-          { nombre: "Bien", pts: 2.10, desc: "Instancia OCI operativa con Ingress Rules para puerto 1521 y esquema creado." },
-          { nombre: "Muy bien", pts: 2.50, desc: "Configuración completa y detallada en OCI (VCN, Ingress, usuario/esquema y listener)." }
+          { nombre: "Mal", pts: 0.00, desc: "IP inalcanzable o puerto cerrado en todas las pruebas." },
+          { nombre: "Regular", pts: 0.50, desc: "Puerto abierto, pero falla la autenticación (p. ej. DB-Lib EOF o login fallido)." },
+          { nombre: "Bien", pts: 1.00, desc: "Conecta a la BD correctamente, pero no existen tablas o datos." },
+          { nombre: "Muy bien", pts: 1.50, desc: "OK: conecta remotamente y lee una tabla con registros." }
         ]
       },
       {
-        bloque: "Parte A: Despliegue en VMs, Cloud y Documentación (7,5 pts)",
+        bloque: "Parte A: Funcionamiento y Puntualidad de los 3 SGBD (6,0 pts)",
         codigo: "C3",
-        criterio: "Configuración de Red, Cortafuegos y Documentación",
-        maxPts: 2.5,
-        orientacion: "Memoria técnica en PDF explicando configuración de red, reglas de UFW/Windows Firewall y pruebas de conexión remota.",
+        criterio: "Oracle Database (Oracle Cloud / OCI) — Funcionamiento",
+        maxPts: 1.5,
+        orientacion: "Cuenta el mejor resultado de Oracle Cloud en cualquiera de las pruebas del script de comprobación.",
         niveles: [
-          { nombre: "Mal", pts: 0.00, desc: "Memoria inexistente o sin evidencias de configuración de cortafuegos." },
-          { nombre: "Regular", pts: 1.40, desc: "Documentación escasa, solo capturas sin explicar reglas de UFW/Windows Firewall." },
-          { nombre: "Bien", pts: 2.10, desc: "Memoria bien estructurada con capturas claras de cortafuegos, red y DBeaver." },
-          { nombre: "Muy bien", pts: 2.50, desc: "Documentación excelente, paso a paso, con comandos explicados y evidencias de testeo." }
+          { nombre: "Mal", pts: 0.00, desc: "IP inalcanzable o puerto cerrado en todas las pruebas." },
+          { nombre: "Regular", pts: 0.50, desc: "Puerto abierto, pero falla la autenticación (p. ej. ORA-01017)." },
+          { nombre: "Bien", pts: 1.00, desc: "Conecta a la BD correctamente, pero no existen tablas o datos." },
+          { nombre: "Muy bien", pts: 1.50, desc: "OK: conecta remotamente y lee una tabla con registros." }
         ]
       },
       {
-        bloque: "Parte B: Defensa y Verificación Presencial (2,5 pts)",
+        bloque: "Parte A: Funcionamiento y Puntualidad de los 3 SGBD (6,0 pts)",
         codigo: "C4",
-        criterio: "Demostración y Verificación con Script (Presencial)",
-        maxPts: 2.5,
-        orientacion: "Conectividad real verificada desde el equipo del profesor mediante el script de comprobación (0,00 pts si 0 SGBD o no presentado).",
+        criterio: "Puntualidad en la prueba en directo (Bonus a tiempo)",
+        maxPts: 1.5,
+        orientacion: "+0,50 pts por cada SGBD en nivel N4 (OK con registros) en la prueba a tiempo.",
         niveles: [
-          { nombre: "Mal", pts: 1.00, desc: "1 SGBD operativo comprobado con el script." },
-          { nombre: "Regular", pts: 1.70, desc: "2 SGBD operativos comprobados con el script." },
-          { nombre: "Bien", pts: 2.20, desc: "3 SGBD operativos demostrados en evaluaciones posteriores." },
-          { nombre: "Muy bien", pts: 2.50, desc: "3 SGBD a tiempo demostrados en directo en la fecha límite." }
+          { nombre: "Mal", pts: 0.00, desc: "Ningún SGBD operativo en N4 durante la prueba a tiempo." },
+          { nombre: "Regular", pts: 0.50, desc: "1 SGBD operativo en N4 a tiempo (+0,50 pts)." },
+          { nombre: "Bien", pts: 1.00, desc: "2 SGBD operativos en N4 a tiempo (+1,00 pt)." },
+          { nombre: "Muy bien", pts: 1.50, desc: "Los 3 SGBD operativos en N4 a tiempo (+1,50 pts)." }
+        ]
+      },
+      {
+        bloque: "Parte B: Documentación Técnica en PDF (4,0 pts)",
+        codigo: "C5",
+        criterio: "Calidad y Contenidos de la Documentación PDF",
+        maxPts: 3.2,
+        orientacion: "Memoria técnica documentando instalación, red, cortafuegos (UFW, Windows Firewall, OCI Security Lists) y pruebas en DBeaver.",
+        niveles: [
+          { nombre: "Mal", pts: 0.00, desc: "No entrega, o solo un esbozo de la instalación sin red, cortafuegos ni conexión remota." },
+          { nombre: "Regular", pts: 1.55, desc: "Capturas sin explicar o algún SGBD sin documentar; cortafuegos y red apenas tratados." },
+          { nombre: "Bien", pts: 2.15, desc: "Los 3 SGBD documentados con capturas claras de instalación, red, cortafuegos y DBeaver." },
+          { nombre: "Muy bien", pts: 3.20, desc: "Paso a paso con comandos explicados (SSH, TCP/IP, autenticación mixta, Ingress/firewall, usuarios remotos) y pruebas completas." }
+        ]
+      },
+      {
+        bloque: "Parte B: Documentación Técnica en PDF (4,0 pts)",
+        codigo: "C6",
+        criterio: "Entrega en plazo de la Documentación PDF",
+        maxPts: 0.8,
+        orientacion: "Penalización del -20% sobre la nota de la documentación si el PDF se entrega fuera de plazo o no se entrega.",
+        niveles: [
+          { nombre: "Mal", pts: 0.00, desc: "PDF no entregado o entregado fuera de plazo (aplicación de penalización del -20%)." },
+          { nombre: "Muy bien", pts: 0.80, desc: "PDF entregado dentro del plazo establecido." }
         ]
       }
     ],
