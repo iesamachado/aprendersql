@@ -1028,6 +1028,25 @@ function renderAllTandasUI() {
     ` + html;
   }
 
+  // Actualizar botón discreto "Juegos" en la barra de navegación superior
+  const activos = clase.juegosActivos || {};
+  const enabledGamesCount = ['whoiswho_n1', 'sql_arcade', 'query_fighter'].filter(k => activos[k] === true).length;
+  const navJuegosBtn = document.getElementById('btn-nav-juegos');
+  const navJuegosCount = document.getElementById('nav-juegos-count');
+  if (navJuegosBtn) {
+    const isStaff = ['docente', 'admin'].includes(userDoc?.rol);
+    if (enabledGamesCount > 0 || isStaff) {
+      navJuegosBtn.href = `juegos.html?claseId=${encodeURIComponent(claseId)}&cName=${encodeURIComponent(claseNombre)}`;
+      navJuegosBtn.classList.remove('d-none');
+      if (navJuegosCount) {
+        navJuegosCount.textContent = enabledGamesCount;
+        navJuegosCount.classList.toggle('d-none', enabledGamesCount === 0);
+      }
+    } else {
+      navJuegosBtn.classList.add('d-none');
+    }
+  }
+
   // Identificar la última unidad didáctica con contenidos para que sea la única abierta por defecto
   let lastActiveUnitIndex = -1;
   for (let i = groupKeys.length - 1; i >= 0; i--) {

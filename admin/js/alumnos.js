@@ -1,6 +1,8 @@
 import { initAdminPage } from './shared.js';
+import { initDiceBear, getUserAvatarImgHtml } from '../../js/avatar-utils.js';
 
 const { db, fb } = await initAdminPage();
+await initDiceBear();
 window._loadAlumnos = loadAlumnos;
 await loadAlumnos();
 
@@ -30,7 +32,7 @@ async function loadAlumnos() {
         <td class="text-muted small">${i + 1}</td>
         <td>
           <div class="d-flex align-items-center gap-2">
-            ${a.foto ? `<img src="${a.foto}" style="width:28px;height:28px;border-radius:50%">` : '<div style="width:28px;height:28px;border-radius:50%;background:#1e293b;display:flex;align-items:center;justify-content:center;font-size:0.75rem">👤</div>'}
+            ${getUserAvatarImgHtml(a, 32)}
             <div>
               <div class="small fw-bold">${a.nombre || '—'}</div>
               <div class="text-muted" style="font-size:0.7rem">${a.email}</div>

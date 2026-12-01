@@ -19,6 +19,7 @@
     .gamification-section.ejercicios { border-color: var(--bs-primary); }
     .gamification-section.examenes { border-color: var(--bs-danger); }
     .gamification-section.repaso { border-color: var(--bs-success); }
+    .gamification-section.juegos { border-color: var(--bs-info); }
     
     .medal-icon {
       font-size: 2rem;
@@ -36,6 +37,26 @@
     </div>
 
     <p class="lead mb-5">En AprenderSQL, tu esfuerzo se recompensa. Completar retos, realizar exámenes y explorar las cláusulas SQL te otorgará Puntos de Experiencia (XP) y Medallas. ¡Compite con otros gremios y llega a lo más alto de la clasificación!</p>
+
+    <!-- Sección de Ligas (0 a 10.000 XP) -->
+    <div class="gamification-section" style="border-color: #eab308;">
+      <h3 class="text-warning mb-3"><i class="fas fa-trophy me-2"></i> Escala de Ligas (0 a 10.000 XP)</h3>
+      <p class="small text-muted mb-3">A medida que acumulas XP en ejercicios, exámenes, repasos y juegos SQL asciendes por 12 ligas hasta alcanzar el rango máximo de <strong>Leyenda SQL</strong>:</p>
+      <div class="row g-2 text-center small">
+        <div class="col-6 col-sm-4 col-md-2"><div class="p-2 rounded bg-dark border border-secondary">⚪ <strong>Hierro</strong><br><span class="text-muted">0 XP</span></div></div>
+        <div class="col-6 col-sm-4 col-md-2"><div class="p-2 rounded bg-dark border border-secondary">🥉 <strong>Bronce</strong><br><span class="text-muted">100 XP</span></div></div>
+        <div class="col-6 col-sm-4 col-md-2"><div class="p-2 rounded bg-dark border border-secondary">🥈 <strong>Plata</strong><br><span class="text-muted">300 XP</span></div></div>
+        <div class="col-6 col-sm-4 col-md-2"><div class="p-2 rounded bg-dark border border-secondary">🥇 <strong>Oro</strong><br><span class="text-muted">600 XP</span></div></div>
+        <div class="col-6 col-sm-4 col-md-2"><div class="p-2 rounded bg-dark border border-secondary">🌟 <strong>Platino</strong><br><span class="text-muted">1.000 XP</span></div></div>
+        <div class="col-6 col-sm-4 col-md-2"><div class="p-2 rounded bg-dark border border-secondary">💎 <strong>Diamante</strong><br><span class="text-muted">1.500 XP</span></div></div>
+        <div class="col-6 col-sm-4 col-md-2"><div class="p-2 rounded bg-dark border border-secondary">💚 <strong>Esmeralda</strong><br><span class="text-muted">2.500 XP</span></div></div>
+        <div class="col-6 col-sm-4 col-md-2"><div class="p-2 rounded bg-dark border border-secondary">♦️ <strong>Rubí</strong><br><span class="text-muted">4.000 XP</span></div></div>
+        <div class="col-6 col-sm-4 col-md-2"><div class="p-2 rounded bg-dark border border-secondary">🔮 <strong>Maestro SQL</strong><br><span class="text-muted">5.500 XP</span></div></div>
+        <div class="col-6 col-sm-4 col-md-2"><div class="p-2 rounded bg-dark border border-secondary">🔥 <strong>Gran Maestro</strong><br><span class="text-muted">7.000 XP</span></div></div>
+        <div class="col-6 col-sm-4 col-md-2"><div class="p-2 rounded bg-dark border border-secondary">⚡ <strong>Arquitecto BD</strong><br><span class="text-muted">8.500 XP</span></div></div>
+        <div class="col-6 col-sm-4 col-md-2"><div class="p-2 rounded bg-dark border border-warning">👑 <strong>Leyenda SQL</strong><br><span class="text-warning fw-bold">10.000 XP</span></div></div>
+      </div>
+    </div>
 
     <!-- Sección de Ejercicios Prácticos -->
     <div class="gamification-section ejercicios">
@@ -131,6 +152,79 @@
                 <li class="mb-2"><span class="medal-icon">📚</span> <strong>Estudiante Constante:</strong> Realiza 5 tests de repaso.</li>
                 <li class="mb-2"><span class="medal-icon">📖</span> <strong>Rata de Biblioteca:</strong> Realiza 10 tests de repaso.</li>
                 <li><span class="medal-icon">🦉</span> <strong>Erudito:</strong> Realiza 25 tests de repaso.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección de Juegos SQL -->
+    <div class="gamification-section juegos">
+      <h3 class="text-info mb-4"><i class="fas fa-user-secret me-2"></i> Juegos SQL: ¿Quién es Quién SQL?</h3>
+      <p>Pon a prueba tu dominio de la cláusula <code>WHERE</code> descubriendo al personaje secreto entre 24 sospechosos mediante consultas <code>SELECT</code>.</p>
+
+      <div class="row mb-4">
+        <div class="col-md-6">
+          <div class="card bg-dark border-secondary h-100">
+            <div class="card-body">
+              <h5 class="card-title text-info">Experiencia Decreciente (Curva Logarítmica)</h5>
+              <p class="small text-muted">Para premiar el aprendizaje sin permitir el farmeo infinito, cada victoria otorga menos XP siguiendo una curva logarítmica hasta las 10 primeras victorias:</p>
+              <ul class="mb-0 small">
+                <li><strong>1ª victoria:</strong> +15 XP &nbsp;|&nbsp; <strong>2ª:</strong> +11 XP &nbsp;|&nbsp; <strong>3ª:</strong> +8 XP</li>
+                <li><strong>4ª:</strong> +6 XP &nbsp;|&nbsp; <strong>5ª:</strong> +5 XP &nbsp;|&nbsp; <strong>6ª:</strong> +4 XP</li>
+                <li><strong>7ª:</strong> +3 XP &nbsp;|&nbsp; <strong>8ª:</strong> +2 XP &nbsp;|&nbsp; <strong>9ª y 10ª:</strong> +1 XP</li>
+                <li><strong>A partir de la 11ª victoria:</strong> 0 XP (sigue sumando para medallas y récords).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card bg-dark border-secondary h-100">
+            <div class="card-body">
+              <h5 class="card-title text-warning">Medallas de ¿Quién es Quién SQL?</h5>
+              <ul class="list-unstyled mb-0">
+                <li class="mb-2"><span class="medal-icon">🔍</span> <strong>Primer Sospechoso:</strong> Gana tu 1ª partida.</li>
+                <li class="mb-2"><span class="medal-icon">🕵️</span> <strong>Sabueso WHERE:</strong> Gana 3 partidas.</li>
+                <li class="mb-2"><span class="medal-icon">🔎</span> <strong>Inspector de Tablas:</strong> Gana 5 partidas.</li>
+                <li class="mb-2"><span class="medal-icon">🕶️</span> <strong>Sherlock SQL:</strong> Gana 10 partidas.</li>
+                <li class="mb-2"><span class="medal-icon">🏆</span> <strong>Leyenda del Interrogatorio:</strong> Gana 20 partidas.</li>
+                <li class="mb-2"><span class="medal-icon">🎯</span> <strong>Búsqueda Binaria:</strong> Gana en &le; 5 consultas y sin errores de sintaxis.</li>
+                <li><span class="medal-icon">💎</span> <strong>Cirujano del SELECT:</strong> Gana una partida sin ningún error de sintaxis.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h4 class="text-info mt-4 mb-3"><i class="fas fa-rocket me-2"></i> SQL Arcade y Query Fighter</h4>
+      <div class="row mb-2">
+        <div class="col-md-6">
+          <div class="card bg-dark border-secondary h-100">
+            <div class="card-body">
+              <h5 class="card-title text-info">🕹️ SQL Arcade (3 Mundos · 12 Niveles)</h5>
+              <p class="small text-muted">Construye consultas SQL con fichas contra oleadas de naves en SQLite real. La XP sigue una curva logarítmica decreciente (10 primeras victorias recompensadas, máx. 56 XP totales).</p>
+              <ul class="list-unstyled mb-0 small">
+                <li class="mb-1"><span class="medal-icon">🕹️</span> <strong>Insert Coin:</strong> Supera tu primer nivel.</li>
+                <li class="mb-1"><span class="medal-icon">🌊</span> <strong>Capitán de Bahía SELECT:</strong> Completa el Mundo 1.</li>
+                <li class="mb-1"><span class="medal-icon">⚓</span> <strong>Maestro del Astillero:</strong> Completa el Mundo 2.</li>
+                <li class="mb-1"><span class="medal-icon">🌉</span> <strong>Arquitecto del Puente:</strong> Completa los 3 Mundos.</li>
+                <li><span class="medal-icon">⭐</span> <strong>3 Estrellas Arcade:</strong> Nivel perfecto sin fallos ni pistas.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card bg-dark border-secondary h-100">
+            <div class="card-body">
+              <h5 class="card-title text-danger">🥊 Query Fighter (6 Jefes + Boss Rush)</h5>
+              <p class="small text-muted">Combates contrarreloj contra trampas SQL clásicas. La XP por victoria sigue una curva logarítmica decreciente (10 primeras victorias con XP, máx. 56 XP totales).</p>
+              <ul class="list-unstyled mb-0 small">
+                <li class="mb-1"><span class="medal-icon">🥊</span> <strong>Primer K.O.:</strong> Derrota a tu primer jefe.</li>
+                <li class="mb-1"><span class="medal-icon">🔥</span> <strong>Aspirante al Cinturón:</strong> Derrota a 3 jefes distintos.</li>
+                <li class="mb-1"><span class="medal-icon">👑</span> <strong>Campeón Indiscutible SQL:</strong> Derrota a los 6 jefes.</li>
+                <li class="mb-1"><span class="medal-icon">⚡</span> <strong>Rango S:</strong> Combate perfecto sin ningún fallo.</li>
+                <li><span class="medal-icon">💀</span> <strong>Superviviente Boss Rush:</strong> Completa el Boss Rush.</li>
               </ul>
             </div>
           </div>

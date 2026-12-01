@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SQL Arcade — AprenderSQL</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/task-shared.css">
+  <link rel="stylesheet" href="css/sql-arcade.css">
+  <script src="../js/theme-switcher.js"></script>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+</head>
+<body class="task-body">
+
+<nav class="task-navbar">
+  <div class="brand cursor-pointer" id="btn-volver-clase">
+    <i class="fas fa-arrow-left me-2 text-secondary"></i>
+    <div class="icon"><i class="fas fa-gamepad text-white"></i></div>
+    <div class="d-flex flex-column lh-1">
+      <span class="fw-bold">SQL Arcade</span>
+      <small class="text-secondary" style="font-size:0.72rem;" id="arcade-navbar-subtitle">Query Invaders · Aprende con fichas</small>
+    </div>
+  </div>
+
+  <div class="d-flex align-items-center gap-2 gap-md-3">
+    <span id="arcade-preview-badge" class="badge bg-warning text-dark d-none">
+      <i class="fas fa-eye me-1"></i>Vista Previa Docente
+    </span>
+    <button class="btn btn-sm btn-outline-secondary" id="btn-sound-toggle" title="Activar/Silenciar efectos de sonido">
+      <i class="fas fa-volume-up" id="icon-sound"></i>
+    </button>
+    <button class="btn btn-sm btn-outline-info" id="btn-open-map">
+      <i class="fas fa-map me-1"></i><span class="d-none d-sm-inline">Mapa</span>
+    </button>
+    <div class="points-badge">
+      <i class="fas fa-star text-warning"></i> <span id="user-points">0</span> pts
+    </div>
+    <div class="user-profile dropdown">
+      <div class="d-flex align-items-center gap-2 cursor-pointer" data-bs-toggle="dropdown">
+        <span class="text-sm fw-medium d-none d-lg-block text-secondary" id="user-name">Usuario</span>
+        <img src="" alt="avatar" id="user-avatar" style="width:32px;height:32px;border-radius:50%;background:#1e293b">
+      </div>
+      <ul class="dropdown-menu dropdown-menu-end shadow">
+        <li><a class="dropdown-item" href="medallero.html"><i class="fas fa-medal me-2"></i>Logros y Medallas</a></li>
+        <li><a class="dropdown-item" href="clases.html"><i class="fas fa-chalkboard-teacher me-2"></i>Mis Clases</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="#" id="btn-logout"><i class="fas fa-sign-out-alt me-2"></i>Cerrar sesión</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="arcade-container">
+
+  <!-- Carga -->
+  <div id="arcade-loading" class="text-center py-5">
+    <div class="spinner"></div>
+    <p class="text-secondary mt-3 mb-0">Iniciando motor SQLite y cargando la flota de SQL Arcade...</p>
+  </div>
+
+  <!-- Bloqueo si desactivado en clase -->
+  <div id="arcade-disabled-alert" class="d-none">
+    <div class="arcade-world-card p-5 text-center mx-auto" style="max-width:600px;">
+      <div class="fs-1 mb-3">🔒</div>
+      <h4 class="fw-bold mb-2">SQL Arcade no está activado en esta clase</h4>
+      <p class="text-secondary mb-4">Tu docente aún no ha activado <strong>SQL Arcade</strong> para esta clase.</p>
+      <a href="clases.html" id="btn-disabled-back" class="btn btn-primary"><i class="fas fa-arrow-left me-2"></i>Volver a la clase</a>
+    </div>
+  </div>
+
+  <!-- Contenedor principal -->
+  <div id="arcade-root" class="d-none">
+
+    <!-- VISTA 1: MAPA DE 3 MUNDOS -->
+    <section id="view-map" class="d-none">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+          <h4 class="arcade-pixel-font text-info mb-2" style="font-size:1rem;">STAGE SELECT · SQL ARCADE</h4>
+          <p class="text-secondary small mb-0">Supera cada nivel con fichas SQL (sin teclear sintaxis) para desbloquear el siguiente sector y derrotar a los 3 Jefes.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50 py-2 px-3" id="map-xp-badge">
+            <i class="fas fa-bolt me-1"></i>Próxima victoria: +15 XP
+          </span>
+          <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-50 py-2 px-3">
+            <i class="fas fa-trophy me-1"></i>HI-SCORE: <strong id="map-hiscore">000000</strong>
+          </span>
+        </div>
+      </div>
+      <div id="map-worlds-container"></div>
+    </section>
+
+    <!-- VISTA 2: INTRO DEL NIVEL -->
+    <section id="view-intro" class="d-none">
+      <div class="arcade-cabinet p-4 p-md-5 text-center mx-auto" style="max-width:720px;">
+        <div class="mb-2">
+          <span class="badge bg-info text-dark fs-6 px-3 py-2" id="intro-level-code">NIVEL 1-1</span>
+          <span class="badge bg-secondary ms-1 px-3 py-2" id="intro-clause-badge">SELECT</span>
+        </div>
+        <h2 class="fw-bold mt-3 mb-2" id="intro-title">El Escáner</h2>
+        <p class="text-secondary mb-4 mx-auto" style="max-width:560px;" id="intro-desc"></p>
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-4" id="intro-meta-badges"></div>
+        <div class="d-flex justify-content-center gap-3">
+          <button class="btn btn-outline-secondary px-4" id="btn-intro-map"><i class="fas fa-map me-2"></i>Mapa</button>
+          <button class="btn btn-info text-dark fw-bold btn-lg px-5 rounded-pill shadow" id="btn-intro-start">
+            ¡A JUGAR! <i class="fas fa-play ms-2"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: CABINA DE JUEGO -->
+    <section id="view-play" class="d-none">
+      <div class="arcade-cabinet">
+        <!-- HUD Superior -->
+        <div class="arcade-hud">
+          <div class="d-flex align-items-center gap-3">
+            <div id="hud-lives-slot"></div>
+            <span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25" id="hud-level-wave">1-1 · Oleada 1/3</span>
+            <span class="arcade-combo-badge d-none" id="hud-combo">x2 COMBO</span>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <span class="small text-secondary d-none d-md-inline" id="hud-weapon-name">ESCÁNER SELECT</span>
+            <span class="arcade-score" id="hud-score">000000</span>
+          </div>
+        </div>
+
+        <!-- Misión -->
+        <div class="arcade-mission-banner">
+          <div>
+            <span class="badge bg-info text-dark me-2">MISIÓN</span>
+            <span class="arcade-mission-text" id="play-mission-text">—</span>
+          </div>
+          <button class="btn btn-sm btn-outline-secondary" id="btn-toggle-tables">
+            <i class="fas fa-table me-1"></i>Ver tabla(s)
+          </button>
+        </div>
+
+        <!-- Escenario Espacial (12 naves o resultados de grupo/join) -->
+        <div class="arcade-stage" id="play-stage">
+          <div class="arcade-ships-grid" id="play-ships-grid"></div>
+        </div>
+
+        <!-- Feedback de disparo / oleada -->
+        <div id="play-feedback-wrap" class="px-3 pt-3 d-none">
+          <div id="play-feedback-alert" class="alert mb-0 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2"></div>
+        </div>
+
+        <!-- Constructor de consulta con fichas -->
+        <div class="arcade-weapon-panel">
+          <div class="arcade-query-box" id="play-query-box"></div>
+
+          <div class="arcade-tiles-tray" id="play-tiles-tray"></div>
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top border-secondary border-opacity-25">
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-sm btn-outline-secondary" id="btn-tile-backspace" title="Quitar última ficha (Backspace)">
+                <i class="fas fa-backspace me-1"></i>Borrar última
+              </button>
+              <button class="btn btn-sm btn-outline-secondary" id="btn-tile-clear">
+                <i class="fas fa-eraser me-1"></i>Limpiar
+              </button>
+              <button class="btn btn-sm btn-outline-warning" id="btn-wave-hint">
+                <i class="fas fa-lightbulb me-1"></i>Pista (-100 pts)
+              </button>
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-danger fw-bold px-4 rounded-0 arcade-pixel-font" style="font-size:0.72rem;border:3px solid #facc15;box-shadow:0 4px 0 #020617;" id="btn-fire-query">
+                <span id="btn-fire-label">DISPARAR ▲</span>
+              </button>
+              <button class="btn btn-success fw-bold px-4 rounded-0 arcade-pixel-font d-none" style="font-size:0.72rem;border:3px solid #020617;box-shadow:0 4px 0 #020617;" id="btn-next-wave">
+                NEXT WAVE ▸
+              </button>
+            </div>
+          </div>
+
+          <!-- Pista desplegable -->
+          <div id="play-hint-box" class="alert alert-warning py-2 px-3 small mt-3 mb-0 d-none"></div>
+        </div>
+      </div>
+
+      <!-- Panel desplegable de tablas de referencia -->
+      <div id="play-tables-drawer" class="arcade-world-card mt-3 d-none">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="fw-bold mb-0"><i class="fas fa-database text-info me-2"></i>Tablas en SQLite (Referencia)</h6>
+          <button class="btn btn-sm btn-outline-secondary" id="btn-close-tables"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="play-tables-content" class="row g-3"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 4: NIVEL COMPLETADO / GAME OVER -->
+    <section id="view-end" class="d-none">
+      <div class="arcade-cabinet p-4 p-md-5 text-center mx-auto" style="max-width:680px;">
+        <div class="fs-1 mb-2" id="end-icon">🏆</div>
+        <h2 class="fw-bold mb-1" id="end-title">¡NIVEL SUPERADO!</h2>
+        <p class="text-secondary mb-3" id="end-subtitle"></p>
+        <div class="fs-2 mb-3 text-warning" id="end-stars">★★★</div>
+
+        <div class="row g-2 mb-4 justify-content-center">
+          <div class="col-4">
+            <div class="p-3 rounded border border-secondary bg-dark">
+              <div class="small text-secondary">Puntuación</div>
+              <div class="fs-4 fw-bold text-warning" id="end-score">0</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3 rounded border border-secondary bg-dark">
+              <div class="small text-secondary">Fallos</div>
+              <div class="fs-4 fw-bold text-danger" id="end-misses">0</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3 rounded border border-secondary bg-dark">
+              <div class="small text-secondary">XP Ganada</div>
+              <div class="fs-4 fw-bold text-success" id="end-xp">+0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-4" id="end-medals"></div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <button class="btn btn-outline-secondary px-4" id="btn-end-map"><i class="fas fa-map me-1"></i>Mapa</button>
+          <button class="btn btn-outline-warning px-4" id="btn-end-replay"><i class="fas fa-redo me-1"></i>Repetir Nivel</button>
+          <button class="btn btn-success fw-bold px-4 d-none" id="btn-end-next">Siguiente Nivel <i class="fas fa-arrow-right ms-1"></i></button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/ejercicios-data.js?v=6"></script>
+<script>window.FIREBASE_CONFIG = FIREBASE_CONFIG; window.APP_CONFIG = APP_CONFIG;</script>
+<script type="module" src="js/sql-arcade.js?v=2"></script>
+<script src="../js/load-footer.js"></script>
+</body>
+</html>

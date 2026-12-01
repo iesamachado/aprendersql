@@ -6,6 +6,7 @@
  */
 
 import { initFirebase } from '../../js/shared-firebase.js';
+import { initDiceBear, getUserAvatarUrl, openAvatarCustomizerModal } from '../../js/avatar-utils.js';
 
 /**
  * Inicializa una página del área de alumnos:
@@ -49,8 +50,11 @@ export async function initTaskPage() {
           await autoAssignClass(fb, user, userDoc);
         }
 
-        // Renderizar navbar
+        // Renderizar navbar, personalizador de avatar, acceso a Mi Gremio y acceso superior a Juegos SQL
         renderNavbar(user, userDoc);
+        setupAvatarCustomizer(fb, user, userDoc);
+        setupNavbarGremioLink(userDoc);
+        setupNavbarJuegosLink(fb, userDoc);
 
         // Logout
         document.getElementById('btn-logout')?.addEventListener('click', async () => {
@@ -117,9 +121,110 @@ function renderNavbar(user, userDoc) {
   const nameEl   = document.getElementById('user-name');
   const pointsEl = document.getElementById('user-points');
 
-  if (avatarEl && user.photoURL) avatarEl.src = user.photoURL;
+  if (avatarEl) {
+    avatarEl.src = getUserAvatarUrl({ uid: user.uid, ...userDoc });
+    initDiceBear().then(() => {
+      avatarEl.src = getUserAvatarUrl({ uid: user.uid, ...userDoc });
+    }).catch(() => {});
+  }
   if (nameEl) nameEl.textContent = userDoc.nombre || user.email.split('@')[0];
   if (pointsEl) pointsEl.textContent = userDoc.puntosTotal || 0;
+}
+
+function setupAvatarCustomizer(fb, user, userDoc) {
+  window._openAvatarCustomizer = () => {
+    openAvatarCustomizerModal({
+      user,
+      userDoc,
+      db: fb.db,
+      fb,
+      onSaved: () => {
+        showToast('🎨', '¡Avatar actualizado y guardado!', 'success');
+        window.dispatchEvent(new CustomEvent('avatarUpdated', { detail: userDoc.avatarConfig }));
+      }
+    });
+  };
+
+  // Inyectar acceso directo "Personalizar Avatar" en el menú desplegable del perfil si no existe
+  const menu = document.querySelector('.user-profile .dropdown-menu');
+  if (menu && !menu.querySelector('[data-avatar-menu-item]')) {
+    const li = document.createElement('li');
+    li.innerHTML = `<a class="dropdown-item" href="#" data-avatar-menu-item><i class="fas fa-palette me-2 text-info"></i>Personalizar Avatar</a>`;
+    li.querySelector('a').addEventListener('click', (e) => {
+      e.preventDefault();
+      window._openAvatarCustomizer();
+    });
+    menu.insertBefore(li, menu.firstChild);
+  }
+}
+
+/**
+ * Inyecta acceso directo a la página privada del gremio del alumno en el menú de usuario.
+ */
+function setupNavbarGremioLink(userDoc) {
+  if (!userDoc?.gremio) return;
+  if (window.location.pathname.includes('gremio.html')) return;
+
+  const menu = document.querySelector('.user-profile .dropdown-menu');
+  if (menu && !menu.querySelector('[data-gremio-menu-item]')) {
+    const li = document.createElement('li');
+    const icon = userDoc.gremioIcono || '🛡️';
+    li.innerHTML = `<a class="dropdown-item" href="gremio.html" data-gremio-menu-item><i class="fas fa-chess-rook me-2 text-warning"></i>Mi Gremio <span class="ms-1">${icon}</span></a>`;
+    const avatarItem = menu.querySelector('[data-avatar-menu-item]')?.parentElement;
+    if (avatarItem && avatarItem.nextSibling) menu.insertBefore(li, avatarItem.nextSibling);
+    else menu.appendChild(li);
+  }
+}
+
+/**
+ * Muestra un acceso discreto "Juegos" en el menú superior (y en el desplegable de perfil)
+ * cuando la clase del alumno tiene al menos un juego SQL habilitado.
+ */
+async function setupNavbarJuegosLink(fb, userDoc) {
+  const path = window.location.pathname;
+  // tandas.html gestiona su propio botón con la clase actual; juegos.html y los juegos ya están dentro
+  if (path.includes('tandas.html') || path.includes('juegos.html') ||
+      path.includes('whoiswho.html') || path.includes('sql-arcade.html') ||
+      path.includes('query-fighter.html') || path.includes('ejercicio.html')) {
+    return;
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const targetClaseId = params.get('claseId') || userDoc?.claseId;
+  if (!targetClaseId) return;
+
+  try {
+    const snap = await fb.getDoc(fb.doc(fb.db, 'clases', targetClaseId));
+    if (!snap.exists()) return;
+    const clase = snap.data();
+    const activos = clase.juegosActivos || {};
+    const count = ['whoiswho_n1', 'sql_arcade', 'query_fighter'].filter(k => activos[k] === true).length;
+    const isStaff = ['docente', 'admin'].includes(userDoc?.rol);
+    if (count === 0 && !isStaff) return;
+
+    const juegosHref = `juegos.html?claseId=${encodeURIComponent(targetClaseId)}&cName=${encodeURIComponent(clase.nombre || '')}`;
+
+    // Botón discreto en la barra superior (junto a la insignia de puntos)
+    const rightGroup = document.querySelector('.task-navbar .points-badge')?.parentElement;
+    if (rightGroup && !document.getElementById('btn-nav-juegos')) {
+      const a = document.createElement('a');
+      a.id = 'btn-nav-juegos';
+      a.href = juegosHref;
+      a.className = 'btn btn-sm btn-outline-warning';
+      a.innerHTML = `<i class="fas fa-gamepad me-1"></i>Juegos${count > 0 ? ` <span class="badge bg-warning text-dark ms-1">${count}</span>` : ''}`;
+      rightGroup.insertBefore(a, rightGroup.firstChild);
+    }
+
+    // También en el desplegable del perfil
+    const menu = document.querySelector('.user-profile .dropdown-menu');
+    if (menu && !menu.querySelector('[data-juegos-menu-item]')) {
+      const li = document.createElement('li');
+      li.innerHTML = `<a class="dropdown-item" href="${juegosHref}" data-juegos-menu-item><i class="fas fa-gamepad me-2 text-warning"></i>Juegos SQL</a>`;
+      const avatarItem = menu.querySelector('[data-avatar-menu-item]')?.parentElement;
+      if (avatarItem && avatarItem.nextSibling) menu.insertBefore(li, avatarItem.nextSibling);
+      else menu.appendChild(li);
+    }
+  } catch (e) {}
 }
 
 /**

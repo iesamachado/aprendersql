@@ -37,9 +37,26 @@
 </nav>
 
 <div class="container py-4">
-  <div class="mb-4">
+  <div class="mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
     <button class="btn btn-outline-light" onclick="window.history.back()">
       <i class="fas fa-arrow-left me-2"></i>Volver
+    </button>
+    <button class="btn btn-info text-dark fw-bold" onclick="window._openAvatarCustomizer && window._openAvatarCustomizer()">
+      <i class="fas fa-palette me-2"></i>Personalizar mi Avatar
+    </button>
+  </div>
+
+  <!-- Tarjeta de Perfil y Avatar DiceBear -->
+  <div class="p-4 rounded border border-primary border-opacity-50 mb-4 d-flex flex-column flex-md-row align-items-center justify-content-between gap-3" style="background: rgba(79, 142, 247, 0.08);">
+    <div class="d-flex align-items-center gap-3">
+      <div id="medallero-self-avatar" data-self-avatar style="width:76px;height:76px;flex-shrink:0;"></div>
+      <div>
+        <h4 class="fw-bold mb-1" id="medallero-self-name">Cargando perfil...</h4>
+        <div class="small text-secondary" id="medallero-self-subtitle">Personaliza tu avatar DiceBear para que aparezca en el medallero, los gremios y Query Fighter.</div>
+      </div>
+    </div>
+    <button class="btn btn-outline-info fw-semibold flex-shrink-0" onclick="window._openAvatarCustomizer && window._openAvatarCustomizer()">
+      <i class="fas fa-magic me-2"></i>Editar Avatar
     </button>
   </div>
   <div class="row g-4 mb-5">

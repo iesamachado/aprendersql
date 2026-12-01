@@ -1,0 +1,686 @@
+/* ================================================================
+   query-fighter.css — Estilo Arcade 16-bit / Street Fighter Pixelado
+   AprenderSQL · Compatible con modo oscuro (CRT Neón) y modo claro (SNES Día)
+   ================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+.qf-pixel-font {
+  font-family: 'Press Start 2P', monospace !important;
+  letter-spacing: 0.5px;
+}
+
+.qf-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+/* ── Carcasa Arcade Retro (bordes duros pixelados + scanlines sutiles) ── */
+.qf-card-shell {
+  position: relative;
+  background: #0d1021;
+  border: 4px solid #38bdf8;
+  border-radius: 0;
+  box-shadow: 6px 6px 0 #020617, inset 0 0 0 2px #1e293b;
+  overflow: hidden;
+}
+
+.qf-card-shell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.12) 0px,
+    rgba(0, 0, 0, 0.12) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  z-index: 10;
+}
+
+/* ── Selector de Rivales estilo Street Fighter Character Select ── */
+.qf-select-banner {
+  background: #11162e;
+  border: 3px solid #facc15;
+  box-shadow: 4px 4px 0 #020617;
+  padding: 0.9rem 1.15rem;
+  margin-bottom: 1.25rem;
+}
+
+.qf-select-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 1rem;
+  color: #facc15;
+  text-shadow: 2px 2px 0 #b91c1c;
+}
+
+.qf-boss-card {
+  background: #131832;
+  border: 3px solid #334155;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #020617;
+  padding: 1rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.1s steps(2), border-color 0.1s, box-shadow 0.1s;
+  cursor: pointer;
+}
+
+.qf-boss-card:hover {
+  transform: translate(-2px, -2px);
+  border-color: var(--boss-color, #facc15);
+  box-shadow: 6px 6px 0 #020617, 0 0 0 2px var(--boss-color, #facc15);
+}
+
+.qf-boss-avatar-badge {
+  width: 60px;
+  height: 60px;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  background: #090c1c;
+  border: 3px solid var(--boss-color, #facc15);
+  box-shadow: inset 0 0 0 2px #020617;
+}
+
+.qf-rank-pill {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.62rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 0;
+  border: 2px solid #020617;
+}
+
+/* ── Panel Duelo de Clase Retro ── */
+.qf-classmate-panel {
+  background: #11162e;
+  border: 3px solid #38bdf8;
+  border-radius: 0;
+  box-shadow: 5px 5px 0 #020617;
+  padding: 1.15rem;
+  margin-bottom: 1.35rem;
+}
+
+.qf-classmate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 0.65rem;
+  max-height: 290px;
+  overflow-y: auto;
+  padding: 2px 4px 4px 2px;
+}
+
+.qf-classmate-card {
+  background: #1a2142;
+  border: 3px solid #475569;
+  border-radius: 0;
+  box-shadow: 3px 3px 0 #020617;
+  padding: 0.6rem 0.45rem;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.1s steps(2), border-color 0.1s;
+}
+
+.qf-classmate-card:hover {
+  transform: translate(-2px, -2px);
+  border-color: #facc15;
+  box-shadow: 5px 5px 0 #020617;
+}
+
+.qf-classmate-avatar {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 0.35rem;
+  border: 3px solid #0f172a;
+  background: #090c1c;
+  image-rendering: pixelated;
+  overflow: hidden;
+}
+
+.qf-rush-banner {
+  background: repeating-linear-gradient(
+    -45deg,
+    #250c18,
+    #250c18 12px,
+    #1b0913 12px,
+    #1b0913 24px
+  );
+  border: 3px solid #ef4444;
+  border-radius: 0;
+  box-shadow: 5px 5px 0 #020617;
+  padding: 1.15rem 1.35rem;
+}
+
+/* ================================================================
+   HUD DE ENERGÍA ESTILO STREET FIGHTER II (Amarillo sobre Rojo + K.O.)
+   ================================================================ */
+.qf-battle-hud {
+  padding: 0.9rem 1.15rem 0.75rem;
+  background: linear-gradient(180deg, #0b0e20 0%, #151b38 100%);
+  border-bottom: 4px solid #1e293b;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.85rem;
+  position: relative;
+  z-index: 2;
+}
+
+.qf-hud-fighter-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.5px;
+  text-shadow: 2px 2px 0 #020617;
+}
+
+.qf-hp-track {
+  position: relative;
+  height: 22px;
+  background: #991b1b;
+  border: 3px solid #f8fafc;
+  border-radius: 0;
+  box-shadow: 0 0 0 3px #020617, inset 0 3px 0 rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  display: flex;
+}
+
+/* En Street Fighter II: P1 se vacía hacia el centro (alineado a derecha), P2 se vacía hacia el centro (alineado a izquierda) */
+.qf-hp-track.p1-track { justify-content: flex-end; }
+.qf-hp-track.p2-track { justify-content: flex-start; }
+
+.qf-hp-ghost {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #f97316;
+  transition: width 0.65s ease 0.15s;
+}
+.p1-track .qf-hp-ghost { right: 0; }
+.p2-track .qf-hp-ghost { left: 0; }
+
+.qf-hp-fill {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  transition: width 0.2s steps(10);
+  background: repeating-linear-gradient(
+    90deg,
+    #facc15 0px,
+    #facc15 8px,
+    #fde047 8px,
+    #fde047 10px
+  );
+  box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.45), inset 0 -4px 0 rgba(180, 83, 9, 0.45);
+}
+
+.qf-hp-fill.hp-critical {
+  background: repeating-linear-gradient(
+    90deg,
+    #ef4444 0px,
+    #ef4444 8px,
+    #f97316 8px,
+    #f97316 10px
+  );
+  animation: qfLowHpBlink 0.5s steps(2) infinite;
+}
+
+@keyframes qfLowHpBlink {
+  0%, 100% { filter: brightness(1); }
+  50%      { filter: brightness(1.35); }
+}
+
+.qf-ko-center {
+  text-align: center;
+  min-width: 78px;
+}
+
+.qf-vs-badge {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.95rem;
+  color: #fef08a;
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  border: 3px solid #facc15;
+  box-shadow: 0 0 0 3px #020617;
+  padding: 0.25rem 0.45rem;
+  text-shadow: 2px 2px 0 #020617;
+  line-height: 1.1;
+}
+
+.qf-big-timer {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 1.05rem;
+  color: #f8fafc;
+  text-shadow: 2px 2px 0 #020617;
+  margin-top: 0.35rem;
+  line-height: 1;
+}
+
+.qf-big-timer.warn   { color: #facc15; }
+.qf-big-timer.danger { color: #f43f5e; animation: qfLowHpBlink 0.4s steps(2) infinite; }
+
+/* ================================================================
+   ESCENARIO STREET FIGHTER PIXELADO (16-BIT DOJO / PUERTO)
+   ================================================================ */
+.qf-arena {
+  position: relative;
+  min-height: 235px;
+  padding: 1.2rem 1.5rem 1.45rem;
+  border-bottom: 4px solid #020617;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  overflow: hidden;
+  background: #1b1035;
+}
+
+.qf-stage-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.qf-arena-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 1rem;
+}
+
+.qf-fighter-box {
+  text-align: center;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: qfIdleBounce 0.9s steps(2) infinite;
+}
+
+.qf-fighter-box.boss-box {
+  animation-delay: 0.45s;
+}
+
+@keyframes qfIdleBounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+
+.qf-fighter-portrait-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.qf-fighter-sprite {
+  width: 82px;
+  height: 82px;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.6rem;
+  background: #0f172a;
+  border: 4px solid #38bdf8;
+  box-shadow: 4px 4px 0 #020617, inset 0 0 0 2px #f8fafc;
+  overflow: hidden;
+  image-rendering: pixelated;
+}
+
+.qf-fighter-sprite.boss-sprite {
+  border-color: var(--boss-color, #f43f5e);
+}
+
+.qf-fighter-sprite svg,
+.qf-fighter-sprite img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* Cuerpo pixelado de luchador debajo de la cabeza */
+.qf-pixel-body {
+  width: 68px;
+  height: 28px;
+  margin-top: -3px;
+  image-rendering: pixelated;
+}
+
+.qf-ground-shadow {
+  width: 78px;
+  height: 10px;
+  background: rgba(0, 0, 0, 0.55);
+  margin-top: -2px;
+}
+
+.qf-fighter-nameplate {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.62rem;
+  color: #f8fafc;
+  background: rgba(2, 6, 23, 0.85);
+  border: 2px solid #facc15;
+  padding: 0.22rem 0.5rem;
+  margin-top: 0.35rem;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.qf-speech-bubble {
+  max-width: 310px;
+  padding: 0.65rem 0.9rem;
+  background: #0f172a;
+  border: 3px solid #f8fafc;
+  box-shadow: 4px 4px 0 #020617;
+  font-family: 'VT323', monospace;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  color: #fef08a;
+  text-align: center;
+  align-self: center;
+}
+
+.qf-combo-float {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.65rem;
+  padding: 0.28rem 0.55rem;
+  background: #dc2626;
+  border: 2px solid #facc15;
+  box-shadow: 3px 3px 0 #020617;
+  color: #fef08a;
+  margin-bottom: 0.4rem;
+  animation: qfPop 0.25s steps(3);
+}
+
+@keyframes qfPop {
+  0%   { transform: scale(0.5); }
+  70%  { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+.qf-shake {
+  animation: qfHitRecoil 0.38s steps(4) !important;
+}
+
+@keyframes qfHitRecoil {
+  0%   { transform: translateX(0); filter: brightness(2.2); }
+  25%  { transform: translateX(-12px); filter: brightness(2); }
+  50%  { transform: translateX(10px); filter: brightness(1.4); }
+  75%  { transform: translateX(-6px); filter: brightness(1.8); }
+  100% { transform: translateX(0); filter: brightness(1); }
+}
+
+.qf-lunge-right {
+  animation: qfLungeR 0.28s steps(3) !important;
+}
+@keyframes qfLungeR {
+  0%   { transform: translateX(0); }
+  50%  { transform: translateX(26px) translateY(-6px); }
+  100% { transform: translateX(0); }
+}
+
+.qf-lunge-left {
+  animation: qfLungeL 0.28s steps(3) !important;
+}
+@keyframes qfLungeL {
+  0%   { transform: translateX(0); }
+  50%  { transform: translateX(-26px) translateY(-6px); }
+  100% { transform: translateX(0); }
+}
+
+/* Barra SUPER / COMBO inferior del escenario */
+.qf-super-bar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.4rem 1.15rem;
+  background: #070a17;
+  border-bottom: 3px solid #1e293b;
+}
+
+.qf-super-track {
+  flex: 1;
+  max-width: 240px;
+  height: 10px;
+  background: #1e293b;
+  border: 2px solid #38bdf8;
+  overflow: hidden;
+}
+
+.qf-super-fill {
+  height: 100%;
+  width: 0%;
+  background: repeating-linear-gradient(90deg, #38bdf8 0px, #38bdf8 6px, #facc15 6px, #facc15 10px);
+  transition: width 0.25s steps(6);
+}
+
+/* ── Barra de Temporizador de Ronda ── */
+.qf-timer-bar-wrap {
+  height: 8px;
+  background: #1e293b;
+  width: 100%;
+  border-bottom: 2px solid #020617;
+}
+
+.qf-timer-bar {
+  height: 100%;
+  width: 100%;
+  background: #38bdf8;
+  transition: width 0.1s linear, background-color 0.2s;
+}
+
+.qf-timer-bar.warn   { background: #facc15; }
+.qf-timer-bar.danger { background: #ef4444; }
+
+/* ── Tarjeta de Pregunta SQL + Botones Arcade ── */
+.qf-challenge-body {
+  padding: 1.2rem 1.3rem;
+  background: #0d1021;
+  position: relative;
+  z-index: 2;
+}
+
+.qf-sql-snippet {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.94rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0;
+  background: #050814;
+  border: 3px solid #334155;
+  box-shadow: inset 3px 3px 0 rgba(0, 0, 0, 0.5);
+  color: #38bdf8;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin-bottom: 1rem;
+}
+
+.qf-mini-table {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.78rem;
+  margin-bottom: 0;
+}
+
+.qf-choice-btn {
+  width: 100%;
+  text-align: center;
+  padding: 0.8rem 0.95rem;
+  border-radius: 0;
+  border: 3px solid #475569;
+  background: #171e3a;
+  color: #f8fafc;
+  font-weight: 700;
+  box-shadow: 0 4px 0 #020617, inset 0 2px 0 rgba(255, 255, 255, 0.12);
+  transition: transform 0.08s, box-shadow 0.08s, border-color 0.1s;
+}
+
+.qf-choice-btn:hover:not(:disabled) {
+  border-color: #facc15;
+  background: #1e284d;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #020617;
+}
+
+.qf-choice-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #020617;
+}
+
+.qf-choice-btn.sql-choice {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-align: left;
+  padding: 0.72rem 0.95rem;
+}
+
+.qf-choice-btn.choice-correct {
+  border-color: #22c55e !important;
+  background: #064e3b !important;
+  color: #bbf7d0 !important;
+}
+
+.qf-choice-btn.choice-wrong {
+  border-color: #ef4444 !important;
+  background: #7f1d1d !important;
+  color: #fecaca !important;
+}
+
+/* ================================================================
+   MODO CLARO RETRO (SNES / GAME BOY COLOR DAYLIGHT ARCADE)
+   ================================================================ */
+[data-bs-theme="light"] .qf-card-shell {
+  background: #ffffff;
+  border-color: #1e293b;
+  box-shadow: 6px 6px 0 #94a3b8;
+}
+
+[data-bs-theme="light"] .qf-card-shell::after {
+  opacity: 0.25;
+}
+
+[data-bs-theme="light"] .qf-select-banner {
+  background: #fef9c3;
+  border-color: #1e293b;
+  box-shadow: 4px 4px 0 #94a3b8;
+}
+
+[data-bs-theme="light"] .qf-select-title {
+  color: #b45309;
+  text-shadow: 2px 2px 0 #fde047;
+}
+
+[data-bs-theme="light"] .qf-boss-card {
+  background: #f8fafc;
+  border-color: #1e293b;
+  box-shadow: 4px 4px 0 #cbd5e1;
+  color: #0f172a;
+}
+
+[data-bs-theme="light"] .qf-boss-card:hover {
+  background: #ffffff;
+  box-shadow: 6px 6px 0 #94a3b8, 0 0 0 2px var(--boss-color, #2563eb);
+}
+
+[data-bs-theme="light"] .qf-boss-avatar-badge {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px #e2e8f0;
+}
+
+[data-bs-theme="light"] .qf-classmate-panel {
+  background: #f0f9ff;
+  border-color: #0284c7;
+  box-shadow: 5px 5px 0 #bae6fd;
+}
+
+[data-bs-theme="light"] .qf-classmate-card {
+  background: #ffffff;
+  border-color: #334155;
+  box-shadow: 3px 3px 0 #cbd5e1;
+  color: #0f172a;
+}
+
+[data-bs-theme="light"] .qf-rush-banner {
+  background: repeating-linear-gradient(-45deg, #fef2f2, #fef2f2 12px, #fee2e2 12px, #fee2e2 24px);
+  border-color: #dc2626;
+  box-shadow: 5px 5px 0 #fca5a5;
+}
+
+[data-bs-theme="light"] .qf-battle-hud {
+  background: linear-gradient(180deg, #e2e8f0 0%, #f1f5f9 100%);
+  border-bottom-color: #1e293b;
+}
+
+[data-bs-theme="light"] .qf-hud-fighter-label,
+[data-bs-theme="light"] .qf-big-timer {
+  color: #0f172a;
+  text-shadow: 1px 1px 0 #ffffff;
+}
+
+[data-bs-theme="light"] .qf-hp-track {
+  border-color: #1e293b;
+  box-shadow: 0 0 0 2px #cbd5e1;
+}
+
+[data-bs-theme="light"] .qf-super-bar-row {
+  background: #e2e8f0;
+  border-bottom-color: #cbd5e1;
+  color: #0f172a;
+}
+
+[data-bs-theme="light"] .qf-speech-bubble {
+  background: #ffffff;
+  border-color: #1e293b;
+  box-shadow: 4px 4px 0 rgba(15, 23, 42, 0.35);
+  color: #0f172a;
+}
+
+[data-bs-theme="light"] .qf-challenge-body {
+  background: #ffffff;
+}
+
+[data-bs-theme="light"] .qf-sql-snippet {
+  background: #f1f5f9;
+  border-color: #334155;
+  box-shadow: inset 3px 3px 0 rgba(15, 23, 42, 0.08);
+  color: #0f172a;
+}
+
+[data-bs-theme="light"] .qf-choice-btn {
+  background: #f8fafc;
+  border-color: #1e293b;
+  color: #0f172a;
+  box-shadow: 0 4px 0 #94a3b8;
+}
+
+[data-bs-theme="light"] .qf-choice-btn:hover:not(:disabled) {
+  background: #fef9c3;
+  border-color: #b45309;
+  box-shadow: 0 6px 0 #94a3b8;
+}
+
+[data-bs-theme="light"] .qf-choice-btn.choice-correct {
+  background: #dcfce7 !important;
+  border-color: #15803d !important;
+  color: #14532d !important;
+}
+
+[data-bs-theme="light"] .qf-choice-btn.choice-wrong {
+  background: #fee2e2 !important;
+  border-color: #b91c1c !important;
+  color: #7f1d1d !important;
+}

@@ -21196,5 +21196,29 @@ window.MEDALLAS_CATALOGO = [
   { id: 'examen_perfecto_3', name: 'Genio Indiscutible', desc: 'Saca más de un 9 en 3 exámenes tipo test.', icon: '✨', public: true },
   { id: 'repaso_5', name: 'Estudiante Constante', desc: 'Realiza 5 tests de repaso.', icon: '📚', public: true },
   { id: 'repaso_10', name: 'Rata de Biblioteca', desc: 'Realiza 10 tests de repaso.', icon: '📖', public: true },
-  { id: 'repaso_25', name: 'Erudito', desc: 'Realiza 25 tests de repaso.', icon: '🦉', public: true }
+  { id: 'repaso_25', name: 'Erudito', desc: 'Realiza 25 tests de repaso.', icon: '🦉', public: true },
+
+  // Juegos SQL: ¿Quién es Quién SQL?
+  { id: 'wiw_1', name: 'Primer Sospechoso', desc: 'Gana tu primera partida en ¿Quién es Quién SQL?.', icon: '🔍', public: true },
+  { id: 'wiw_3', name: 'Sabueso WHERE', desc: 'Gana 3 partidas en ¿Quién es Quién SQL?.', icon: '🕵️', public: true },
+  { id: 'wiw_5', name: 'Inspector de Tablas', desc: 'Gana 5 partidas en ¿Quién es Quién SQL?.', icon: '🔎', public: true },
+  { id: 'wiw_10', name: 'Sherlock SQL', desc: 'Gana 10 partidas en ¿Quién es Quién SQL?.', icon: '🕶️', public: true },
+  { id: 'wiw_20', name: 'Leyenda del Interrogatorio', desc: 'Gana 20 partidas en ¿Quién es Quién SQL?.', icon: '🏆', public: true },
+  { id: 'wiw_eficiente', name: 'Búsqueda Binaria', desc: 'Descubre al personaje oculto en 5 consultas o menos y sin errores de sintaxis.', icon: '🎯', public: true },
+  { id: 'wiw_sin_errores', name: 'Cirujano del SELECT', desc: 'Gana una partida de ¿Quién es Quién SQL? sin cometer ningún error de sintaxis.', icon: '💎', public: true },
+  { id: 'wiw_delete_egg', name: '¡Pon el WHERE en el DELETE!', desc: 'Intentaste borrar la tabla de sospechosos en ¿Quién es Quién SQL?.', icon: '🎵', public: false },
+
+  // Juegos SQL: SQL Arcade
+  { id: 'arcade_1', name: 'Insert Coin', desc: 'Supera tu primer nivel en SQL Arcade.', icon: '🕹️', public: true },
+  { id: 'arcade_m1', name: 'Capitán de Bahía SELECT', desc: 'Completa los 4 niveles del Mundo 1 en SQL Arcade.', icon: '🌊', public: true },
+  { id: 'arcade_m2', name: 'Maestro del Astillero', desc: 'Completa los 4 niveles del Mundo 2 (GROUP BY y HAVING) en SQL Arcade.', icon: '⚓', public: true },
+  { id: 'arcade_m3', name: 'Arquitecto del Puente', desc: 'Completa los 3 Mundos (12 niveles) de SQL Arcade.', icon: '🌉', public: true },
+  { id: 'arcade_perfect', name: '3 Estrellas Arcade', desc: 'Supera un nivel de SQL Arcade con 3 estrellas (sin fallos ni pistas).', icon: '⭐', public: true },
+
+  // Juegos SQL: Query Fighter
+  { id: 'qf_1', name: 'Primer K.O.', desc: 'Derrota a tu primer jefe en Query Fighter.', icon: '🥊', public: true },
+  { id: 'qf_3', name: 'Aspirante al Cinturón', desc: 'Derrota a 3 jefes distintos en Query Fighter.', icon: '🔥', public: true },
+  { id: 'qf_all', name: 'Campeón Indiscutible SQL', desc: 'Derrota a los 6 jefes de Query Fighter.', icon: '👑', public: true },
+  { id: 'qf_rank_s', name: 'Rango S', desc: 'Derrota a un jefe en Query Fighter con Rango S (combate perfecto sin fallos).', icon: '⚡', public: true },
+  { id: 'qf_boss_rush', name: 'Superviviente Boss Rush', desc: 'Completa el modo Boss Rush de Query Fighter derrotando a los 6 jefes seguidos.', icon: '💀', public: true }
 ];

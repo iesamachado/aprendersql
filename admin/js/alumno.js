@@ -18,14 +18,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   const { initializeApp }   = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
   const { getAuth, onAuthStateChanged, signOut } =
     await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js');
-  const { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs } =
+  const { getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs } =
     await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
 
   const firebaseApp = initializeApp(window.FIREBASE_CONFIG);
   const auth = getAuth(firebaseApp);
   const db   = getFirestore(firebaseApp);
 
-  window._fb = { doc, getDoc, setDoc, collection, query, where, getDocs, signOut, auth, db };
+  window._fb = { doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs, signOut, auth, db };
   if(window.loadGlobalExercisesDB) await window.loadGlobalExercisesDB();
 
 
@@ -38,7 +38,27 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (userDoc.rol === 'admin' || userDoc.rol === 'docente') {
           document.getElementById('admin-user-name').textContent = userDoc.nombre || 'Docente';
           document.getElementById('admin-user-email').textContent = userDoc.email;
-          document.getElementById('admin-user-avatar').src = userDoc.foto || '';
+          const adminAvatarEl = document.getElementById('admin-user-avatar');
+          if (adminAvatarEl) {
+            adminAvatarEl.setAttribute('data-self-avatar', '');
+            adminAvatarEl.style.cursor = 'pointer';
+            adminAvatarEl.title = 'Haz clic para personalizar tu avatar DiceBear';
+            import('../../js/avatar-utils.js').then(async ({ initDiceBear, getUserAvatarUrl, openAvatarCustomizerModal }) => {
+              await initDiceBear();
+              adminAvatarEl.src = getUserAvatarUrl({ uid: user.uid, ...userDoc });
+              adminAvatarEl.addEventListener('click', () => {
+                openAvatarCustomizerModal({
+                  user,
+                  userDoc,
+                  db: window._fb.db,
+                  fb: window._fb,
+                  onSaved: () => {
+                    adminAvatarEl.src = getUserAvatarUrl({ uid: user.uid, ...userDoc });
+                  }
+                });
+              });
+            }).catch(() => {});
+          }
           
           document.getElementById('admin-app').classList.add('visible');
           loadAlumno();
@@ -83,6 +103,14 @@ async function loadAlumno() {
     const userData = userSnap.data();
 
     document.getElementById('alumno-detalle-nombre').textContent = userData.nombre || userData.email;
+    const avatarDetEl = document.getElementById('alumno-detalle-avatar');
+    if (avatarDetEl) {
+      import('../../js/avatar-utils.js').then(async ({ initDiceBear, getUserAvatarUrl }) => {
+        await initDiceBear();
+        avatarDetEl.src = getUserAvatarUrl({ uid, ...userData });
+        avatarDetEl.style.display = 'inline-block';
+      }).catch(() => {});
+    }
     document.getElementById('alumno-detalle-email').textContent  = userData.email;
     document.getElementById('alumno-detalle-puntos').textContent = `⭐ ${userData.puntosTotal || 0}`;
     document.getElementById('alumno-detalle-ejercicios').textContent = userData.ejerciciosOK || 0;

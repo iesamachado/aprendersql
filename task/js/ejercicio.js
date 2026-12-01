@@ -1,5 +1,6 @@
 import { initTaskPage, showToast } from './auth.js';
 import { evaluarLogros } from './medal-logic.js';
+import { LIGAS_CONFIG, getLigaForPoints } from '../../js/gamification-config.js';
 import { 
   registerCustomFunctions, 
   adaptSqlScriptForSqlite, 
@@ -493,26 +494,14 @@ async function updateProgressUI() {
 }
 
 function getUserRank(points) {
-  if (points >= 1500) return { name: 'Diamante', icon: '💎', color: '#0dcaf0', min: 1500, max: 99999 };
-  if (points >= 1000) return { name: 'Platino', icon: '🌟', color: '#20c997', min: 1000, max: 1500 };
-  if (points >= 600)  return { name: 'Oro', icon: '🥇', color: '#ffc107', min: 600, max: 1000 };
-  if (points >= 300)  return { name: 'Plata', icon: '🥈', color: '#adb5bd', min: 300, max: 600 };
-  if (points >= 100)  return { name: 'Bronce', icon: '🥉', color: '#fd7e14', min: 100, max: 300 };
-  return { name: 'Hierro', icon: '⚪', color: '#6c757d', min: 0, max: 100 };
+  return getLigaForPoints(points);
 }
 
 function renderLigasUI(puntos) {
   const container = document.getElementById('ligas-list');
   if (!container) return;
   
-  const ligas = [
-    { name: 'Diamante', icon: '💎', color: '#0dcaf0', pts: 1500 },
-    { name: 'Platino', icon: '🌟', color: '#20c997', pts: 1000 },
-    { name: 'Oro', icon: '🥇', color: '#ffc107', pts: 600 },
-    { name: 'Plata', icon: '🥈', color: '#adb5bd', pts: 300 },
-    { name: 'Bronce', icon: '🥉', color: '#fd7e14', pts: 100 },
-    { name: 'Hierro', icon: '⚪', color: '#6c757d', pts: 0 }
-  ];
+  const ligas = [...LIGAS_CONFIG].reverse();
   
   container.innerHTML = ligas.map((liga, i) => {
     const isCurrent = puntos >= liga.pts && (i === 0 || puntos < ligas[i-1].pts);
@@ -1363,7 +1352,13 @@ async function loadGremioLeaderboard() {
         </div>
       </div>
       `;
-    }).join('');
+    }).join('') + (userDoc.gremio ? `
+      <div class="mt-3 pt-2 border-top border-secondary text-center">
+        <a href="gremio.html" class="btn btn-sm btn-warning text-dark fw-bold w-100">
+          <i class="fas fa-chess-rook me-2"></i>Entrar en la sede privada de ${userDoc.gremio}
+        </a>
+      </div>
+    ` : '');
   } catch(e) { console.error('Error leaderboard gremios:', e); }
 }
 window.showGremioModal = async function() {

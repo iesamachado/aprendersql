@@ -226,6 +226,52 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: partidas_whoiswho (Juego ¿Quién es Quién SQL?)
+    // ─────────────────────────────────────────────────────────
+    match /partidas_whoiswho/{partidaId} {
+      // El alumno lee sus propias partidas; docentes y admin leen todas para estadísticas y evaluación futura.
+      allow read: if isDocente() || (isAuth() && resource.data.uid == request.auth.uid);
+
+      // Solo el alumno autenticado puede crear su propia partida.
+      allow create: if isAuth()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.email == request.auth.token.email;
+
+      // El alumno actualiza su partida mientras juega; docente/admin pueden actualizar si fuera necesario.
+      allow update: if isDocente()
+                    || (isAuth() && resource.data.uid == request.auth.uid);
+
+      // Solo el admin puede eliminar partidas (integridad académica).
+      allow delete: if isAdmin();
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: partidas_sql_arcade (Juego SQL Arcade)
+    // ─────────────────────────────────────────────────────────
+    match /partidas_sql_arcade/{partidaId} {
+      allow read: if isDocente() || (isAuth() && resource.data.uid == request.auth.uid);
+      allow create: if isAuth()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.email == request.auth.token.email;
+      allow update: if isDocente()
+                    || (isAuth() && resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: partidas_query_fighter (Juego Query Fighter)
+    // ─────────────────────────────────────────────────────────
+    match /partidas_query_fighter/{partidaId} {
+      allow read: if isDocente() || (isAuth() && resource.data.uid == request.auth.uid);
+      allow create: if isAuth()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.email == request.auth.token.email;
+      allow update: if isDocente()
+                    || (isAuth() && resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
   }
 }
 

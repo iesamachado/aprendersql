@@ -1,10 +1,13 @@
 import { initAdminPage, showAdminToast } from './shared.js';
+import { initDiceBear, getUserAvatarImgHtml } from '../../js/avatar-utils.js';
 
 const { db, user, userDoc, fb } = await initAdminPage(['admin']); // Solo admin
 let currentUser = user;
+await initDiceBear();
 
 window._loadDocentes = loadDocentes;
 window._addDocente   = addDocente;
+window.addEventListener('avatarUpdated', () => loadDocentes());
 await loadDocentes();
 
 async function loadDocentes() {
@@ -22,7 +25,12 @@ async function loadDocentes() {
       count++;
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td>${data.nombre || '—'}</td>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            ${getUserAvatarImgHtml({ uid: d.id, ...data }, 30)}
+            <span>${data.nombre || '—'}</span>
+          </div>
+        </td>
         <td class="text-secondary">${data.email}</td>
         <td><span class="badge ${data.rol === 'admin' ? 'bg-danger' : 'bg-info text-dark'}">${data.rol}</span></td>
         <td>

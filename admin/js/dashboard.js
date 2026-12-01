@@ -1,6 +1,8 @@
 import { initAdminPage, showAdminToast, getFavoriteClasses, toggleFavoriteClass } from './shared.js';
+import { initDiceBear, getUserAvatarImgHtml } from '../../js/avatar-utils.js';
 
 const { db, user, userDoc, fb } = await initAdminPage();
+await initDiceBear();
 
 // Estado en memoria del dashboard
 let allClasesList = [];
@@ -483,7 +485,7 @@ function renderRanking(allUsers) {
       <td>${medal}</td>
       <td>
         <div class="d-flex align-items-center gap-2">
-          ${u.foto ? `<img src="${u.foto}" style="width:24px;height:24px;border-radius:50%;object-fit:cover">` : ''}
+          ${getUserAvatarImgHtml(u, 28)}
           <span class="small text-truncate" style="max-width:145px">${escapeHtml(u.nombre || u.email)}</span>
         </div>
       </td>

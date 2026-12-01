@@ -7,6 +7,7 @@
  */
 
 import { initFirebase } from '../../js/shared-firebase.js';
+import { initDiceBear, getUserAvatarUrl, openAvatarCustomizerModal } from '../../js/avatar-utils.js';
 
 // ── Navegación del sidebar ──────────────────────────────────
 const NAV_SECTIONS = [
@@ -38,7 +39,7 @@ const NAV_SECTIONS = [
 ];
 
 // ── Render sidebar ──────────────────────────────────────────
-export function renderAdminSidebar(user, userDoc) {
+export function renderAdminSidebar(user, userDoc, fb = null) {
   const aside = document.getElementById('admin-sidebar');
   if (!aside) return;
 
@@ -61,6 +62,8 @@ export function renderAdminSidebar(user, userDoc) {
     }
   }
 
+  const avatarUrl = getUserAvatarUrl({ uid: user?.uid, ...userDoc });
+
   aside.innerHTML = `
     <div class="sidebar-brand">
       <div class="icon">🛡️</div>
@@ -71,19 +74,46 @@ export function renderAdminSidebar(user, userDoc) {
     </div>
     <nav class="admin-nav">${navHTML}</nav>
     <div class="sidebar-footer">
-      <div class="sidebar-user">
-        <img src="${user?.photoURL || ''}" alt="avatar"
-             style="width:36px;height:36px;border-radius:50%;object-fit:cover">
+      <div class="sidebar-user" id="admin-sidebar-profile" style="cursor:pointer;" title="Haz clic para personalizar tu avatar DiceBear">
+        <img src="${avatarUrl}" alt="avatar" id="admin-sidebar-avatar" data-self-avatar
+             style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid rgba(56,189,248,0.5);">
         <div class="user-info">
-          <div class="name">${user?.displayName || user?.email || 'Admin'}</div>
+          <div class="name">${userDoc?.nombre || user?.displayName || user?.email || 'Admin'}</div>
           <div class="email">${user?.email || ''}</div>
         </div>
       </div>
+      <button class="btn btn-sm btn-outline-info w-100 mb-2" id="btn-admin-edit-avatar">
+        <i class="fas fa-palette me-1"></i>Personalizar Avatar
+      </button>
       <button class="btn-logout-admin" id="btn-admin-logout">
         <i class="fas fa-sign-out-alt"></i> Cerrar sesión
       </button>
     </div>
   `;
+
+  initDiceBear().then(() => {
+    const img = document.getElementById('admin-sidebar-avatar');
+    if (img) img.src = getUserAvatarUrl({ uid: user?.uid, ...userDoc });
+  }).catch(() => {});
+
+  const openEditor = () => {
+    const activeFb = fb || window._fb;
+    if (!activeFb?.db) return;
+    openAvatarCustomizerModal({
+      user,
+      userDoc,
+      db: activeFb.db,
+      fb: activeFb,
+      onSaved: () => {
+        showAdminToast('🎨', '¡Avatar docente actualizado y guardado!', 'success');
+        window.dispatchEvent(new CustomEvent('avatarUpdated', { detail: userDoc.avatarConfig }));
+      }
+    });
+  };
+
+  window._openAvatarCustomizer = openEditor;
+  document.getElementById('btn-admin-edit-avatar')?.addEventListener('click', openEditor);
+  document.getElementById('admin-sidebar-profile')?.addEventListener('click', openEditor);
 
   document.getElementById('btn-admin-logout')?.addEventListener('click', async () => {
     const { signOut, auth } = window._fb;
@@ -108,7 +138,7 @@ export async function initAdminPage(roles = ['admin', 'docente']) {
           window.location.href = '../task/clases.html'; return;
         }
 
-        renderAdminSidebar(user, userDoc);
+        renderAdminSidebar(user, userDoc, fb);
         resolve({ user, userDoc, db: fb.db, auth: fb.auth, fb });
       } catch (e) { reject(e); }
     });

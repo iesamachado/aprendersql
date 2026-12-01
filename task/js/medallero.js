@@ -1,4 +1,6 @@
 import { initTaskPage } from './auth.js';
+import { initDiceBear, getAvatarHtmlFromConfig, resolveUserAvatarConfig, getUserAvatarImgHtml } from '../../js/avatar-utils.js';
+import { LIGAS_CONFIG, GREMIOS_CONFIG, getLigaForPoints } from '../../js/gamification-config.js';
 
 let user, userDoc, db, fb;
 
@@ -7,10 +9,32 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (!authData) return;
   ({ user, userDoc, db, fb } = authData);
 
+  await initDiceBear();
+  renderSelfProfileCard();
   renderMedallero();
   renderLigaHorizontal();
   renderGremioPodium();
+
+  window.addEventListener('avatarUpdated', () => {
+    renderSelfProfileCard();
+    renderGremioPodium();
+  });
 });
+
+function renderSelfProfileCard() {
+  const avatarSlot = document.getElementById('medallero-self-avatar');
+  const nameEl = document.getElementById('medallero-self-name');
+  const subEl = document.getElementById('medallero-self-subtitle');
+  if (avatarSlot) {
+    const cfg = resolveUserAvatarConfig({ uid: user.uid, ...userDoc });
+    avatarSlot.innerHTML = getAvatarHtmlFromConfig(cfg, user.uid, 'w-100 h-100', userDoc.nombre || 'Tu Avatar');
+  }
+  if (nameEl) nameEl.textContent = userDoc.nombre || user.displayName || user.email.split('@')[0];
+  if (subEl) {
+    const gremioTxt = userDoc.gremio ? `${userDoc.gremioIcono || '🛡️'} ${userDoc.gremio}` : 'Sin gremio todavía';
+    subEl.textContent = `${gremioTxt} · ⭐ ${userDoc.puntosTotal || 0} pts · Tu avatar se muestra en el medallero, rankings y duelos de Query Fighter.`;
+  }
+}
 
 function renderMedallero() {
   const grid = document.getElementById('medallero-grid');
@@ -76,65 +100,63 @@ function renderMedallero() {
   grid.innerHTML = html;
 }
 
-// --- RENDERIZAR LIGAS (Horizontal) ---
+// --- RENDERIZAR LIGAS (0 a 10.000 XP) ---
 function renderLigaHorizontal() {
   const container = document.getElementById('liga-container');
   const pts = userDoc.puntosTotal || 0;
-  
-  const ligas = [
-    { name: 'Hierro', icon: '⚪', color: '#6c757d', pts: 0 },
-    { name: 'Bronce', icon: '🥉', color: '#fd7e14', pts: 100 },
-    { name: 'Plata', icon: '🥈', color: '#adb5bd', pts: 300 },
-    { name: 'Oro', icon: '🥇', color: '#ffc107', pts: 600 },
-    { name: 'Platino', icon: '🌟', color: '#20c997', pts: 1000 },
-    { name: 'Diamante', icon: '💎', color: '#0dcaf0', pts: 1500 }
-  ];
-  
-  let html = `<div class="d-flex justify-content-between position-relative mt-4 mb-4">`;
-  html += `<div class="position-absolute top-50 start-0 end-0 translate-middle-y" style="height: 4px; background: #334155; z-index: 0;"></div>`;
-  
-  let currentLigaIndex = 0;
-  for(let i=0; i<ligas.length; i++) {
-    if (pts >= ligas[i].pts) currentLigaIndex = i;
-  }
-  
+  const ligas = LIGAS_CONFIG;
+  const currentInfo = getLigaForPoints(pts);
+  const currentLigaIndex = currentInfo.index;
+
+  let html = `
+    <div class="d-flex justify-content-between align-items-center mb-3 p-2 px-3 rounded border border-info border-opacity-25" style="background:rgba(13,202,240,0.06);">
+      <div class="d-flex align-items-center gap-2">
+        <span class="fs-3">${currentInfo.icon}</span>
+        <div>
+          <div class="small text-secondary lh-1">Tu Liga Actual</div>
+          <div class="fw-bold" style="color:${currentInfo.color};">${currentInfo.name}</div>
+        </div>
+      </div>
+      <span class="badge bg-warning text-dark fs-6">${pts.toLocaleString('es-ES')} XP</span>
+    </div>
+  `;
+
+  html += `<div class="row g-2 mt-1">`;
   ligas.forEach((liga, i) => {
     const isUnlocked = pts >= liga.pts;
     const isCurrent = (i === currentLigaIndex);
-    
     html += `
-      <div class="position-relative text-center" style="z-index: 1; width: 60px;">
-        <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 ${isCurrent ? 'border border-2 border-info shadow' : ''}" 
-             style="width: 40px; height: 40px; background: ${isUnlocked ? 'rgba(0,0,0,0.8)' : '#1e293b'}; opacity: ${isUnlocked ? '1' : '0.4'};">
-          <span class="fs-5" style="${!isUnlocked ? 'filter: grayscale(1);' : ''}">${liga.icon}</span>
+      <div class="col-4 col-sm-3 col-md-2">
+        <div class="text-center p-2 rounded h-100 ${isCurrent ? 'border border-2 border-info shadow-sm' : 'border border-secondary border-opacity-25'}"
+             style="background:${isCurrent ? 'rgba(13,202,240,0.14)' : isUnlocked ? 'rgba(255,255,255,0.04)' : 'rgba(15,23,42,0.35)'}; opacity:${isUnlocked ? '1' : '0.48'};">
+          <div class="fs-5" style="${!isUnlocked ? 'filter:grayscale(1);' : ''}">${liga.icon}</div>
+          <div class="fw-bold text-truncate" style="font-size:0.68rem; color:${isUnlocked ? liga.color : '#64748b'};" title="${liga.name}">${liga.name}</div>
+          <div class="text-secondary" style="font-size:0.62rem;">${liga.pts.toLocaleString('es-ES')}</div>
         </div>
-        <div class="small fw-bold" style="font-size: 0.65rem; color: ${isUnlocked ? liga.color : '#64748b'};">${liga.name}</div>
-        <div class="text-secondary" style="font-size: 0.6rem;">${liga.pts}</div>
       </div>
     `;
   });
   html += `</div>`;
-  
+
   // Progress to next
-  if (currentLigaIndex < ligas.length - 1) {
-    const nextL = ligas[currentLigaIndex + 1];
-    const currL = ligas[currentLigaIndex];
-    const pct = ((pts - currL.pts) / (nextL.pts - currL.pts)) * 100;
+  if (currentInfo.next) {
+    const nextL = currentInfo.next;
+    const pct = Math.min(100, Math.max(0, ((pts - currentInfo.pts) / (nextL.pts - currentInfo.pts)) * 100));
     html += `
-      <div class="mt-4 px-2">
+      <div class="mt-3 px-1">
         <div class="d-flex justify-content-between small text-muted mb-1">
-          <span>Progreso a ${nextL.name}</span>
-          <span>${pts} / ${nextL.pts} pts</span>
+          <span>Progreso a <strong style="color:${nextL.color};">${nextL.icon} ${nextL.name}</strong></span>
+          <span>${pts.toLocaleString('es-ES')} / ${nextL.pts.toLocaleString('es-ES')} XP</span>
         </div>
         <div class="progress" style="height: 8px; background: #1e293b;">
-          <div class="progress-bar" style="width: ${pct}%; background-color: ${currL.color};"></div>
+          <div class="progress-bar" style="width: ${pct}%; background-color: ${nextL.color};"></div>
         </div>
       </div>
     `;
   } else {
-    html += `<div class="mt-4 px-2 text-center text-info fw-bold small">¡Has alcanzado la liga máxima!</div>`;
+    html += `<div class="mt-3 px-2 text-center text-warning fw-bold small">👑 ¡Has alcanzado la liga máxima (Leyenda SQL — 10.000+ XP)!</div>`;
   }
-  
+
   container.innerHTML = html;
 }
 
@@ -194,10 +216,13 @@ async function renderGremioPodium() {
       const uPts = u.puntosTotal || 0;
       guildMembers[u.gremio].pts += uPts;
       totalGlobalPts += uPts;
-      guildMembers[u.gremio].members.push(u.displayName || u.nombre || u.email || 'Anónimo');
+      guildMembers[u.gremio].members.push({
+        name: u.displayName || u.nombre || u.email || 'Anónimo',
+        userObj: u
+      });
       
       if (!guildMembers[u.gremio].mvp || uPts > guildMembers[u.gremio].mvp.pts) {
-        guildMembers[u.gremio].mvp = { name: u.displayName || u.nombre || u.email || 'Anónimo', pts: uPts };
+        guildMembers[u.gremio].mvp = { name: u.displayName || u.nombre || u.email || 'Anónimo', pts: uPts, userObj: u };
       }
     }
   });
@@ -213,7 +238,7 @@ async function renderGremioPodium() {
       const isFull = count >= maxPerGuild;
       
       const memberList = data.members.length > 0 
-        ? data.members.map(m => `<li><i class="fas fa-user text-secondary me-1" style="font-size:0.6rem;"></i>${m}</li>`).join('') 
+        ? data.members.map(m => `<li class="d-flex align-items-center gap-1 mb-1">${getUserAvatarImgHtml(m.userObj, 20)}<span>${m.name}</span></li>`).join('') 
         : `<li class="text-muted fst-italic">Sin miembros</li>`;
       
       html += `
@@ -251,9 +276,14 @@ async function renderGremioPodium() {
     if (totalGlobalPts === 0) totalGlobalPts = 1; 
     
     let html = `
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <div class="small fw-bold text-light">Perteneces a: <span class="fs-5">${userDoc.gremioIcono}</span> <span class="text-warning">${userDoc.gremio}</span></div>
-        <button class="btn btn-sm btn-outline-danger" onclick="leaveGremio()" title="Abandonar Gremio"><i class="fas fa-sign-out-alt"></i></button>
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div class="small fw-bold">Perteneces a: <span class="fs-5">${userDoc.gremioIcono || '🛡️'}</span> <span class="text-warning">${userDoc.gremio}</span></div>
+        <div class="d-flex align-items-center gap-2">
+          <a href="gremio.html" class="btn btn-sm btn-warning text-dark fw-bold">
+            <i class="fas fa-chess-rook me-1"></i>Sede de mi Gremio
+          </a>
+          <button class="btn btn-sm btn-outline-danger" onclick="leaveGremio()" title="Abandonar Gremio"><i class="fas fa-sign-out-alt"></i></button>
+        </div>
       </div>
     `;
     
@@ -273,7 +303,7 @@ async function renderGremioPodium() {
       
       let mvpHtml = '';
       if (data.mvp) {
-        mvpHtml = `<div class="text-muted mt-1" style="font-size: 0.7rem;"><i class="fas fa-star text-warning"></i> MVP: <strong class="text-light">${data.mvp.name}</strong> (${data.mvp.pts})</div>`;
+        mvpHtml = `<div class="text-muted mt-1 d-flex align-items-center gap-1" style="font-size: 0.72rem;"><i class="fas fa-star text-warning"></i> MVP: ${getUserAvatarImgHtml(data.mvp.userObj, 18)}<strong class="text-light">${data.mvp.name}</strong> (${data.mvp.pts})</div>`;
       }
 
       html += `

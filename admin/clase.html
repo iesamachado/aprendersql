@@ -151,6 +151,9 @@
       <li class="nav-item" role="presentation">
         <button class="nav-link" id="gamificacion-tab" data-bs-toggle="tab" data-bs-target="#gamificacion-pane" type="button" role="tab" aria-controls="gamificacion-pane" aria-selected="false"><i class="fas fa-gamepad me-2 text-info"></i>Gamificación</button>
       </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="juegos-tab" data-bs-toggle="tab" data-bs-target="#juegos-pane" type="button" role="tab" aria-controls="juegos-pane" aria-selected="false"><i class="fas fa-user-secret me-2 text-warning"></i>Juegos SQL</button>
+      </li>
     </ul>
 
     <div class="tab-content" id="claseTabsContent">
@@ -373,6 +376,257 @@
         </div>
       </div>
 
+      <!-- Pestaña: Juegos SQL -->
+      <div class="tab-pane fade" id="juegos-pane" role="tabpanel" aria-labelledby="juegos-tab" tabindex="0">
+        <!-- Configuración y activación por clase -->
+        <div class="admin-table-wrapper mb-4" style="border-color: rgba(13, 202, 240, 0.35);">
+          <div class="admin-table-header d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: rgba(13, 202, 240, 0.08); border-bottom-color: rgba(13, 202, 240, 0.2);">
+            <h5 class="mb-0 text-info"><i class="fas fa-dice me-2"></i>Juegos SQL — Activación en la Clase</h5>
+            <span class="small text-muted">Cada juego otorga XP logarítmica decreciente (máx. 10 victorias) + medallas</span>
+          </div>
+          <div class="p-3">
+            <p class="text-muted small mb-3">
+              Activa o desactiva de forma independiente los juegos interactivos para los alumnos de esta clase. Todas las partidas quedan registradas en Firestore para seguimiento y futura evaluación.
+            </p>
+            <div class="row g-3">
+              <!-- Juego 1: ¿Quién es Quién SQL? -->
+              <div class="col-lg-4">
+                <div class="block-toggle-card h-100 d-flex flex-column justify-content-between">
+                  <div>
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                      <div>
+                        <span class="badge bg-info text-dark">Nivel 1 · WHERE</span>
+                        <span class="badge bg-secondary ms-1" id="badge-estado-whoiswho_n1">Inactivo</span>
+                      </div>
+                      <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" id="toggle-juego-whoiswho_n1" onchange="window._toggleJuegoClase('whoiswho_n1', this.checked)">
+                      </div>
+                    </div>
+                    <h6 class="fw-bold mb-1"><i class="fas fa-user-secret text-info me-1"></i>¿Quién es Quién SQL?</h6>
+                    <p class="text-muted small mb-3">
+                      24 sospechosos en <code>Personajes</code> (SQLite + DiceBear). Ideal para dominar condiciones <code>WHERE</code>.
+                    </p>
+                  </div>
+                  <a href="#" id="btn-preview-whoiswho" target="_blank" class="btn btn-sm btn-outline-info w-100">
+                    <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
+                  </a>
+                </div>
+              </div>
+
+              <!-- Juego 2: SQL Arcade -->
+              <div class="col-lg-4">
+                <div class="block-toggle-card h-100 d-flex flex-column justify-content-between">
+                  <div>
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                      <div>
+                        <span class="badge bg-primary">3 Mundos · 12 Niveles</span>
+                        <span class="badge bg-secondary ms-1" id="badge-estado-sql_arcade">Inactivo</span>
+                      </div>
+                      <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" id="toggle-juego-sql_arcade" onchange="window._toggleJuegoClase('sql_arcade', this.checked)">
+                      </div>
+                    </div>
+                    <h6 class="fw-bold mb-1"><i class="fas fa-gamepad text-primary me-1"></i>SQL Arcade (Query Invaders)</h6>
+                    <p class="text-muted small mb-3">
+                      Construcción de consultas por fichas en SQLite real: <code>SELECT</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code> y <code>JOIN</code>.
+                    </p>
+                  </div>
+                  <a href="#" id="btn-preview-sql-arcade" target="_blank" class="btn btn-sm btn-outline-primary w-100">
+                    <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
+                  </a>
+                </div>
+              </div>
+
+              <!-- Juego 3: Query Fighter -->
+              <div class="col-lg-4">
+                <div class="block-toggle-card h-100 d-flex flex-column justify-content-between">
+                  <div>
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                      <div>
+                        <span class="badge bg-danger">6 Jefes + Boss Rush</span>
+                        <span class="badge bg-secondary ms-1" id="badge-estado-query_fighter">Inactivo</span>
+                      </div>
+                      <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" id="toggle-juego-query_fighter" onchange="window._toggleJuegoClase('query_fighter', this.checked)">
+                      </div>
+                    </div>
+                    <h6 class="fw-bold mb-1"><i class="fas fa-bolt text-danger me-1"></i>Query Fighter</h6>
+                    <p class="text-muted small mb-3">
+                      Combates contrarreloj contra trampas clásicas de SQL (<code>NULL</code>, <code>HAVING</code>, <code>LEFT JOIN</code>, <code>DISTINCT</code>, subconsultas).
+                    </p>
+                  </div>
+                  <a href="#" id="btn-preview-query-fighter" target="_blank" class="btn btn-sm btn-outline-danger w-100">
+                    <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estadísticas de la clase con selector por juego -->
+        <div class="admin-table-wrapper">
+          <div class="admin-table-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <h5 class="mb-0 me-2"><i class="fas fa-chart-pie me-2 text-warning"></i>Seguimiento de Partidas</h5>
+              <div class="btn-group btn-group-sm" role="group" id="juegos-stats-switcher">
+                <button type="button" class="btn btn-info text-dark fw-semibold" id="btn-stats-tab-wiw" onclick="window._switchJuegoStatsTab('wiw')">¿Quién es Quién?</button>
+                <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-arcade" onclick="window._switchJuegoStatsTab('arcade')">SQL Arcade</button>
+                <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-qf" onclick="window._switchJuegoStatsTab('qf')">Query Fighter</button>
+              </div>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary" onclick="window._reloadAllJuegosStats()">
+              <i class="fas fa-sync-alt me-1"></i>Actualizar datos
+            </button>
+          </div>
+          <div class="p-3">
+            <!-- Panel Stats 1: ¿Quién es Quién? -->
+            <div id="stats-panel-wiw">
+              <div class="row g-3 mb-3">
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Partidas Ganadas</div>
+                    <div class="fs-4 fw-bold text-success" id="wiw-kpi-ganadas">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Alumnos Activos</div>
+                    <div class="fs-4 fw-bold text-info" id="wiw-kpi-alumnos">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Media Consultas (Victoria)</div>
+                    <div class="fs-4 fw-bold text-warning" id="wiw-kpi-media">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Precisión SQL Media</div>
+                    <div class="fs-4 fw-bold text-primary" id="wiw-kpi-precision">—</div>
+                  </div>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-dark table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Alumno</th>
+                      <th class="text-center">Ganadas</th>
+                      <th class="text-center">Otras</th>
+                      <th class="text-center">Mejor Marca</th>
+                      <th class="text-center">Media Consultas</th>
+                      <th class="text-center">Precisión SQL</th>
+                      <th class="text-center">DELETEs</th>
+                      <th class="text-end">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="whoiswho-stats-tbody">
+                    <tr><td colspan="8" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando estadísticas...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Panel Stats 2: SQL Arcade -->
+            <div id="stats-panel-arcade" class="d-none">
+              <div class="row g-3 mb-3">
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Niveles Superados</div>
+                    <div class="fs-4 fw-bold text-success" id="arcade-kpi-ganadas">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Alumnos Activos</div>
+                    <div class="fs-4 fw-bold text-info" id="arcade-kpi-alumnos">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Estrellas Medias</div>
+                    <div class="fs-4 fw-bold text-warning" id="arcade-kpi-estrellas">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Récord de Clase</div>
+                    <div class="fs-4 fw-bold text-primary" id="arcade-kpi-record">—</div>
+                  </div>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-dark table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Alumno</th>
+                      <th class="text-center">Niveles Distintos</th>
+                      <th class="text-center">Victorias</th>
+                      <th class="text-center">Estrellas (Máx. 36)</th>
+                      <th class="text-center">Mejor Puntuación</th>
+                      <th class="text-center">Fallos Totales</th>
+                    </tr>
+                  </thead>
+                  <tbody id="arcade-stats-tbody">
+                    <tr><td colspan="6" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando estadísticas...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Panel Stats 3: Query Fighter -->
+            <div id="stats-panel-qf" class="d-none">
+              <div class="row g-3 mb-3">
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Jefes Derrotados</div>
+                    <div class="fs-4 fw-bold text-success" id="qf-kpi-ganadas">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Alumnos Activos</div>
+                    <div class="fs-4 fw-bold text-info" id="qf-kpi-alumnos">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Combates Rango S</div>
+                    <div class="fs-4 fw-bold text-warning" id="qf-kpi-ranks">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Boss Rush Superados</div>
+                    <div class="fs-4 fw-bold text-danger" id="qf-kpi-rush">—</div>
+                  </div>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-dark table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Alumno</th>
+                      <th class="text-center">Jefes Distintos</th>
+                      <th class="text-center">Victorias / Intentos</th>
+                      <th class="text-center">Mejor Rango</th>
+                      <th class="text-center">Combo Máx.</th>
+                      <th class="text-center">Boss Rush</th>
+                      <th class="text-center">Mejor Puntuación</th>
+                    </tr>
+                  </thead>
+                  <tbody id="qf-stats-tbody">
+                    <tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando estadísticas...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </div>
   </main>
 </div>
@@ -535,7 +789,7 @@
 <script src="../js/firebase-config.js"></script>
 <script src="../js/ejercicios-data.js?v=4"></script>
 <script>window.FIREBASE_CONFIG = FIREBASE_CONFIG; window.APP_CONFIG = APP_CONFIG;</script>
-<script type="module" src="js/clase.js?v=11"></script>
+<script type="module" src="js/clase.js?v=13"></script>
 <script src="../js/load-footer.js"></script>
   <!-- Modal Generador de Examen Test -->
   <div class="modal fade" id="modalExamenTest" tabindex="-1">
@@ -760,6 +1014,26 @@
           <button type="button" class="btn btn-primary px-4 fw-bold" onclick="window._saveRubricaGrade()">
             <i class="fas fa-save me-1"></i>Guardar Nota
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detalle Partidas ¿Quién es Quién SQL? -->
+  <div class="modal fade" id="modal-whoiswho-detalle" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content bg-dark text-light border-info">
+        <div class="modal-header border-bottom border-info">
+          <h5 class="modal-title text-info">
+            <i class="fas fa-user-secret me-2"></i>Partidas de ¿Quién es Quién SQL?: <span id="wiw-detalle-alumno-nombre"></span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="wiw-detalle-body">
+          <div class="text-center text-muted py-4">Cargando partidas...</div>
+        </div>
+        <div class="modal-footer border-top border-secondary">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
         </div>
       </div>
     </div>

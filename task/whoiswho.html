@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>¿Quién es Quién SQL? — AprenderSQL</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/task-shared.css">
+  <link rel="stylesheet" href="css/whoiswho.css">
+  <script src="../js/theme-switcher.js"></script>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+</head>
+<body class="task-body">
+
+<!-- Navbar superior (idéntica al área de alumnos) -->
+<nav class="task-navbar">
+  <div class="brand cursor-pointer" id="btn-volver-clase">
+    <i class="fas fa-arrow-left me-2 text-secondary"></i>
+    <div class="icon"><i class="fas fa-user-secret text-white"></i></div>
+    <div class="d-flex flex-column lh-1">
+      <span class="fw-bold">¿Quién es Quién SQL?</span>
+      <small class="text-secondary" style="font-size:0.72rem;" id="wiw-navbar-subtitle">Nivel 1 · WHERE (Modo Individual)</small>
+    </div>
+  </div>
+
+  <div class="d-flex align-items-center gap-2 gap-md-3">
+    <span id="wiw-preview-badge" class="badge bg-warning text-dark d-none">
+      <i class="fas fa-eye me-1"></i>Vista Previa Docente
+    </span>
+    <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#modal-wiw-schema">
+      <i class="fas fa-table me-1"></i><span class="d-none d-sm-inline">Esquema y Pistas</span>
+    </button>
+    <button class="btn btn-sm btn-outline-secondary" id="btn-my-history" data-bs-toggle="modal" data-bs-target="#modal-wiw-history">
+      <i class="fas fa-history me-1"></i><span class="d-none d-md-inline">Mis Partidas</span>
+    </button>
+    <div class="points-badge">
+      <i class="fas fa-star text-warning"></i> <span id="user-points">0</span> pts
+    </div>
+    <div class="user-profile dropdown">
+      <div class="d-flex align-items-center gap-2 cursor-pointer" data-bs-toggle="dropdown">
+        <span class="text-sm fw-medium d-none d-lg-block text-secondary" id="user-name">Usuario</span>
+        <img src="" alt="avatar" id="user-avatar" style="width:32px;height:32px;border-radius:50%;background:#1e293b">
+      </div>
+      <ul class="dropdown-menu dropdown-menu-end shadow">
+        <li><a class="dropdown-item" href="medallero.html"><i class="fas fa-medal me-2"></i>Logros y Medallas</a></li>
+        <li><a class="dropdown-item" href="clases.html"><i class="fas fa-chalkboard-teacher me-2"></i>Mis Clases</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="#" id="btn-logout"><i class="fas fa-sign-out-alt me-2"></i>Cerrar sesión</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="wiw-container">
+
+  <!-- Pantalla de carga -->
+  <div id="wiw-loading" class="text-center py-5">
+    <div class="spinner"></div>
+    <p class="text-secondary mt-3 mb-0">Inicializando motor SQLite y generando los 24 personajes...</p>
+  </div>
+
+  <!-- Aviso juego desactivado en la clase -->
+  <div id="wiw-disabled-alert" class="d-none">
+    <div class="wiw-panel p-5 text-center mx-auto" style="max-width: 620px;">
+      <div class="fs-1 mb-3">🔒</div>
+      <h4 class="fw-bold mb-2">Juego no activado en esta clase</h4>
+      <p class="text-secondary mb-4">Tu docente todavía no ha activado <strong>¿Quién es Quién SQL? — Nivel 1</strong> para esta clase.</p>
+      <a href="clases.html" id="btn-disabled-back" class="btn btn-primary">
+        <i class="fas fa-arrow-left me-2"></i>Volver a la clase
+      </a>
+    </div>
+  </div>
+
+  <!-- Contenido principal del juego -->
+  <div id="wiw-game-root" class="d-none">
+
+    <!-- Barra de KPIs y acciones -->
+    <section class="wiw-stats-bar">
+      <div class="wiw-kpi-group">
+        <span class="wiw-kpi-pill remaining">
+          <i class="fas fa-users"></i>
+          Sospechosos activos: <strong id="kpi-remaining">24</strong> / 24
+        </span>
+        <span class="wiw-kpi-pill">
+          <i class="fas fa-terminal text-info"></i>
+          Consultas: <strong id="kpi-moves">0</strong>
+        </span>
+        <span class="wiw-kpi-pill" title="Verdes (incluyen al personaje) / Amarillas (lo descartan) / Rojas (error SQL)">
+          <span class="text-success"><i class="fas fa-circle small"></i> <span id="kpi-green">0</span></span>
+          <span class="text-warning ms-1"><i class="fas fa-circle small"></i> <span id="kpi-yellow">0</span></span>
+          <span class="text-danger ms-1"><i class="fas fa-circle small"></i> <span id="kpi-red">0</span></span>
+        </span>
+        <span class="wiw-kpi-pill xp-pill" id="kpi-next-xp-pill" title="Experiencia logarítmica decreciente por victoria">
+          <i class="fas fa-bolt"></i>
+          <span id="kpi-next-xp">Próxima victoria: +15 XP</span>
+        </span>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <div class="form-check form-switch mb-0 me-2">
+          <input class="form-check-input" type="checkbox" id="toggle-hide-discarded">
+          <label class="form-check-label small text-secondary" for="toggle-hide-discarded">Ocultar descartados</label>
+        </div>
+        <button class="btn btn-sm btn-outline-warning fw-semibold" id="btn-new-game">
+          <i class="fas fa-shuffle me-1"></i>Nueva Partida
+        </button>
+      </div>
+    </section>
+
+    <!-- Banner de Victoria (oculto hasta acertar) -->
+    <section id="wiw-victory-banner" class="wiw-victory-box d-none">
+      <div class="d-flex flex-column flex-md-row align-items-center gap-4">
+        <div class="wiw-victory-avatar" id="victory-avatar"></div>
+        <div class="flex-grow-1 text-center text-md-start">
+          <div class="badge bg-success mb-2"><i class="fas fa-trophy me-1"></i>¡HAS DESCUBIERTO AL PERSONAJE OCULTO!</div>
+          <h3 class="fw-bold mb-1">El personaje secreto era <span class="text-primary" id="victory-name">—</span></h3>
+          <p class="text-secondary mb-3" id="victory-summary">Lo conseguiste en X consultas.</p>
+          <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-md-start align-items-center" id="victory-rewards"></div>
+        </div>
+        <div>
+          <button class="btn btn-success btn-lg fw-bold px-4 rounded-pill shadow" id="btn-play-again">
+            <i class="fas fa-redo me-2"></i>Jugar otra vez
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tablero de 24 sospechosos -->
+    <section class="wiw-board-panel">
+      <div class="wiw-board-header">
+        <div>
+          <h6 class="fw-bold mb-0"><i class="fas fa-id-badge text-primary me-2"></i>Tablero de Sospechosos</h6>
+          <small class="text-secondary">Escribe consultas <code>SELECT * FROM Personajes WHERE ...</code> para ir descartando hasta quedarte con 1 único personaje.</small>
+        </div>
+        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25" id="wiw-status-badge">
+          Partida en curso
+        </span>
+      </div>
+      <div class="wiw-grid" id="wiw-board-grid"></div>
+    </section>
+
+    <!-- Fila Consola SQL + Historial -->
+    <div class="row g-3 mb-3">
+      <!-- Consola SQL -->
+      <div class="col-lg-7">
+        <section class="wiw-panel h-100">
+          <div class="wiw-panel-header">
+            <span class="fw-bold small"><i class="fas fa-code text-primary me-2"></i>Tu Consulta SQL</span>
+            <small class="text-secondary">Atajo: <kbd>Ctrl</kbd> + <kbd>Enter</kbd></small>
+          </div>
+          <div class="wiw-panel-body">
+            <div id="wiw-feedback-alert" class="alert py-2 px-3 small mb-3 d-none"></div>
+
+            <textarea id="wiw-sql-input" class="form-control wiw-sql-textarea" spellcheck="false"
+              placeholder="SELECT * FROM Personajes WHERE gafas = 1 AND pelo_largo = 1"></textarea>
+
+            <div class="wiw-chips" id="wiw-column-chips" title="Haz clic para insertar el nombre de la columna en tu consulta">
+              <span class="small text-secondary me-1 align-self-center">Columnas:</span>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+              <div class="d-flex gap-2">
+                <button class="btn btn-primary fw-semibold px-4" id="btn-run-query">
+                  <i class="fas fa-play me-2"></i>Ejecutar Consulta
+                </button>
+                <button class="btn btn-outline-secondary btn-sm" id="btn-restore-last-ok" title="Recuperar tu última consulta válida">
+                  <i class="fas fa-undo me-1"></i>Última válida
+                </button>
+              </div>
+              <small class="text-secondary" id="wiw-last-ok-hint"></small>
+            </div>
+
+            <!-- Easter Egg DELETE -->
+            <div id="wiw-delete-egg" class="wiw-delete-egg d-none">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                  <strong class="text-danger"><i class="fas fa-skull-crossbones me-1"></i>¿Estás intentando hacer un DELETE?!</strong>
+                  <div class="small text-secondary">¡No te olvides de poner el WHERE en el DELETE FROM... ni de que aquí solo puedes hacer SELECT!</div>
+                </div>
+                <button class="btn btn-sm btn-outline-danger" id="btn-close-delete-egg">Prometo usar SELECT 😅</button>
+              </div>
+              <div class="text-center mt-2" id="wiw-delete-video-slot"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Historial de Tiradas -->
+      <div class="col-lg-5">
+        <section class="wiw-panel h-100">
+          <div class="wiw-panel-header">
+            <span class="fw-bold small"><i class="fas fa-list-check text-info me-2"></i>Historial de Jugadas</span>
+            <span class="badge bg-secondary" id="wiw-history-count">0 jugadas</span>
+          </div>
+          <div class="wiw-panel-body">
+            <div class="wiw-history-list" id="wiw-history-list">
+              <div class="text-center text-secondary small py-4">
+                <i class="fas fa-magnifying-glass fa-lg mb-2 d-block opacity-50"></i>
+                Aún no has enviado ninguna consulta.<br>Prueba a filtrar por <code>gafas = 1</code>, <code>barba = 1</code> o <code>pelo_largo = 1</code>.
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Tabla de resultados SQL actual -->
+    <section class="wiw-panel">
+      <div class="wiw-panel-header">
+        <span class="fw-bold small"><i class="fas fa-database text-success me-2"></i>Tabla Resultado (Sospechosos Actuales)</span>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-secondary" id="wiw-table-count">24 filas</span>
+          <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#modal-wiw-schema">
+            <i class="fas fa-lightbulb me-1"></i>Ver valores posibles
+          </button>
+        </div>
+      </div>
+      <div class="wiw-results-scroll">
+        <table class="table table-hover table-bordered table-sm align-middle text-center wiw-results-table" id="wiw-results-table">
+          <thead><tr id="wiw-results-thead"></tr></thead>
+          <tbody id="wiw-results-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- Modal: Esquema y Pistas de la tabla Personajes -->
+<div class="modal fade" id="modal-wiw-schema" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-info">
+      <div class="modal-header border-bottom border-secondary">
+        <h5 class="modal-title text-info"><i class="fas fa-project-diagram me-2"></i>Esquema de <code>Personajes</code> y Pistas SQL</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small text-secondary mb-3">
+          Tu objetivo es aislar al <strong>personaje secreto</strong> en una única fila usando condiciones <code>WHERE</code> sobre la tabla <code>Personajes</code>.
+          Si una consulta es válida pero <strong>descarta al personaje oculto</strong> (tirada amarilla), sabrás que cumple exactamente lo contrario.
+        </p>
+
+        <div class="table-responsive mb-3">
+          <table class="table table-sm table-bordered align-middle small">
+            <thead>
+              <tr>
+                <th>Columna</th>
+                <th>Tipo</th>
+                <th>Valores posibles</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>Id</code></td><td>INTEGER (PK)</td><td><code>1</code> .. <code>24</code></td></tr>
+              <tr><td><code>nombre</code></td><td>VARCHAR</td><td>Nombre del personaje (<code>'Rocío'</code>, <code>'Héctor'</code>, ...)</td></tr>
+              <tr><td><code>barba</code></td><td>BOOLEAN (0/1)</td><td><span class="wiw-schema-badge">0</span> / <span class="wiw-schema-badge">1</span> (también <code>TRUE</code> / <code>FALSE</code>)</td></tr>
+              <tr><td><code>calvo</code></td><td>BOOLEAN (0/1)</td><td><span class="wiw-schema-badge">0</span> / <span class="wiw-schema-badge">1</span></td></tr>
+              <tr><td><code>gafas</code></td><td>BOOLEAN (0/1)</td><td><span class="wiw-schema-badge">0</span> / <span class="wiw-schema-badge">1</span></td></tr>
+              <tr><td><code>gorro</code></td><td>BOOLEAN (0/1)</td><td><span class="wiw-schema-badge">0</span> / <span class="wiw-schema-badge">1</span></td></tr>
+              <tr><td><code>color_gorro</code></td><td>VARCHAR (NULL)</td><td><span class="wiw-schema-badge">'green'</span> <span class="wiw-schema-badge">'blue'</span> <span class="wiw-schema-badge">'red'</span> <span class="wiw-schema-badge">'black'</span> <span class="wiw-schema-badge">NULL</span> (usar <code>IS NULL</code> / <code>IS NOT NULL</code>)</td></tr>
+              <tr><td><code>color_piel</code></td><td>VARCHAR</td><td><span class="wiw-schema-badge">'light'</span> <span class="wiw-schema-badge">'brown'</span></td></tr>
+              <tr><td><code>pelo_largo</code></td><td>BOOLEAN (0/1)</td><td><span class="wiw-schema-badge">0</span> (corto) / <span class="wiw-schema-badge">1</span> (largo)</td></tr>
+              <tr><td><code>color_pelo</code></td><td>VARCHAR</td><td><span class="wiw-schema-badge">'black'</span> <span class="wiw-schema-badge">'brown'</span> <span class="wiw-schema-badge">'orange'</span> <span class="wiw-schema-badge">'blonde'</span></td></tr>
+              <tr><td><code>color_camiseta</code></td><td>VARCHAR</td><td><span class="wiw-schema-badge">'blue'</span> <span class="wiw-schema-badge">'black'</span> <span class="wiw-schema-badge">'red'</span> <span class="wiw-schema-badge">'white'</span> <span class="wiw-schema-badge">'green'</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="alert alert-info py-2 px-3 small mb-0">
+          <strong><i class="fas fa-lightbulb me-1"></i>Estrategia óptima:</strong> Con 24 personajes, si cada consulta divide al grupo por la mitad (búsqueda binaria), puedes ganar en solo <strong>5 consultas</strong> y desbloquear la medalla <strong>🎯 Búsqueda Binaria</strong>.
+        </div>
+      </div>
+      <div class="modal-footer border-top border-secondary">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Mis Partidas -->
+<div class="modal fade" id="modal-wiw-history" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-primary">
+      <div class="modal-header border-bottom border-secondary">
+        <h5 class="modal-title text-primary"><i class="fas fa-history me-2"></i>Mi Historial en ¿Quién es Quién SQL?</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="wiw-my-games-body">
+        <div class="text-center text-secondary py-4"><i class="fas fa-spinner fa-spin"></i> Cargando historial...</div>
+      </div>
+      <div class="modal-footer border-top border-secondary">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/ejercicios-data.js?v=5"></script>
+<script>window.FIREBASE_CONFIG = FIREBASE_CONFIG; window.APP_CONFIG = APP_CONFIG;</script>
+<script type="module" src="js/whoiswho.js?v=1"></script>
+<script src="../js/load-footer.js"></script>
+</body>
+</html>

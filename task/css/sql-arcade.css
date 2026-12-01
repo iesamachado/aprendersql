@@ -1,0 +1,529 @@
+/* ================================================================
+   sql-arcade.css — Estilo Cabina Arcade 16-bit / CRT Pixelado
+   AprenderSQL · Compatible con modo oscuro (CRT Neón) y modo claro (SNES Día)
+   ================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+.arcade-pixel-font {
+  font-family: 'Press Start 2P', monospace !important;
+  letter-spacing: 0.5px;
+}
+
+.arcade-container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+/* ── Carcasa de Cabina Arcade (bordes duros + scanlines CRT) ── */
+.arcade-cabinet {
+  position: relative;
+  background: #0a0d1c;
+  border: 4px solid #38bdf8;
+  border-radius: 0;
+  box-shadow: 6px 6px 0 #020617, inset 0 0 0 2px #1e293b;
+  overflow: hidden;
+}
+
+.arcade-cabinet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.13) 0px,
+    rgba(0, 0, 0, 0.13) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  z-index: 10;
+}
+
+/* ── HUD Superior estilo máquina recreativa ── */
+.arcade-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.2rem;
+  background: #060914;
+  border-bottom: 4px solid #1e293b;
+  position: relative;
+  z-index: 2;
+}
+
+.arcade-hearts {
+  font-size: 1.25rem;
+  letter-spacing: 4px;
+  color: #f43f5e;
+  text-shadow: 2px 2px 0 #020617;
+}
+
+.arcade-hearts .heart-lost {
+  opacity: 0.22;
+  filter: grayscale(1);
+}
+
+.arcade-score {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.95rem;
+  color: #facc15;
+  text-shadow: 2px 2px 0 #b45309;
+  letter-spacing: 1px;
+}
+
+.arcade-combo-badge {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.62rem;
+  padding: 0.28rem 0.55rem;
+  border-radius: 0;
+  background: #dc2626;
+  border: 2px solid #facc15;
+  box-shadow: 3px 3px 0 #020617;
+  color: #fef08a;
+  animation: arcadePop 0.25s steps(3);
+}
+
+@keyframes arcadePop {
+  0%   { transform: scale(0.6); }
+  70%  { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+/* ── Banner de Misión ── */
+.arcade-mission-banner {
+  padding: 0.85rem 1.2rem;
+  background: #111834;
+  border-bottom: 3px solid #334155;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  position: relative;
+  z-index: 2;
+}
+
+.arcade-mission-text {
+  font-family: 'VT323', monospace;
+  font-size: 1.4rem;
+  line-height: 1.15;
+  color: #fef08a;
+  letter-spacing: 0.4px;
+}
+
+/* ── Escenario Espacial Pixelado (Starfield) ── */
+.arcade-stage {
+  position: relative;
+  padding: 1.2rem;
+  min-height: 295px;
+  background-color: #050814;
+  background-image:
+    radial-gradient(#ffffff 1px, transparent 1px),
+    radial-gradient(#38bdf8 1px, transparent 1px),
+    linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+  background-size: 56px 56px, 92px 92px, 24px 24px, 24px 24px;
+  background-position: 0 0, 28px 28px, 0 0, 0 0;
+  border-bottom: 4px solid #1e293b;
+  z-index: 2;
+}
+
+.arcade-ships-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+@media (max-width: 900px) {
+  .arcade-ships-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 576px) {
+  .arcade-ships-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
+}
+
+.arcade-ship-card {
+  position: relative;
+  background: #101730;
+  border: 3px solid #38bdf8;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #020617;
+  padding: 0.6rem 0.55rem;
+  text-align: center;
+  transition: transform 0.12s steps(2), opacity 0.15s, border-color 0.15s;
+}
+
+.arcade-ship-card:hover:not(.ship-hit) {
+  transform: translate(-2px, -2px);
+  border-color: #facc15;
+  box-shadow: 6px 6px 0 #020617;
+}
+
+.arcade-crew-avatar-wrap {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 0.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #020617;
+  background: #060914;
+  image-rendering: pixelated;
+  overflow: hidden;
+}
+
+.arcade-crew-avatar {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.arcade-ship-name {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.64rem;
+  color: #f8fafc;
+  margin-bottom: 0.3rem;
+  text-shadow: 1px 1px 0 #020617;
+}
+
+.arcade-ship-meta {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.72rem;
+  color: #94a3b8;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.arcade-ship-card.ship-hit {
+  opacity: 0.3;
+  filter: grayscale(1);
+  transform: scale(0.95);
+  border-color: #22c55e;
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.arcade-ship-card.ship-hit::after {
+  content: 'K.O.';
+  font-family: 'Press Start 2P', monospace;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  font-size: 0.52rem;
+  background: #16a34a;
+  color: #ffffff;
+  padding: 2px 4px;
+  border: 2px solid #020617;
+}
+
+.arcade-ship-card.ship-scanned {
+  border-color: #22c55e;
+  box-shadow: 4px 4px 0 #020617, 0 0 0 2px #22c55e;
+}
+
+.arcade-ship-card.ship-innocent {
+  border-color: #ef4444;
+  background: #450a0a;
+  box-shadow: 4px 4px 0 #020617, 0 0 0 2px #ef4444;
+  animation: arcadeShake 0.35s steps(4);
+}
+
+@keyframes arcadeShake {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-6px); }
+  75%      { transform: translateX(6px); }
+}
+
+/* ── Consola Constructora de Fichas Arcade ── */
+.arcade-weapon-panel {
+  padding: 1.15rem 1.2rem;
+  background: #0d1226;
+  position: relative;
+  z-index: 2;
+}
+
+.arcade-query-box {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.95rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0;
+  background: #050814;
+  border: 3px solid #475569;
+  box-shadow: inset 3px 3px 0 rgba(0, 0, 0, 0.6);
+  min-height: 58px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  line-height: 1.6;
+}
+
+.arcade-fixed-sql {
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.arcade-slot-placeholder {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.6rem;
+  color: #64748b;
+  border: 2px dashed #475569;
+  padding: 0.25rem 0.55rem;
+}
+
+.arcade-placed-tile {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0;
+  border: 2px solid;
+  box-shadow: 2px 2px 0 #020617;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.arcade-placed-tile:hover {
+  transform: translateY(1px);
+  opacity: 0.85;
+}
+
+/* Bandeja de fichas estilo botones de consola */
+.arcade-tiles-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.95rem;
+}
+
+.arcade-tile-btn {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 0.48rem 0.9rem;
+  border-radius: 0;
+  border: 3px solid;
+  box-shadow: 0 4px 0 #020617, inset 0 2px 0 rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s, opacity 0.12s;
+}
+
+.arcade-tile-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #020617;
+}
+
+.arcade-tile-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #020617;
+}
+
+.arcade-tile-btn:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: translateY(3px);
+}
+
+/* Colores retro de fichas */
+.tile-col {
+  background: #0c4a6e;
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+.tile-kw {
+  background: #4c1d95;
+  border-color: #a78bfa;
+  color: #ede9fe;
+}
+.tile-op {
+  background: #78350f;
+  border-color: #facc15;
+  color: #fef08a;
+}
+.tile-val {
+  background: #064e3b;
+  border-color: #34d399;
+  color: #d1fae5;
+}
+.tile-punct {
+  background: #334155;
+  border-color: #94a3b8;
+  color: #f8fafc;
+}
+
+/* ── Mapa de 3 Mundos estilo Stage Select 16-bit ── */
+.arcade-world-card {
+  background: #0f152c;
+  border: 3px solid #334155;
+  border-radius: 0;
+  box-shadow: 5px 5px 0 #020617;
+  padding: 1.15rem;
+  margin-bottom: 1.25rem;
+}
+
+.arcade-level-btn {
+  width: 100%;
+  text-align: left;
+  background: #172042;
+  border: 3px solid #475569;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #020617;
+  padding: 0.85rem;
+  color: #f8fafc;
+  transition: transform 0.1s steps(2), border-color 0.1s, box-shadow 0.1s;
+}
+
+.arcade-level-btn:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  border-color: #facc15;
+  box-shadow: 6px 6px 0 #020617;
+}
+
+.arcade-level-btn.is-boss {
+  border-color: #ef4444;
+  background: #2b1020;
+}
+
+.arcade-level-btn.is-cleared {
+  border-color: #22c55e;
+}
+
+.arcade-level-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  box-shadow: 2px 2px 0 #020617;
+}
+
+/* ================================================================
+   MODO CLARO RETRO (SNES / GAME BOY COLOR DAYLIGHT ARCADE)
+   ================================================================ */
+[data-bs-theme="light"] .arcade-cabinet,
+[data-bs-theme="light"] .arcade-world-card {
+  background: #ffffff;
+  border-color: #1e293b;
+  box-shadow: 6px 6px 0 #94a3b8;
+}
+
+[data-bs-theme="light"] .arcade-cabinet::after {
+  opacity: 0.22;
+}
+
+[data-bs-theme="light"] .arcade-hud {
+  background: #e2e8f0;
+  border-bottom-color: #1e293b;
+}
+
+[data-bs-theme="light"] .arcade-score {
+  color: #b45309;
+  text-shadow: 2px 2px 0 #fde047;
+}
+
+[data-bs-theme="light"] .arcade-mission-banner {
+  background: #fef9c3;
+  border-bottom-color: #1e293b;
+}
+
+[data-bs-theme="light"] .arcade-mission-text {
+  color: #0f172a;
+}
+
+[data-bs-theme="light"] .arcade-stage {
+  background-color: #e0f2fe;
+  background-image:
+    linear-gradient(rgba(14, 165, 233, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(14, 165, 233, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border-bottom-color: #1e293b;
+}
+
+[data-bs-theme="light"] .arcade-ship-card {
+  background: #ffffff;
+  border-color: #1e293b;
+  box-shadow: 4px 4px 0 #94a3b8;
+}
+
+[data-bs-theme="light"] .arcade-ship-name {
+  color: #0f172a;
+  text-shadow: none;
+}
+
+[data-bs-theme="light"] .arcade-ship-meta {
+  color: #475569;
+}
+
+[data-bs-theme="light"] .arcade-ship-card.ship-innocent {
+  background: #fee2e2;
+  border-color: #dc2626;
+}
+
+[data-bs-theme="light"] .arcade-crew-avatar-wrap {
+  background: #f1f5f9;
+  border-color: #1e293b;
+}
+
+[data-bs-theme="light"] .arcade-weapon-panel {
+  background: #f8fafc;
+}
+
+[data-bs-theme="light"] .arcade-query-box {
+  background: #ffffff;
+  border-color: #1e293b;
+  box-shadow: inset 3px 3px 0 rgba(15, 23, 42, 0.08);
+}
+
+[data-bs-theme="light"] .arcade-fixed-sql {
+  color: #334155;
+}
+
+[data-bs-theme="light"] .arcade-tile-btn {
+  box-shadow: 0 4px 0 #94a3b8;
+}
+[data-bs-theme="light"] .arcade-tile-btn:hover:not(:disabled) {
+  box-shadow: 0 6px 0 #94a3b8;
+}
+[data-bs-theme="light"] .arcade-placed-tile {
+  box-shadow: 2px 2px 0 #94a3b8;
+}
+
+[data-bs-theme="light"] .tile-col {
+  background: #e0f2fe;
+  border-color: #0284c7;
+  color: #0c4a6e;
+}
+[data-bs-theme="light"] .tile-kw {
+  background: #ede9fe;
+  border-color: #7c3aed;
+  color: #4c1d95;
+}
+[data-bs-theme="light"] .tile-op {
+  background: #fef3c7;
+  border-color: #d97706;
+  color: #78350f;
+}
+[data-bs-theme="light"] .tile-val {
+  background: #d1fae5;
+  border-color: #059669;
+  color: #064e3b;
+}
+[data-bs-theme="light"] .tile-punct {
+  background: #e2e8f0;
+  border-color: #475569;
+  color: #0f172a;
+}
+
+[data-bs-theme="light"] .arcade-level-btn {
+  background: #f8fafc;
+  border-color: #1e293b;
+  box-shadow: 4px 4px 0 #cbd5e1;
+  color: #0f172a;
+}
+
+[data-bs-theme="light"] .arcade-level-btn.is-boss {
+  background: #fef2f2;
+  border-color: #dc2626;
+}

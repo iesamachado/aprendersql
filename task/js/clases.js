@@ -1,6 +1,8 @@
 import { initTaskPage } from './auth.js';
+import { initDiceBear, getUserAvatarImgHtml } from '../../js/avatar-utils.js';
 
 const { user, userDoc, db, fb } = await initTaskPage();
+await initDiceBear();
 loadClases();
 
 async function loadClases() {
@@ -26,15 +28,30 @@ async function loadClases() {
     }
 
     container.innerHTML = '';
-    snap.forEach(d => {
+    const docentesCache = new Map();
+    for (const d of snap.docs) {
       const c = d.data();
+      let docenteObj = { uid: c.docenteId || c.docenteEmail, email: c.docenteEmail, nombre: c.docenteEmail || 'Profesor' };
+      if (c.docenteId) {
+        if (!docentesCache.has(c.docenteId)) {
+          try {
+            const docSnap = await fb.getDoc(fb.doc(db, 'usuarios', c.docenteId));
+            if (docSnap.exists()) docentesCache.set(c.docenteId, { uid: c.docenteId, ...docSnap.data() });
+          } catch (e) {}
+        }
+        if (docentesCache.has(c.docenteId)) docenteObj = docentesCache.get(c.docenteId);
+      }
+
       const col = document.createElement('div');
       col.className = 'col-md-6 col-lg-4';
       col.innerHTML = `
         <div class="task-card h-100 cursor-pointer" onclick="window.location.href='tandas.html?claseId=${d.id}&cName=${encodeURIComponent(c.nombre)}'">
           <div class="icon-circle mb-3"><i class="fas fa-chalkboard text-primary"></i></div>
           <h5 class="text-white fw-bold mb-1">${c.nombre}</h5>
-          <div class="text-secondary small mb-3"><i class="fas fa-user-tie me-1"></i>${c.docenteEmail || 'Profesor'}</div>
+          <div class="text-secondary small mb-3 d-flex align-items-center gap-2">
+            ${getUserAvatarImgHtml(docenteObj, 24)}
+            <span>${docenteObj.nombre || c.docenteEmail || 'Profesor'}</span>
+          </div>
           
           <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top" style="border-color:rgba(255,255,255,0.1)!important">
             <span class="badge bg-primary text-dark fw-bold">Entrar a la clase</span>
@@ -43,7 +60,7 @@ async function loadClases() {
         </div>
       `;
       container.appendChild(col);
-    });
+    }
   } catch (e) {
     container.innerHTML = `<div class="col-12"><div class="alert alert-danger">Error cargando clases: ${e.message}</div></div>`;
   }

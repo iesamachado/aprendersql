@@ -18,7 +18,10 @@
     <div class="icon"><i class="fas fa-database"></i></div>
     <span class="fw-bold d-none d-sm-inline">AprenderSQL</span>
   </div>
-  <div class="d-flex align-items-center gap-3">
+  <div class="d-flex align-items-center gap-2 gap-md-3">
+    <a href="#" class="btn btn-sm btn-outline-warning d-none" id="btn-nav-juegos" title="Juegos SQL habilitados en tu clase">
+      <i class="fas fa-gamepad me-1"></i>Juegos <span class="badge bg-warning text-dark ms-1" id="nav-juegos-count">0</span>
+    </a>
     <button class="btn btn-sm btn-outline-info" onclick="window._showMyGrades()" id="btn-my-grades"><i class="fas fa-graduation-cap me-1"></i>Mis Notas</button>
     <div class="points-badge">
       <i class="fas fa-star text-warning"></i> <span id="user-points">0</span> pts
@@ -64,7 +67,7 @@
 <script src="../js/ejercicios-data.js?v=4"></script>
 <script src="../admin/js/boja-data.js"></script>
 <script>window.FIREBASE_CONFIG = FIREBASE_CONFIG; window.APP_CONFIG = APP_CONFIG;</script>
-<script type="module" src="js/tandas.js?v=17"></script>
+<script type="module" src="js/tandas.js?v=20"></script>
 <script src="../js/load-footer.js"></script>
 <!-- Modal Mis Notas -->
 <div class="modal fade" id="modal-my-grades" tabindex="-1">

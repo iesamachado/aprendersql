@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sede de mi Gremio — AprenderSQL</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/task-shared.css">
+  <script src="../js/theme-switcher.js"></script>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <style>
+    .gremio-hero {
+      background: var(--bg-glass);
+      border: 1.5px solid var(--gremio-accent, var(--primary));
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      backdrop-filter: blur(12px);
+      position: relative;
+      overflow: hidden;
+    }
+    .gremio-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--gremio-accent, #4f8ef7) 18%, transparent), transparent 60%);
+      pointer-events: none;
+    }
+    .gremio-emblem {
+      width: 78px;
+      height: 78px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.6rem;
+      background: var(--bg-glass-2);
+      border: 2px solid var(--gremio-accent, var(--primary));
+      flex-shrink: 0;
+    }
+    .gremio-kpi-card {
+      background: var(--bg-glass);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius);
+      padding: 1rem;
+      text-align: center;
+      height: 100%;
+    }
+    .gremio-podium-card {
+      background: var(--bg-glass);
+      border: 1.5px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1rem;
+      text-align: center;
+      height: 100%;
+      transition: transform 0.2s ease;
+    }
+    .gremio-podium-card.podium-1 {
+      border-color: #fbbf24;
+      box-shadow: 0 8px 28px rgba(251, 191, 36, 0.16);
+    }
+    .gremio-table-card {
+      background: var(--bg-glass);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .gremio-row-self {
+      background: rgba(79, 142, 247, 0.14) !important;
+    }
+    [data-bs-theme="light"] .gremio-hero,
+    [data-bs-theme="light"] .gremio-kpi-card,
+    [data-bs-theme="light"] .gremio-podium-card,
+    [data-bs-theme="light"] .gremio-table-card {
+      background: #ffffff;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    [data-bs-theme="light"] .gremio-row-self {
+      background: #eff6ff !important;
+    }
+  </style>
+</head>
+<body class="task-body">
+
+<nav class="task-navbar">
+  <div class="brand cursor-pointer" onclick="window.location.href='medallero.html'">
+    <i class="fas fa-arrow-left me-2 text-secondary"></i>
+    <div class="icon" id="nav-gremio-icon"><i class="fas fa-shield-alt text-white"></i></div>
+    <div class="d-flex flex-column lh-1">
+      <span class="fw-bold" id="nav-gremio-title">Sede del Gremio</span>
+      <small class="text-secondary" style="font-size:0.72rem;">Acceso exclusivo para miembros</small>
+    </div>
+  </div>
+  <div class="d-flex align-items-center gap-3">
+    <div class="points-badge">
+      <i class="fas fa-star text-warning"></i> <span id="user-points">0</span> pts
+    </div>
+    <div class="user-profile dropdown">
+      <div class="d-flex align-items-center gap-2 cursor-pointer" data-bs-toggle="dropdown">
+        <span class="text-sm fw-medium d-none d-sm-block text-secondary" id="user-name">Usuario</span>
+        <img src="" alt="avatar" id="user-avatar" style="width:32px;height:32px;border-radius:50%;background:#1e293b">
+      </div>
+      <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark shadow">
+        <li><a class="dropdown-item" href="medallero.html"><i class="fas fa-medal me-2"></i>Logros y Ligas</a></li>
+        <li><a class="dropdown-item" href="clases.html"><i class="fas fa-chalkboard-teacher me-2"></i>Mis Clases</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="#" id="btn-logout"><i class="fas fa-sign-out-alt me-2"></i>Cerrar sesión</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="container py-4">
+
+  <!-- Carga -->
+  <div id="gremio-loading" class="text-center py-5">
+    <div class="spinner"></div>
+    <p class="text-secondary mt-3 mb-0">Verificando pertenencia al gremio...</p>
+  </div>
+
+  <!-- Bloqueo: sin gremio o intento de entrar a otro gremio -->
+  <div id="gremio-access-denied" class="d-none">
+    <div class="gremio-hero text-center mx-auto py-5" style="max-width:640px;">
+      <div class="fs-1 mb-3" id="denied-icon">🔒</div>
+      <h4 class="fw-bold mb-2" id="denied-title">Acceso restringido</h4>
+      <p class="text-secondary mb-4 mx-auto" style="max-width:500px;" id="denied-message"></p>
+      <div class="d-flex justify-content-center gap-2 flex-wrap" id="denied-actions"></div>
+    </div>
+  </div>
+
+  <!-- Contenido exclusivo del gremio del usuario -->
+  <div id="gremio-content" class="d-none">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <a href="medallero.html" class="btn btn-sm btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i>Volver a Logros y Gremios
+      </a>
+      <span class="badge bg-secondary bg-opacity-25 text-secondary border border-secondary border-opacity-25 py-2 px-3">
+        <i class="fas fa-lock me-1"></i>Sala privada: solo miembros de <strong id="gremio-lock-name">—</strong>
+      </span>
+    </div>
+
+    <!-- Hero del Gremio -->
+    <section class="gremio-hero mb-4" id="gremio-hero-box">
+      <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 position-relative">
+        <div class="d-flex align-items-center gap-3">
+          <div class="gremio-emblem" id="gremio-hero-icon">🛡️</div>
+          <div>
+            <span class="badge bg-warning text-dark mb-1" id="gremio-hero-rank-badge">Guerra de Gremios</span>
+            <h2 class="fw-bold mb-1" id="gremio-hero-name">—</h2>
+            <div class="fst-italic text-info small mb-1" id="gremio-hero-lema"></div>
+            <p class="text-secondary small mb-0" id="gremio-hero-desc" style="max-width:680px;"></p>
+          </div>
+        </div>
+        <div class="flex-shrink-0">
+          <button class="btn btn-sm btn-outline-info fw-semibold" onclick="window._openAvatarCustomizer && window._openAvatarCustomizer()">
+            <i class="fas fa-palette me-1"></i>Personalizar mi Avatar
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPIs del Gremio -->
+    <section class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="gremio-kpi-card">
+          <div class="small text-secondary mb-1">Puesto en Clase</div>
+          <div class="fs-3 fw-bold text-warning" id="kpi-gremio-pos">—</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="gremio-kpi-card">
+          <div class="small text-secondary mb-1">XP Total del Gremio</div>
+          <div class="fs-3 fw-bold text-info" id="kpi-gremio-xp">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="gremio-kpi-card">
+          <div class="small text-secondary mb-1">Miembros</div>
+          <div class="fs-3 fw-bold text-success" id="kpi-gremio-members">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="gremio-kpi-card">
+          <div class="small text-secondary mb-1">Tu Puesto Interno</div>
+          <div class="fs-3 fw-bold text-primary" id="kpi-gremio-my-rank">—</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Podio Top 3 Interno -->
+    <section class="mb-4">
+      <h5 class="fw-bold mb-3"><i class="fas fa-crown text-warning me-2"></i>Top 3 de tu Gremio</h5>
+      <div class="row g-3" id="gremio-podium-grid"></div>
+    </section>
+
+    <!-- Ranking Completo del Gremio -->
+    <section class="gremio-table-card">
+      <div class="p-3 border-bottom border-secondary d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold"><i class="fas fa-ranking-star text-info me-2"></i>Ranking Interno de Miembros</h5>
+        <span class="badge bg-secondary" id="gremio-table-count">0 miembros</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th class="ps-3" style="width:65px;">#</th>
+              <th>Miembro</th>
+              <th>Liga</th>
+              <th class="text-center">Ejercicios</th>
+              <th class="text-center">Medallas</th>
+              <th class="text-end">XP</th>
+              <th class="pe-3" style="width:170px;">Aportación</th>
+            </tr>
+          </thead>
+          <tbody id="gremio-ranking-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script>window.FIREBASE_CONFIG = FIREBASE_CONFIG; window.APP_CONFIG = APP_CONFIG;</script>
+<script type="module" src="js/gremio.js?v=1"></script>
+<script src="../js/load-footer.js"></script>
+</body>
+</html>

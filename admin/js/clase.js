@@ -1,6 +1,7 @@
 import { initAdminPage, showAdminToast } from './shared.js';
 import { initGradebook } from './gradebook.js?v=7';
 import { parseRubricaInput, rubricaToMarkdown, rubricaToCSV, validateRubrica } from './rubrica-parser.js';
+import { initDiceBear, getUserAvatarImgHtml } from '../../js/avatar-utils.js';
 
 // Exponer funciones globales para onclick inmediatamente (evita errores si el usuario hace click muy rápido)
 window._syncPendingStudents = syncPendingStudents;
@@ -388,10 +389,12 @@ async function loadClase() {
   document.getElementById('clase-detalle-titulo').textContent = claseActual.nombre;
   document.getElementById('clase-detalle-id').value = claseId;
 
+  await initDiceBear();
   await renderAlumnos(claseActual);
   renderBloques(claseActual);
   renderExamenes(claseActual);
   renderGrid(claseActual);
+  renderJuegosTab(claseActual);
   
   // Iniciar Cuaderno de Notas
   await initGradebook(claseActual, claseCurriculum, currentTandasIds, currentTandasModo, currentBloquesActivos, currentExamenesActivos);
@@ -425,6 +428,7 @@ async function renderAlumnos(clase) {
 
   const registradosEmails = [];
   const alumnosDataMap = {};
+  window._claseAlumnosMap = alumnosDataMap;
   
   // Optimizacion: Consultar usuarios de la clase en lotes de 10 (límite de 'in' de Firestore)
   for (let i = 0; i < registradosIds.length; i += 10) {
@@ -471,7 +475,7 @@ async function renderAlumnos(clase) {
     tr.innerHTML = `
       <td>
         <div class="d-flex align-items-center gap-2">
-          ${alumno.foto ? `<img src="${alumno.foto}" style="width:30px;height:30px;border-radius:50%">` : '<div style="width:30px;height:30px;border-radius:50%;background:#1e293b;display:flex;align-items:center;justify-content:center">👤</div>'}
+          ${getUserAvatarImgHtml({ uid, ...alumno }, 34)}
           <div>
             <div class="small">${displayNameHtml}</div>
             <div class="text-muted" style="font-size:0.7rem">${alumno.email}</div>
@@ -522,7 +526,7 @@ async function renderAlumnos(clase) {
   }
 
   // ----- RENDER PODIO Y GREMIOS -----
-  const alumnosData = Object.values(alumnosDataMap);
+  const alumnosData = Object.entries(alumnosDataMap).map(([id, data]) => ({ uid: id, ...data }));
   
   // Render Podio (Top 5)
   const podioContainer = document.getElementById('admin-podio-container');
@@ -536,6 +540,7 @@ async function renderAlumnos(clase) {
         <div class="d-flex align-items-center justify-content-between p-3 mb-2 bg-black border border-secondary rounded">
           <div class="d-flex align-items-center gap-3">
             <span class="fs-4">${medals[i]}</span>
+            ${getUserAvatarImgHtml(a, 38)}
             <div>
               <div class="fw-bold text-light">${a.nombre || a.email.split('@')[0]}</div>
               <div class="small text-muted">${a.gremio || 'Sin gremio'}</div>
@@ -566,7 +571,7 @@ async function renderAlumnos(clase) {
         totalPts += uPts;
         
         if (!scores[a.gremio].mvp || uPts > scores[a.gremio].mvp.pts) {
-          scores[a.gremio].mvp = { name: a.nombre || a.email || 'Anónimo', pts: uPts };
+          scores[a.gremio].mvp = { name: a.nombre || a.email || 'Anónimo', pts: uPts, userObj: a };
         }
       }
     });
@@ -584,7 +589,7 @@ async function renderAlumnos(clase) {
       
       let mvpHtml = '';
       if (data.mvp) {
-        mvpHtml = `<div class="text-muted small mt-1" style="font-size: 0.8rem;"><i class="fas fa-star text-warning"></i> MVP: <strong class="text-light">${data.mvp.name}</strong> (${data.mvp.pts} pts)</div>`;
+        mvpHtml = `<div class="text-muted small mt-1 d-flex align-items-center gap-1" style="font-size: 0.8rem;"><i class="fas fa-star text-warning"></i> MVP: ${getUserAvatarImgHtml(data.mvp.userObj, 20)}<strong class="text-light">${data.mvp.name}</strong> (${data.mvp.pts} pts)</div>`;
       }
 
       return `
@@ -2238,7 +2243,8 @@ window._saveAlumnoEdit = async function() {
 
     // Re-renderizar lista de alumnos
     if (claseActual) {
-      await renderAlumnos(claseActual);
+      await initDiceBear();
+  await renderAlumnos(claseActual);
     }
 
     // Re-renderizar gradebook si existe
@@ -2261,3 +2267,400 @@ window._saveAlumnoEdit = async function() {
     btn.disabled = false;
   }
 };
+
+// ================================================================
+// PESTAÑA: JUEGOS SQL (¿QUIÉN ES QUIÉN?, SQL ARCADE, QUERY FIGHTER)
+// ================================================================
+let _whoiswhoGamesCache = [];
+let _whoiswhoByStudentCache = new Map();
+
+const JUEGOS_LABELS = {
+  whoiswho_n1: '¿Quién es Quién SQL?',
+  sql_arcade: 'SQL Arcade',
+  query_fighter: 'Query Fighter'
+};
+
+function renderJuegosTab(clase) {
+  const cName = encodeURIComponent(clase.nombre || '');
+  const cId = encodeURIComponent(claseId);
+
+  ['whoiswho_n1', 'sql_arcade', 'query_fighter'].forEach(key => {
+    const toggleEl = document.getElementById(`toggle-juego-${key}`);
+    const badgeEl = document.getElementById(`badge-estado-${key}`);
+    const isActive = Boolean(clase.juegosActivos?.[key]);
+    if (toggleEl) toggleEl.checked = isActive;
+    if (badgeEl) {
+      badgeEl.textContent = isActive ? 'Activo' : 'Inactivo';
+      badgeEl.className = isActive ? 'badge bg-success ms-1' : 'badge bg-secondary ms-1';
+    }
+  });
+
+  const pWiw = document.getElementById('btn-preview-whoiswho');
+  if (pWiw) pWiw.href = `../task/whoiswho.html?claseId=${cId}&cName=${cName}&nivel=1`;
+  const pArc = document.getElementById('btn-preview-sql-arcade');
+  if (pArc) pArc.href = `../task/sql-arcade.html?claseId=${cId}&cName=${cName}`;
+  const pQf = document.getElementById('btn-preview-query-fighter');
+  if (pQf) pQf.href = `../task/query-fighter.html?claseId=${cId}&cName=${cName}`;
+
+  window._reloadAllJuegosStats();
+}
+
+window._toggleJuegoClase = async function(gameKey, isEnabled) {
+  const badgeEl = document.getElementById(`badge-estado-${gameKey}`);
+  const toggleEl = document.getElementById(`toggle-juego-${gameKey}`);
+  const label = JUEGOS_LABELS[gameKey] || gameKey;
+  try {
+    const nextJuegos = { ...(claseActual.juegosActivos || {}), [gameKey]: Boolean(isEnabled) };
+    await fb.updateDoc(fb.doc(db, 'clases', claseId), { juegosActivos: nextJuegos });
+    claseActual.juegosActivos = nextJuegos;
+    if (badgeEl) {
+      badgeEl.textContent = isEnabled ? 'Activo' : 'Inactivo';
+      badgeEl.className = isEnabled ? 'badge bg-success ms-1' : 'badge bg-secondary ms-1';
+    }
+    showAdminToast(isEnabled ? '🎮' : '🔒', isEnabled ? `${label} activado para la clase` : `${label} desactivado en la clase`);
+  } catch (err) {
+    console.error('Error actualizando estado del juego:', err);
+    if (toggleEl) toggleEl.checked = !isEnabled;
+    showAdminToast('❌', 'Error guardando configuración del juego: ' + err.message, 'error');
+  }
+};
+
+window._switchJuegoStatsTab = function(tabKey) {
+  ['wiw', 'arcade', 'qf'].forEach(k => {
+    const panel = document.getElementById(`stats-panel-${k}`);
+    const btn = document.getElementById(`btn-stats-tab-${k}`);
+    if (panel) panel.classList.toggle('d-none', k !== tabKey);
+    if (btn) {
+      btn.className = k === tabKey ? 'btn btn-info text-dark fw-semibold' : 'btn btn-outline-secondary';
+    }
+  });
+};
+
+window._reloadWhoiswhoStats = function() {
+  loadWhoiswhoClassStats();
+};
+
+window._reloadAllJuegosStats = function() {
+  loadWhoiswhoClassStats();
+  loadSqlArcadeClassStats();
+  loadQueryFighterClassStats();
+};
+
+async function loadSqlArcadeClassStats() {
+  const tbody = document.getElementById('arcade-stats-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando estadísticas...</td></tr>';
+
+  try {
+    const q = fb.query(fb.collection(db, 'partidas_sql_arcade'), fb.where('claseId', '==', claseId));
+    const snap = await fb.getDocs(q);
+    const items = [];
+    snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+
+    const byStudent = new Map();
+    items.forEach(g => {
+      if (!byStudent.has(g.uid)) {
+        byStudent.set(g.uid, { uid: g.uid, nombre: g.nombreAlumno || g.email, email: g.email || '', games: [] });
+      }
+      byStudent.get(g.uid).games.push(g);
+    });
+
+    const wonAll = items.filter(g => g.victoria);
+    const avgStars = wonAll.length
+      ? (wonAll.reduce((a, g) => a + (g.estrellas || 0), 0) / wonAll.length).toFixed(1) + ' ★'
+      : '—';
+    const maxScore = items.length ? Math.max(...items.map(g => g.puntuacion || 0)) : '—';
+
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setTxt('arcade-kpi-ganadas', wonAll.length);
+    setTxt('arcade-kpi-alumnos', byStudent.size);
+    setTxt('arcade-kpi-estrellas', avgStars);
+    setTxt('arcade-kpi-record', maxScore);
+
+    if (byStudent.size === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Ningún alumno ha jugado a SQL Arcade en esta clase todavía.</td></tr>';
+      return;
+    }
+
+    const rows = Array.from(byStudent.values()).map(st => {
+      const won = st.games.filter(g => g.victoria);
+      const bestByLevel = {};
+      won.forEach(g => {
+        bestByLevel[g.nivelId] = Math.max(bestByLevel[g.nivelId] || 0, g.estrellas || 0);
+      });
+      const distinctLevels = Object.keys(bestByLevel).length;
+      const totalStars = Object.values(bestByLevel).reduce((a, b) => a + b, 0);
+      const bestScore = Math.max(...st.games.map(g => g.puntuacion || 0), 0);
+      const totalMisses = st.games.reduce((a, g) => a + (g.fallos || 0), 0);
+      return { ...st, distinctLevels, wins: won.length, totalStars, bestScore, totalMisses };
+    }).sort((a, b) => b.distinctLevels - a.distinctLevels || b.totalStars - a.totalStars);
+
+    tbody.innerHTML = rows.map(r => {
+      const uObj = { uid: r.uid, ...(window._claseAlumnosMap?.[r.uid] || {}), nombre: r.nombre, email: r.email };
+      return `
+      <tr>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            ${getUserAvatarImgHtml(uObj, 30)}
+            <div>
+              <div class="fw-semibold">${escapeHtmlAdmin(r.nombre)}</div>
+              <div class="small text-muted">${escapeHtmlAdmin(r.email)}</div>
+            </div>
+          </div>
+        </td>
+        <td class="text-center"><span class="badge bg-primary">${r.distinctLevels} / 12</span></td>
+        <td class="text-center"><span class="badge bg-success">${r.wins}</span></td>
+        <td class="text-center text-warning fw-bold">${r.totalStars} ★</td>
+        <td class="text-center fw-bold text-info">${r.bestScore}</td>
+        <td class="text-center">${r.totalMisses}</td>
+      </tr>
+    `;
+    }).join('');
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-warning py-4 small">No se pudieron cargar las partidas de SQL Arcade (${escapeHtmlAdmin(err.message)}). Despliega las reglas actualizadas de <code>firestore.rules</code>.</td></tr>`;
+  }
+}
+
+async function loadQueryFighterClassStats() {
+  const tbody = document.getElementById('qf-stats-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando estadísticas...</td></tr>';
+
+  try {
+    const q = fb.query(fb.collection(db, 'partidas_query_fighter'), fb.where('claseId', '==', claseId));
+    const snap = await fb.getDocs(q);
+    const items = [];
+    snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+
+    const byStudent = new Map();
+    items.forEach(g => {
+      if (!byStudent.has(g.uid)) {
+        byStudent.set(g.uid, { uid: g.uid, nombre: g.nombreAlumno || g.email, email: g.email || '', games: [] });
+      }
+      byStudent.get(g.uid).games.push(g);
+    });
+
+    const wonAll = items.filter(g => g.victoria);
+    const rankSAll = wonAll.filter(g => g.rango === 'S').length;
+    const rushAll = wonAll.filter(g => g.esBossRush).length;
+
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setTxt('qf-kpi-ganadas', wonAll.length);
+    setTxt('qf-kpi-alumnos', byStudent.size);
+    setTxt('qf-kpi-ranks', rankSAll);
+    setTxt('qf-kpi-rush', rushAll);
+
+    if (byStudent.size === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Ningún alumno ha combatido en Query Fighter en esta clase todavía.</td></tr>';
+      return;
+    }
+
+    const rOrder = { S: 4, A: 3, B: 2, C: 1 };
+    const rows = Array.from(byStudent.values()).map(st => {
+      const won = st.games.filter(g => g.victoria);
+      const distinctBosses = new Set(won.filter(g => !g.esBossRush && !g.esDueloClase).map(g => g.jefeId)).size;
+      let bestRank = '—';
+      won.forEach(g => {
+        if ((rOrder[g.rango] || 0) > (rOrder[bestRank] || 0)) bestRank = g.rango;
+      });
+      const maxCombo = Math.max(...st.games.map(g => g.comboMax || 0), 0);
+      const rushOk = won.some(g => g.esBossRush);
+      const bestScore = Math.max(...st.games.map(g => g.puntuacion || 0), 0);
+      return { ...st, distinctBosses, wins: won.length, attempts: st.games.length, bestRank, maxCombo, rushOk, bestScore };
+    }).sort((a, b) => b.distinctBosses - a.distinctBosses || b.bestScore - a.bestScore);
+
+    tbody.innerHTML = rows.map(r => {
+      const uObj = { uid: r.uid, ...(window._claseAlumnosMap?.[r.uid] || {}), nombre: r.nombre, email: r.email };
+      return `
+      <tr>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            ${getUserAvatarImgHtml(uObj, 30)}
+            <div>
+              <div class="fw-semibold">${escapeHtmlAdmin(r.nombre)}</div>
+              <div class="small text-muted">${escapeHtmlAdmin(r.email)}</div>
+            </div>
+          </div>
+        </td>
+        <td class="text-center"><span class="badge bg-danger">${r.distinctBosses} / 6</span></td>
+        <td class="text-center"><span class="badge bg-success">${r.wins}</span> / ${r.attempts}</td>
+        <td class="text-center"><span class="badge ${r.bestRank === 'S' ? 'bg-warning text-dark' : 'bg-secondary'}">${r.bestRank}</span></td>
+        <td class="text-center fw-bold text-warning">×${r.maxCombo}</td>
+        <td class="text-center">${r.rushOk ? '<span class="badge bg-danger">💀 SÍ</span>' : '<span class="text-muted">—</span>'}</td>
+        <td class="text-center fw-bold text-info">${r.bestScore}</td>
+      </tr>
+    `;
+    }).join('');
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="7" class="text-center text-warning py-4 small">No se pudieron cargar las partidas de Query Fighter (${escapeHtmlAdmin(err.message)}). Despliega las reglas actualizadas de <code>firestore.rules</code>.</td></tr>`;
+  }
+}
+
+async function loadWhoiswhoClassStats() {
+  const tbody = document.getElementById('whoiswho-stats-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando estadísticas...</td></tr>';
+
+  try {
+    const q = fb.query(
+      fb.collection(db, 'partidas_whoiswho'),
+      fb.where('claseId', '==', claseId)
+    );
+    const snap = await fb.getDocs(q);
+    _whoiswhoGamesCache = [];
+    snap.forEach(d => _whoiswhoGamesCache.push({ id: d.id, ...d.data() }));
+
+    // Agrupar por alumno
+    _whoiswhoByStudentCache = new Map();
+    _whoiswhoGamesCache.forEach(g => {
+      if (!_whoiswhoByStudentCache.has(g.uid)) {
+        _whoiswhoByStudentCache.set(g.uid, {
+          uid: g.uid,
+          nombre: g.nombreAlumno || g.email || g.uid,
+          email: g.email || '',
+          games: []
+        });
+      }
+      _whoiswhoByStudentCache.get(g.uid).games.push(g);
+    });
+
+    const wonAll = _whoiswhoGamesCache.filter(g => g.estado === 'ganada');
+    const avgMoves = wonAll.length
+      ? (wonAll.reduce((acc, g) => acc + (g.totalConsultas || 0), 0) / wonAll.length).toFixed(1)
+      : '—';
+    const avgPrecision = _whoiswhoGamesCache.length
+      ? Math.round(_whoiswhoGamesCache.reduce((acc, g) => acc + (g.precisionPct ?? 100), 0) / _whoiswhoGamesCache.length) + '%'
+      : '—';
+
+    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setTxt('wiw-kpi-ganadas', wonAll.length);
+    setTxt('wiw-kpi-alumnos', _whoiswhoByStudentCache.size);
+    setTxt('wiw-kpi-media', avgMoves);
+    setTxt('wiw-kpi-precision', avgPrecision);
+
+    if (_whoiswhoByStudentCache.size === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">Ningún alumno ha jugado todavía en esta clase.</td></tr>';
+      return;
+    }
+
+    const rows = Array.from(_whoiswhoByStudentCache.values()).sort((a, b) => {
+      const aWon = a.games.filter(g => g.estado === 'ganada').length;
+      const bWon = b.games.filter(g => g.estado === 'ganada').length;
+      return bWon - aWon || a.nombre.localeCompare(b.nombre, 'es');
+    });
+
+    tbody.innerHTML = rows.map(st => {
+      const won = st.games.filter(g => g.estado === 'ganada');
+      const other = st.games.length - won.length;
+      const best = won.length ? Math.min(...won.map(g => g.totalConsultas || 999)) : null;
+      const media = won.length
+        ? (won.reduce((acc, g) => acc + (g.totalConsultas || 0), 0) / won.length).toFixed(1)
+        : '—';
+      const prec = Math.round(st.games.reduce((acc, g) => acc + (g.precisionPct ?? 100), 0) / st.games.length);
+      const deletes = st.games.reduce((acc, g) => acc + (g.numDeletes || 0), 0);
+
+      const uObj = { uid: st.uid, ...(window._claseAlumnosMap?.[st.uid] || {}), nombre: st.nombre, email: st.email };
+      return `
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              ${getUserAvatarImgHtml(uObj, 30)}
+              <div>
+                <div class="fw-semibold">${escapeHtmlAdmin(st.nombre)}</div>
+                <div class="small text-muted">${escapeHtmlAdmin(st.email)}</div>
+              </div>
+            </div>
+          </td>
+          <td class="text-center"><span class="badge bg-success">${won.length}</span></td>
+          <td class="text-center"><span class="badge bg-secondary">${other}</span></td>
+          <td class="text-center fw-bold text-info">${best !== null ? `${best} cons.` : '—'}</td>
+          <td class="text-center">${media}</td>
+          <td class="text-center">
+            <span class="badge ${prec >= 80 ? 'bg-success' : prec >= 50 ? 'bg-warning text-dark' : 'bg-danger'}">${prec}%</span>
+          </td>
+          <td class="text-center">${deletes > 0 ? `<span class="badge bg-danger">🎵 ${deletes}</span>` : '<span class="text-muted">0</span>'}</td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-info" onclick="window._verDetalleWhoiswhoAlumno('${st.uid}')">
+              <i class="fas fa-search me-1"></i>Ver consultas
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  } catch (err) {
+    console.warn('Error cargando estadísticas de ¿Quién es Quién SQL?:', err);
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="8" class="text-center text-warning py-4 small">
+          <i class="fas fa-exclamation-triangle me-1"></i>
+          No se pudieron cargar las partidas (${escapeHtmlAdmin(err.message)}). Si acabas de añadir la colección <code>partidas_whoiswho</code>, recuerda desplegar las reglas de <code>firestore.rules</code>.
+        </td>
+      </tr>
+    `;
+  }
+}
+
+window._verDetalleWhoiswhoAlumno = function(uid) {
+  const st = _whoiswhoByStudentCache.get(uid);
+  if (!st) return;
+
+  const titleEl = document.getElementById('wiw-detalle-alumno-nombre');
+  const bodyEl = document.getElementById('wiw-detalle-body');
+  if (titleEl) titleEl.textContent = st.nombre;
+
+  const sortedGames = [...st.games].sort((a, b) => (b.startedAt?.seconds || 0) - (a.startedAt?.seconds || 0));
+  bodyEl.innerHTML = sortedGames.map((g, idx) => {
+    const dt = g.startedAt?.toDate ? g.startedAt.toDate().toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+    const estadoBadge = g.estado === 'ganada'
+      ? '<span class="badge bg-success">Ganada</span>'
+      : g.estado === 'en_curso'
+        ? '<span class="badge bg-primary">En curso</span>'
+        : '<span class="badge bg-secondary">Abandonada</span>';
+
+    const moves = Array.isArray(g.movimientos) ? g.movimientos : [];
+    const movesHtml = moves.length
+      ? moves.map((m, mi) => {
+          const colorCls = m.tipo === 'verde' ? 'border-success text-success' : m.tipo === 'amarillo' ? 'border-warning text-warning' : 'border-danger text-danger';
+          return `
+            <div class="p-2 mb-1 rounded border-start border-3 ${colorCls}" style="background:rgba(255,255,255,0.03); font-size:0.82rem;">
+              <div class="d-flex justify-content-between">
+                <span class="fw-semibold">#${mi + 1} · ${escapeHtmlAdmin(m.mensaje || '')}</span>
+                <span class="small text-muted">${m.tipo === 'verde' ? `Quedan ${m.result}` : m.tipo === 'amarillo' ? 'Descartado' : 'Error'}</span>
+              </div>
+              <code class="d-block mt-1 text-light" style="white-space:pre-wrap;">${escapeHtmlAdmin(m.query || '')}</code>
+            </div>
+          `;
+        }).join('')
+      : '<div class="text-muted small">Sin consultas registradas.</div>';
+
+    return `
+      <div class="card bg-black bg-opacity-50 border-secondary mb-3">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 border-secondary">
+          <div>
+            <strong>Partida #${sortedGames.length - idx}</strong> · ${dt} · Personaje: <span class="text-info fw-semibold">${escapeHtmlAdmin(g.personajeSecretoNombre || '—')}</span>
+          </div>
+          <div class="d-flex align-items-center gap-2 small">
+            ${estadoBadge}
+            <span class="badge bg-secondary">${g.totalConsultas || 0} consultas</span>
+            <span class="badge bg-info text-dark">${g.precisionPct ?? 100}% precisión</span>
+            ${g.xpGanada ? `<span class="badge bg-warning text-dark">+${g.xpGanada} XP</span>` : ''}
+          </div>
+        </div>
+        <div class="card-body p-2">
+          ${movesHtml}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('modal-whoiswho-detalle')).show();
+};
+
+function escapeHtmlAdmin(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Query Fighter — AprenderSQL</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/task-shared.css">
+  <link rel="stylesheet" href="css/query-fighter.css">
+  <script src="../js/theme-switcher.js"></script>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+</head>
+<body class="task-body">
+
+<nav class="task-navbar">
+  <div class="brand cursor-pointer" id="btn-volver-clase">
+    <i class="fas fa-arrow-left me-2 text-secondary"></i>
+    <div class="icon" style="background:linear-gradient(135deg,#ef4444,#f59e0b);"><i class="fas fa-bolt text-white"></i></div>
+    <div class="d-flex flex-column lh-1">
+      <span class="fw-bold">Query Fighter</span>
+      <small class="text-secondary" style="font-size:0.72rem;" id="qf-navbar-subtitle">Duelo de Trampas SQL · 6 Jefes + Boss Rush</small>
+    </div>
+  </div>
+
+  <div class="d-flex align-items-center gap-2 gap-md-3">
+    <span id="qf-preview-badge" class="badge bg-warning text-dark d-none">
+      <i class="fas fa-eye me-1"></i>Vista Previa Docente
+    </span>
+    <button class="btn btn-sm btn-outline-secondary" id="btn-sound-toggle" title="Activar/Silenciar sonido">
+      <i class="fas fa-volume-up" id="icon-sound"></i>
+    </button>
+    <button class="btn btn-sm btn-outline-danger" id="btn-open-roster">
+      <i class="fas fa-skull me-1"></i><span class="d-none d-sm-inline">Jefes</span>
+    </button>
+    <div class="points-badge">
+      <i class="fas fa-star text-warning"></i> <span id="user-points">0</span> pts
+    </div>
+    <div class="user-profile dropdown">
+      <div class="d-flex align-items-center gap-2 cursor-pointer" data-bs-toggle="dropdown">
+        <span class="text-sm fw-medium d-none d-lg-block text-secondary" id="user-name">Usuario</span>
+        <img src="" alt="avatar" id="user-avatar" style="width:32px;height:32px;border-radius:50%;background:#1e293b">
+      </div>
+      <ul class="dropdown-menu dropdown-menu-end shadow">
+        <li><a class="dropdown-item" href="medallero.html"><i class="fas fa-medal me-2"></i>Logros y Medallas</a></li>
+        <li><a class="dropdown-item" href="clases.html"><i class="fas fa-chalkboard-teacher me-2"></i>Mis Clases</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="#" id="btn-logout"><i class="fas fa-sign-out-alt me-2"></i>Cerrar sesión</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="qf-container">
+
+  <!-- Carga -->
+  <div id="qf-loading" class="text-center py-5">
+    <div class="spinner"></div>
+    <p class="text-secondary mt-3 mb-0">Preparando el ring de Query Fighter...</p>
+  </div>
+
+  <!-- Aviso desactivado en clase -->
+  <div id="qf-disabled-alert" class="d-none">
+    <div class="qf-card-shell p-5 text-center mx-auto" style="max-width:600px;">
+      <div class="fs-1 mb-3">🔒</div>
+      <h4 class="fw-bold mb-2">Query Fighter no está activado en esta clase</h4>
+      <p class="text-secondary mb-4">Tu docente aún no ha activado <strong>Query Fighter</strong> para esta clase.</p>
+      <a href="clases.html" id="btn-disabled-back" class="btn btn-primary"><i class="fas fa-arrow-left me-2"></i>Volver a la clase</a>
+    </div>
+  </div>
+
+  <!-- Contenedor principal -->
+  <div id="qf-root" class="d-none">
+
+    <!-- VISTA 1: SELECCIÓN DE RIVAL (6 JEFES + DUELO DE CLASE + BOSS RUSH) -->
+    <section id="view-roster">
+      <div class="qf-select-banner d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <div class="qf-select-title mb-1">PLAYER SELECT · QUERY FIGHTER</div>
+          <p class="text-secondary small mb-0">Detecta trampas reales de SQL contrarreloj sin escribir código. ¡Sin errores consigues <strong>Rango S</strong>!</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <button class="btn btn-sm btn-outline-info fw-semibold rounded-0" onclick="window._openAvatarCustomizer && window._openAvatarCustomizer()">
+            <i class="fas fa-palette me-1"></i>Mi Avatar
+          </button>
+          <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50 py-2 px-3 rounded-0" id="roster-xp-badge">
+            <i class="fas fa-bolt me-1"></i>Próxima victoria: +15 XP
+          </span>
+          <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50 py-2 px-3 rounded-0" id="roster-defeated-badge">
+            <i class="fas fa-crown me-1"></i>0 / 6 Jefes
+          </span>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4" id="qf-bosses-grid"></div>
+
+      <!-- Duelo Amistoso contra Compañeros de Clase -->
+      <div class="qf-classmate-panel" id="qf-classmates-section">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="badge bg-info text-dark"><i class="fas fa-users me-1"></i>DUELO DE CLASE</span>
+              <h5 class="fw-bold mb-0">Lucha contra el avatar de tus compañeros</h5>
+            </div>
+            <p class="text-secondary small mb-0">
+              Combate amistoso simulado con 8 trampas SQL variadas. <strong>No afecta a los puntos ni estadísticas de tu compañero/a.</strong>
+            </p>
+          </div>
+          <button class="btn btn-info text-dark fw-bold btn-sm px-3 rounded-pill d-none" id="btn-random-classmate">
+            <i class="fas fa-shuffle me-1"></i>Rival Aleatorio
+          </button>
+        </div>
+        <div id="qf-classmates-grid" class="qf-classmate-grid">
+          <div class="text-secondary small py-2"><i class="fas fa-spinner fa-spin me-1"></i>Cargando compañeros de tu clase...</div>
+        </div>
+      </div>
+
+      <!-- Banner Modo Boss Rush -->
+      <div class="qf-rush-banner d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="fs-1">💀</div>
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="badge bg-danger">DESAFÍO EXTREMO</span>
+              <h5 class="fw-bold mb-0">MODO BOSS RUSH</h5>
+            </div>
+            <p class="text-secondary small mb-0">Enfréntate a los <strong>6 jefes seguidos</strong> (18 rondas) con una única barra de vida. Desbloquea la medalla <strong>💀 Superviviente Boss Rush</strong>.</p>
+          </div>
+        </div>
+        <button class="btn btn-danger btn-lg fw-bold px-4 rounded-pill shadow flex-shrink-0" id="btn-start-boss-rush">
+          <i class="fas fa-fire me-2"></i>Iniciar Boss Rush
+        </button>
+      </div>
+    </section>
+
+    <!-- VISTA 2: COMBATE EN ARENA (ESTILO STREET FIGHTER II 16-BIT) -->
+    <section id="view-battle" class="d-none">
+      <div class="qf-card-shell">
+        <!-- Barra de Energía Street Fighter II -->
+        <div class="qf-battle-hud">
+          <div>
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="qf-hud-fighter-label text-info" id="hud-player-name">P1</span>
+              <span class="qf-pixel-font text-warning" style="font-size:0.62rem;" id="hud-player-hp-text">100</span>
+            </div>
+            <div class="qf-hp-track p1-track">
+              <div class="qf-hp-ghost" id="hud-player-hp-ghost" style="width:100%;"></div>
+              <div class="qf-hp-fill" id="hud-player-hp" style="width:100%;"></div>
+            </div>
+          </div>
+
+          <div class="qf-ko-center">
+            <div class="qf-vs-badge">K.O.</div>
+            <div class="qf-big-timer" id="round-big-timer">22</div>
+          </div>
+
+          <div>
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="qf-pixel-font text-warning" style="font-size:0.62rem;" id="hud-boss-hp-text">100</span>
+              <span class="qf-hud-fighter-label text-danger" id="hud-boss-name">JEFE</span>
+            </div>
+            <div class="qf-hp-track p2-track">
+              <div class="qf-hp-ghost" id="hud-boss-hp-ghost" style="width:100%;"></div>
+              <div class="qf-hp-fill" id="hud-boss-hp" style="width:100%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Escenario Pixelado Estilo Street Fighter (Dojo / Puerto 16-bit) -->
+        <div class="qf-arena" id="qf-arena">
+          <div id="qf-stage-backdrop" class="position-absolute top-0 start-0 w-100 h-100" style="pointer-events:none;z-index:0;"></div>
+          <div class="qf-arena-content">
+            <div class="qf-fighter-box" id="arena-player-box">
+              <div class="qf-combo-float d-none" id="arena-combo">COMBO ×2</div>
+              <div class="qf-fighter-portrait-frame">
+                <div class="qf-fighter-sprite" id="arena-player-sprite" data-self-avatar>💻</div>
+                <svg class="qf-pixel-body" viewBox="0 0 34 14" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="6" y="0" width="22" height="10" fill="#f8fafc"/>
+                  <rect x="4" y="2" width="4" height="7" fill="#e2e8f0"/>
+                  <rect x="26" y="2" width="4" height="7" fill="#e2e8f0"/>
+                  <rect x="14" y="0" width="6" height="4" fill="#ef4444"/>
+                  <rect x="6" y="8" width="22" height="3" fill="#0f172a"/>
+                  <rect x="19" y="8" width="4" height="5" fill="#0f172a"/>
+                  <rect x="8" y="11" width="7" height="3" fill="#cbd5e1"/>
+                  <rect x="19" y="11" width="7" height="3" fill="#cbd5e1"/>
+                </svg>
+                <div class="qf-ground-shadow"></div>
+              </div>
+              <div class="qf-fighter-nameplate" id="arena-player-tag">TÚ</div>
+            </div>
+
+            <div class="qf-speech-bubble" id="arena-boss-bubble">«0 filas... y ni un solo error.»</div>
+
+            <div class="qf-fighter-box boss-box" id="arena-boss-box">
+              <div class="qf-fighter-portrait-frame">
+                <div class="qf-fighter-sprite boss-sprite" id="arena-boss-sprite">👻</div>
+                <svg class="qf-pixel-body" viewBox="0 0 34 14" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="6" y="0" width="22" height="10" fill="#dc2626"/>
+                  <rect x="4" y="2" width="4" height="7" fill="#991b1b"/>
+                  <rect x="26" y="2" width="4" height="7" fill="#991b1b"/>
+                  <rect x="14" y="0" width="6" height="4" fill="#facc15"/>
+                  <rect x="6" y="8" width="22" height="3" fill="#1e293b"/>
+                  <rect x="11" y="8" width="4" height="5" fill="#1e293b"/>
+                  <rect x="8" y="11" width="7" height="3" fill="#7f1d1d"/>
+                  <rect x="19" y="11" width="7" height="3" fill="#7f1d1d"/>
+                </svg>
+                <div class="qf-ground-shadow"></div>
+              </div>
+              <div class="qf-fighter-nameplate" id="arena-boss-tag">JEFE</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra SUPER SQL y Ronda -->
+        <div class="qf-super-bar-row">
+          <div class="d-flex align-items-center gap-2 flex-grow-1">
+            <span class="qf-pixel-font text-info" style="font-size:0.58rem;">SUPER SQL</span>
+            <div class="qf-super-track"><div class="qf-super-fill" id="hud-super-fill"></div></div>
+          </div>
+          <span class="qf-pixel-font text-warning" style="font-size:0.62rem;" id="hud-round-label">ROUND 1/8</span>
+        </div>
+
+        <!-- Temporizador de ronda -->
+        <div class="qf-timer-bar-wrap">
+          <div class="qf-timer-bar" id="battle-timer-bar"></div>
+        </div>
+
+        <!-- Reto de la ronda -->
+        <div class="qf-challenge-body">
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+            <span class="badge bg-primary bg-opacity-25 text-info rounded-0 qf-pixel-font" style="font-size:0.6rem;" id="round-type-badge">VEREDICTO SQL</span>
+            <span class="small text-secondary fw-semibold" id="round-timer-text"><i class="fas fa-stopwatch me-1"></i>22s</span>
+          </div>
+
+          <h5 class="fw-bold mb-3" id="round-prompt">—</h5>
+
+          <div id="round-sql-block" class="qf-sql-snippet d-none"></div>
+
+          <!-- Mini-tablas de referencia -->
+          <div id="round-tables-wrap" class="row g-2 mb-3"></div>
+
+          <!-- Opciones de respuesta -->
+          <div id="round-choices" class="row g-2"></div>
+
+          <!-- Panel de feedback tras responder -->
+          <div id="round-feedback-panel" class="alert mt-3 mb-0 d-none">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
+              <div>
+                <div class="fw-bold" id="round-feedback-title">¡IMPACTO!</div>
+                <div class="small mt-1" id="round-feedback-desc"></div>
+              </div>
+              <button class="btn btn-sm btn-primary fw-bold px-4 flex-shrink-0" id="btn-next-round">
+                Continuar <i class="fas fa-arrow-right ms-1"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: RESULTADO FINAL (K.O. / DERROTA) -->
+    <section id="view-result" class="d-none">
+      <div class="qf-card-shell p-4 p-md-5 text-center mx-auto" style="max-width:740px;">
+        <div class="fs-1 mb-2" id="res-icon">🏆</div>
+        <h2 class="fw-bold mb-1" id="res-title">¡K.O. — JEFE DERROTADO!</h2>
+        <p class="text-secondary mb-4" id="res-subtitle"></p>
+
+        <div class="row g-2 mb-4 justify-content-center">
+          <div class="col-6 col-md-3">
+            <div class="p-3 rounded border border-secondary bg-dark">
+              <div class="small text-secondary">Rango</div>
+              <div class="fs-2 fw-bold text-warning" id="res-rank">S</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="p-3 rounded border border-secondary bg-dark">
+              <div class="small text-secondary">Puntuación</div>
+              <div class="fs-3 fw-bold text-info" id="res-score">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="p-3 rounded border border-secondary bg-dark">
+              <div class="small text-secondary">Combo Máx.</div>
+              <div class="fs-3 fw-bold text-danger" id="res-combo">×0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="p-3 rounded border border-secondary bg-dark">
+              <div class="small text-secondary">XP Ganada</div>
+              <div class="fs-3 fw-bold text-success" id="res-xp">+0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-4" id="res-medals"></div>
+
+        <!-- Repaso de errores cometidos -->
+        <div id="res-review-box" class="text-start mb-4 d-none">
+          <h6 class="fw-bold text-warning mb-2"><i class="fas fa-book-open me-2"></i>Lo que debes repasar</h6>
+          <div id="res-review-list" class="d-flex flex-column gap-2"></div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <button class="btn btn-outline-secondary px-4" id="btn-res-roster"><i class="fas fa-skull me-1"></i>Todos los Jefes</button>
+          <button class="btn btn-outline-warning px-4" id="btn-res-rematch"><i class="fas fa-redo me-1"></i>Revancha</button>
+          <button class="btn btn-danger fw-bold px-4 d-none" id="btn-res-next-boss">Siguiente Jefe <i class="fas fa-arrow-right ms-1"></i></button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/ejercicios-data.js?v=6"></script>
+<script>window.FIREBASE_CONFIG = FIREBASE_CONFIG; window.APP_CONFIG = APP_CONFIG;</script>
+<script type="module" src="js/query-fighter.js?v=3"></script>
+<script src="../js/load-footer.js"></script>
+</body>
+</html>
