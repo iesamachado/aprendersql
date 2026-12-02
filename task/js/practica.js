@@ -1,5 +1,5 @@
 import { collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { initTaskPage, showToast } from "./auth.js";
+import { initTaskPage, showToast, getHomeUrl, resolveSafeBackUrl } from "./auth.js";
 
 let db, auth, user, userDoc, ctxFb;
 let examen = null;
@@ -8,6 +8,11 @@ let currentQIndex = 0;
 
 initTaskPage().then(async (ctx) => {
   db = ctx.db; auth = ctx.auth; user = ctx.user; userDoc = ctx.userDoc; ctxFb = ctx.fb;
+
+  const backUrl = resolveSafeBackUrl(getHomeUrl(userDoc), { avoidPages: ['practica.html', 'index.html'] });
+  const goBack = () => { window.location.href = backUrl; };
+  document.getElementById('btn-volver-practica')?.addEventListener('click', goBack);
+  document.getElementById('btn-header-volver-practica')?.addEventListener('click', goBack);
   
   const urlParams = new URLSearchParams(window.location.search);
   const modulo = urlParams.get('modulo');

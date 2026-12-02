@@ -13,7 +13,7 @@
 <body class="task-body">
 
 <nav class="task-navbar">
-  <div class="brand cursor-pointer" onclick="window.location.href='clases.html'">
+  <div class="brand cursor-pointer" id="btn-tandas-volver">
     <i class="fas fa-arrow-left me-2 text-secondary hover-white"></i>
     <div class="icon"><i class="fas fa-database"></i></div>
     <span class="fw-bold d-none d-sm-inline">AprenderSQL</span>
@@ -32,8 +32,6 @@
         <img src="" alt="avatar" id="user-avatar" style="width:32px;height:32px;border-radius:50%;background:#1e293b">
       </div>
       <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark shadow">
-        <li><a class="dropdown-item" href="clases.html"><i class="fas fa-home me-2"></i>Mis Clases</a></li>
-        <li><hr class="dropdown-divider"></li>
         <li><a class="dropdown-item" href="medallero.html"><i class="fas fa-medal me-2"></i>Logros</a></li>
         <li><a class="dropdown-item" href="clases.html"><i class="fas fa-chalkboard-teacher me-2"></i>Mis Clases</a></li>
         <li><hr class="dropdown-divider"></li>
@@ -67,7 +65,7 @@
 <script src="../js/ejercicios-data.js?v=4"></script>
 <script src="../admin/js/boja-data.js"></script>
 <script>window.FIREBASE_CONFIG = FIREBASE_CONFIG; window.APP_CONFIG = APP_CONFIG;</script>
-<script type="module" src="js/tandas.js?v=21"></script>
+<script type="module" src="js/tandas.js?v=22"></script>
 <script src="../js/load-footer.js"></script>
 <!-- Modal Mis Notas -->
 <div class="modal fade" id="modal-my-grades" tabindex="-1">

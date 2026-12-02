@@ -4,7 +4,7 @@
  * Control estricto de acceso: un usuario SOLO puede ver el ranking de su propio gremio.
  */
 
-import { initTaskPage } from './auth.js';
+import { initTaskPage, isStaffRole, getHomeUrl, getClassUrl, resolveSafeBackUrl } from './auth.js';
 import { GREMIOS_CONFIG, getLigaForPoints } from '../../js/gamification-config.js';
 import { initDiceBear, getUserAvatarImgHtml, getAvatarHtmlFromConfig, resolveUserAvatarConfig } from '../../js/avatar-utils.js';
 
@@ -15,6 +15,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const authData = await initTaskPage();
     if (!authData) return;
     ({ user, userDoc, db, fb } = authData);
+
+    setupGremioNavigation();
 
     await initDiceBear();
     await loadMyGuildPage();
@@ -32,10 +34,43 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 });
 
+function setupGremioNavigation() {
+  const isStaff = isStaffRole(userDoc);
+  const homeUrl = isStaff
+    ? getHomeUrl(userDoc)
+    : (userDoc?.claseId ? getClassUrl(userDoc, userDoc.claseId) : 'clases.html');
+
+  const brandBackUrl = isStaff
+    ? getHomeUrl(userDoc)
+    : resolveSafeBackUrl(homeUrl, { avoidPages: ['gremio.html', 'gamificacion.html', 'index.html'] });
+
+  const brandEl = document.getElementById('btn-gremio-brand');
+  if (brandEl) {
+    brandEl.addEventListener('click', () => {
+      window.location.href = brandBackUrl;
+    });
+  }
+
+  const backInicioEl = document.getElementById('btn-gremio-volver-inicio');
+  if (backInicioEl) {
+    backInicioEl.href = homeUrl;
+    if (isStaff) {
+      backInicioEl.innerHTML = '<i class="fas fa-arrow-left me-1"></i>Volver al Panel Docente';
+    } else if (!userDoc?.claseId) {
+      backInicioEl.innerHTML = '<i class="fas fa-arrow-left me-1"></i>Volver a Mis Clases';
+    }
+  }
+}
+
 async function loadMyGuildPage() {
   const myGuild = (userDoc?.gremio || '').trim();
   const params = new URLSearchParams(window.location.search);
   const requestedGuild = (params.get('gremio') || '').trim();
+  const isStaff = isStaffRole(userDoc);
+  const homeUrl = isStaff
+    ? getHomeUrl(userDoc)
+    : (userDoc?.claseId ? getClassUrl(userDoc, userDoc.claseId) : 'clases.html');
+  const homeLabel = isStaff ? 'Volver al Panel Docente' : 'Volver a mi clase';
 
   // 1. Control de acceso: sin gremio asignado
   if (!myGuild) {
@@ -43,7 +78,10 @@ async function loadMyGuildPage() {
       icon: '🛡️',
       title: 'Todavía no perteneces a ningún gremio',
       message: 'Las sedes de gremio son exclusivas para sus miembros. Únete primero a una facción desde el apartado de Logros y Gremios.',
-      actionsHtml: `<a href="medallero.html" class="btn btn-info text-dark fw-bold px-4"><i class="fas fa-shield-alt me-2"></i>Elegir mi Gremio</a>`
+      actionsHtml: `
+        <a href="medallero.html" class="btn btn-info text-dark fw-bold px-4"><i class="fas fa-shield-alt me-2"></i>Elegir mi Gremio</a>
+        <a href="${homeUrl}" class="btn btn-outline-secondary px-3"><i class="fas fa-arrow-left me-1"></i>${homeLabel}</a>
+      `
     });
     return;
   }
@@ -58,7 +96,8 @@ async function loadMyGuildPage() {
         <a href="gremio.html" class="btn btn-primary fw-bold px-4">
           <i class="fas fa-door-open me-2"></i>Ir a mi gremio (${escapeHtml(myGuild)})
         </a>
-        <a href="medallero.html" class="btn btn-outline-secondary px-3">Volver al Medallero</a>
+        <a href="medallero.html" class="btn btn-outline-secondary px-3">Logros y Gremios</a>
+        <a href="${homeUrl}" class="btn btn-outline-primary px-3"><i class="fas fa-arrow-left me-1"></i>${homeLabel}</a>
       `
     });
     return;

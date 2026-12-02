@@ -5,7 +5,7 @@
  * sonido Game Boy 8-bit y seguimiento en tiempo real para docentes (partidas_poke_sql).
  */
 
-import { initTaskPage } from './auth.js';
+import { initTaskPage, getGameBackUrl } from './auth.js';
 import { getUserAvatarUrl } from '../../js/avatar-utils.js';
 import { TABLE_METADATA, POKE_SPRITE_URL, POKE_ARTWORK_URL } from '../../pokesql/js/database.js';
 import { ACTS, CONTACTS, KANTO_BADGES, MISSIONS } from '../../pokesql/js/missions.js';
@@ -859,9 +859,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let claseNombre = params.get('cName') || '';
     const isStaff = ['docente', 'admin'].includes(userDoc.rol);
 
-    const backUrl = claseId
-      ? `juegos.html?claseId=${encodeURIComponent(claseId)}${claseNombre ? `&cName=${encodeURIComponent(claseNombre)}` : ''}`
-      : 'clases.html';
+    let backUrl = getGameBackUrl(userDoc, claseId, claseNombre);
     document.getElementById('btn-volver-clase').addEventListener('click', () => { window.location.href = backUrl; });
     const disBack = document.getElementById('btn-disabled-back');
     if (disBack) disBack.href = backUrl;
@@ -871,7 +869,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       const snap = await fb.getDoc(fb.doc(db, 'clases', claseId));
       if (snap.exists()) {
         const cData = snap.data();
-        if (!claseNombre && cData.nombre) claseNombre = cData.nombre;
+        if (!claseNombre && cData.nombre) {
+          claseNombre = cData.nombre;
+          backUrl = getGameBackUrl(userDoc, claseId, claseNombre);
+          if (disBack) disBack.href = backUrl;
+        }
         gameEnabled = Boolean(cData.juegosActivos?.poke_sql);
       }
     }

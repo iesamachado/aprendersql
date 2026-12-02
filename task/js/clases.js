@@ -1,4 +1,4 @@
-import { initTaskPage } from './auth.js';
+import { initTaskPage, isStaffRole } from './auth.js';
 import { initDiceBear, getUserAvatarImgHtml } from '../../js/avatar-utils.js';
 
 const { user, userDoc, db, fb } = await initTaskPage();
@@ -8,6 +8,21 @@ loadClases();
 async function loadClases() {
   const container = document.getElementById('clases-container');
   const noClassAlert = document.getElementById('no-class-alert');
+
+  if (isStaffRole(userDoc)) {
+    const staffBanner = document.createElement('div');
+    staffBanner.className = 'alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4';
+    staffBanner.innerHTML = `
+      <div>
+        <i class="fas fa-chalkboard-teacher me-2"></i>
+        <strong>Estás en la vista de alumnos.</strong> Puedes volver en cualquier momento a tu panel de gestión docente.
+      </div>
+      <a href="../admin/dashboard.html" class="btn btn-sm btn-primary fw-bold">
+        <i class="fas fa-arrow-left me-1"></i>Ir al Panel Docente
+      </a>
+    `;
+    noClassAlert?.parentElement?.insertBefore(staffBanner, noClassAlert);
+  }
   
   if (!userDoc.claseId) {
     container.innerHTML = '';

@@ -5,7 +5,7 @@
  * curva de XP logarítmica decreciente, medallas y persistencia en Firestore.
  */
 
-import { initTaskPage } from './auth.js';
+import { initTaskPage, getGameBackUrl } from './auth.js';
 import { QF_BOSSES, buildPixelStreetFighterStageSvg } from './query-fighter-data.js?v=4';
 import {
   initDiceBear,
@@ -125,9 +125,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     claseNombre = params.get('cName') || '';
     const isStaff = ['docente', 'admin'].includes(userDoc.rol);
 
-    const backUrl = claseId
-      ? `juegos.html?claseId=${encodeURIComponent(claseId)}${claseNombre ? `&cName=${encodeURIComponent(claseNombre)}` : ''}`
-      : 'clases.html';
+    let backUrl = getGameBackUrl(userDoc, claseId, claseNombre);
     document.getElementById('btn-volver-clase').addEventListener('click', () => {
       stopTimer();
       window.location.href = backUrl;
@@ -141,7 +139,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       const snap = await fb.getDoc(fb.doc(db, 'clases', claseId));
       if (snap.exists()) {
         claseData = snap.data();
-        if (!claseNombre && claseData.nombre) claseNombre = claseData.nombre;
+        if (!claseNombre && claseData.nombre) {
+          claseNombre = claseData.nombre;
+          backUrl = getGameBackUrl(userDoc, claseId, claseNombre);
+          if (disBack) disBack.href = backUrl;
+        }
         gameEnabled = Boolean(claseData.juegosActivos?.query_fighter);
       }
     }

@@ -52,6 +52,7 @@ export async function initTaskPage() {
 
         // Renderizar navbar, personalizador de avatar, acceso a Mi Gremio y acceso superior a Juegos SQL
         renderNavbar(user, userDoc);
+        setupRoleAwareNavbar(userDoc);
         setupAvatarCustomizer(fb, user, userDoc);
         setupNavbarGremioLink(userDoc);
         setupNavbarJuegosLink(fb, userDoc);
@@ -226,6 +227,105 @@ async function setupNavbarJuegosLink(fb, userDoc) {
       else menu.appendChild(li);
     }
   } catch (e) {}
+}
+
+/**
+ * Helpers compartidos de navegación por rol (evitan mandar a docentes al dashboard de alumnos
+ * o dejar a alumnos encerrados en bucles de history.back()).
+ */
+export function isStaffRole(userDoc) {
+  return ['admin', 'docente'].includes(userDoc?.rol);
+}
+
+export function getHomeUrl(userDoc) {
+  return isStaffRole(userDoc) ? '../admin/dashboard.html' : 'clases.html';
+}
+
+export function getClassUrl(userDoc, claseId, claseNombre = '') {
+  if (isStaffRole(userDoc)) {
+    return claseId
+      ? `../admin/clase.html?id=${encodeURIComponent(claseId)}`
+      : '../admin/dashboard.html';
+  }
+  if (claseId) {
+    return `tandas.html?claseId=${encodeURIComponent(claseId)}${claseNombre ? `&cName=${encodeURIComponent(claseNombre)}` : ''}`;
+  }
+  return 'clases.html';
+}
+
+export function getGameBackUrl(userDoc, claseId, claseNombre = '') {
+  const params = new URLSearchParams(window.location.search);
+  const from = params.get('from') || '';
+  let cameFromJuegos = from === 'juegos';
+  if (!from && document.referrer) {
+    try {
+      const refUrl = new URL(document.referrer);
+      if (refUrl.origin === window.location.origin && refUrl.pathname.includes('juegos.html')) {
+        cameFromJuegos = true;
+      }
+    } catch (_) {}
+  }
+
+  if (isStaffRole(userDoc)) {
+    if (cameFromJuegos && claseId) {
+      return `juegos.html?claseId=${encodeURIComponent(claseId)}${claseNombre ? `&cName=${encodeURIComponent(claseNombre)}` : ''}`;
+    }
+    return getClassUrl(userDoc, claseId, claseNombre);
+  }
+
+  if (claseId) {
+    return `juegos.html?claseId=${encodeURIComponent(claseId)}${claseNombre ? `&cName=${encodeURIComponent(claseNombre)}` : ''}`;
+  }
+  return 'clases.html';
+}
+
+export function resolveSafeBackUrl(fallbackUrl, { avoidPages = [] } = {}) {
+  if (document.referrer) {
+    try {
+      const refUrl = new URL(document.referrer);
+      const currentPath = window.location.pathname;
+      const isSameOrigin = refUrl.origin === window.location.origin;
+      const isSamePage = refUrl.pathname === currentPath;
+      const isAvoided = avoidPages.some(p => refUrl.pathname.endsWith('/' + p) || refUrl.pathname.endsWith(p));
+      if (isSameOrigin && !isSamePage && !isAvoided) {
+        return refUrl.href;
+      }
+    } catch (_) {}
+  }
+  return fallbackUrl;
+}
+
+/**
+ * Adapta los enlaces fijos del desplegable de usuario cuando entra un docente/admin
+ * para que nunca acaben en task/clases.html (dashboard de alumnos).
+ */
+function setupRoleAwareNavbar(userDoc) {
+  if (!isStaffRole(userDoc)) return;
+  const menu = document.querySelector('.user-profile .dropdown-menu');
+  if (!menu) return;
+
+  const params = new URLSearchParams(window.location.search);
+  const claseId = params.get('claseId');
+
+  // Reemplazar enlaces a clases.html por Panel Docente (y evitar duplicados)
+  let replacedFirst = false;
+  menu.querySelectorAll('a.dropdown-item[href="clases.html"]').forEach(a => {
+    if (!replacedFirst) {
+      a.href = '../admin/dashboard.html';
+      a.innerHTML = '<i class="fas fa-chalkboard-teacher me-2 text-warning"></i>Panel Docente';
+      replacedFirst = true;
+    } else {
+      a.parentElement?.remove();
+    }
+  });
+
+  if (claseId && !menu.querySelector('[data-admin-clase-item]')) {
+    const li = document.createElement('li');
+    li.innerHTML = `<a class="dropdown-item" href="../admin/clase.html?id=${encodeURIComponent(claseId)}" data-admin-clase-item><i class="fas fa-arrow-left me-2 text-info"></i>Volver a la Clase (Docente)</a>`;
+    const firstItem = menu.firstChild;
+    if (firstItem) menu.insertBefore(li, firstItem);
+    else menu.appendChild(li);
+  }
 }
 
 /**

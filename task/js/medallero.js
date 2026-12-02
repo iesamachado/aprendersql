@@ -1,4 +1,4 @@
-import { initTaskPage } from './auth.js';
+import { initTaskPage, isStaffRole, getHomeUrl, getClassUrl, resolveSafeBackUrl } from './auth.js';
 import { initDiceBear, getAvatarHtmlFromConfig, resolveUserAvatarConfig, getUserAvatarImgHtml } from '../../js/avatar-utils.js';
 import { LIGAS_CONFIG, GREMIOS_CONFIG, getLigaForPoints } from '../../js/gamification-config.js';
 
@@ -8,6 +8,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const authData = await initTaskPage();
   if (!authData) return;
   ({ user, userDoc, db, fb } = authData);
+
+  setupMedalleroBackNavigation();
 
   await initDiceBear();
   renderSelfProfileCard();
@@ -20,6 +22,43 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderGremioPodium();
   });
 });
+
+function setupMedalleroBackNavigation() {
+  const params = new URLSearchParams(window.location.search);
+  const claseId = params.get('claseId') || userDoc?.claseId || null;
+  const isStaff = isStaffRole(userDoc);
+
+  // Nunca volver a gremio.html ni gamificacion.html ni medallero.html para evitar bucles infinitos
+  const fallbackUrl = isStaff
+    ? getClassUrl(userDoc, params.get('claseId') || null)
+    : (claseId ? `tandas.html?claseId=${encodeURIComponent(claseId)}` : 'clases.html');
+
+  const safeBackUrl = isStaff
+    ? fallbackUrl
+    : resolveSafeBackUrl(fallbackUrl, { avoidPages: ['gremio.html', 'medallero.html', 'gamificacion.html', 'index.html'] });
+
+  const btnBack = document.getElementById('btn-volver-medallero');
+  if (btnBack) {
+    if (isStaff) {
+      btnBack.innerHTML = `<i class="fas fa-arrow-left me-2"></i>${params.get('claseId') ? 'Volver a la Clase (Docente)' : 'Volver al Panel Docente'}`;
+    }
+    btnBack.addEventListener('click', () => {
+      window.location.href = safeBackUrl;
+    });
+  }
+
+  const brandEl = document.getElementById('btn-medallero-brand');
+  if (brandEl) {
+    brandEl.addEventListener('click', () => {
+      window.location.href = getHomeUrl(userDoc);
+    });
+  }
+
+  const gamifLink = document.getElementById('btn-link-medallero-gamificacion');
+  if (gamifLink && params.get('claseId')) {
+    gamifLink.href = `../gamificacion.html?from=medallero&claseId=${encodeURIComponent(params.get('claseId'))}`;
+  }
+}
 
 function renderSelfProfileCard() {
   const avatarSlot = document.getElementById('medallero-self-avatar');

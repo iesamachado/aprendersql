@@ -1,4 +1,4 @@
-import { initTaskPage, showToast } from './auth.js';
+import { initTaskPage, showToast, isStaffRole, getHomeUrl, getClassUrl } from './auth.js';
 import { evaluarLogros } from './medal-logic.js';
 import { LIGAS_CONFIG, getLigaForPoints } from '../../js/gamification-config.js';
 import { 
@@ -91,14 +91,24 @@ async function initEditorPage() {
     currentTanda = 'Test Docente - ' + (tandaName || 'Tanda');
     titleBadge.textContent = currentTanda;
     
-    document.getElementById('btn-volver-tandas').onclick = () => window.close();
+    const closeOrAdminUrl = claseId
+      ? `../admin/clase.html?id=${encodeURIComponent(claseId)}`
+      : '../admin/dashboard.html';
+    document.getElementById('btn-volver-tandas').onclick = () => {
+      window.close();
+      window.location.href = closeOrAdminUrl;
+    };
     
     modoBadge.textContent = currentModo === 'examen' ? 'TEST (EXAMEN)' : 'TEST (PRÁCTICA)';
     modoBadge.className = currentModo === 'examen' ? 'badge bg-danger text-white' : 'badge bg-warning text-dark';
     
     if (currentModo === 'examen') {
       document.getElementById('btn-submit-tanda').style.display = 'block';
-      document.getElementById('btn-submit-tanda').onclick = () => { alert('En un examen real, aquí se entregarían las respuestas.'); window.close(); };
+      document.getElementById('btn-submit-tanda').onclick = () => {
+        alert('En un examen real, aquí se entregarían las respuestas.');
+        window.close();
+        window.location.href = closeOrAdminUrl;
+      };
       document.getElementById('btn-hint').style.display = 'none';
     }
     
@@ -114,8 +124,8 @@ async function initEditorPage() {
     return;
   }
   
-  if (!claseId) { window.location.href = 'clases.html'; return; }
-  if (!tandaId && !bloqueId) { window.location.href = `tandas.html?claseId=${claseId}`; return; }
+  if (!claseId) { window.location.href = getHomeUrl(userDoc); return; }
+  if (!tandaId && !bloqueId) { window.location.href = getClassUrl(userDoc, claseId); return; }
 
   // Cargar clase
   try {
@@ -128,11 +138,14 @@ async function initEditorPage() {
       throw new Error('No estás en esta clase');
     }
   } catch(e) {
-    alert(e.message); window.location.href = 'clases.html'; return;
+    alert(e.message); window.location.href = getHomeUrl(userDoc); return;
   }
 
   // Setup UI general
-  document.getElementById('btn-volver-tandas').onclick = () => window.location.href = `tandas.html?claseId=${claseId}`;
+  const volverUrl = (isStaffRole(userDoc) && params.get('from') === 'admin')
+    ? `../admin/clase.html?id=${encodeURIComponent(claseId)}`
+    : `tandas.html?claseId=${encodeURIComponent(claseId)}`;
+  document.getElementById('btn-volver-tandas').onclick = () => window.location.href = volverUrl;
   modoBadge.textContent = currentModo.toUpperCase();
   modoBadge.className = `badge ${currentModo === 'examen' ? 'bg-danger' : 'bg-success'}`;
   

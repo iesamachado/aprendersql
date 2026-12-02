@@ -2310,15 +2310,17 @@ function renderJuegosTab(clase) {
   });
 
   const pWiw = document.getElementById('btn-preview-whoiswho');
-  if (pWiw) pWiw.href = `../task/whoiswho.html?claseId=${cId}&cName=${cName}&nivel=1`;
+  if (pWiw) pWiw.href = `../task/whoiswho.html?claseId=${cId}&cName=${cName}&nivel=1&from=admin`;
   const pArc = document.getElementById('btn-preview-sql-arcade');
-  if (pArc) pArc.href = `../task/sql-arcade.html?claseId=${cId}&cName=${cName}`;
+  if (pArc) pArc.href = `../task/sql-arcade.html?claseId=${cId}&cName=${cName}&from=admin`;
   const pQf = document.getElementById('btn-preview-query-fighter');
-  if (pQf) pQf.href = `../task/query-fighter.html?claseId=${cId}&cName=${cName}`;
+  if (pQf) pQf.href = `../task/query-fighter.html?claseId=${cId}&cName=${cName}&from=admin`;
   const pGta = document.getElementById('btn-preview-gtasql');
-  if (pGta) pGta.href = `../task/gtasql.html?claseId=${cId}&cName=${cName}`;
+  if (pGta) pGta.href = `../task/gtasql.html?claseId=${cId}&cName=${cName}&from=admin`;
   const pPoke = document.getElementById('btn-preview-pokesql');
-  if (pPoke) pPoke.href = `../task/pokesql.html?claseId=${cId}&cName=${cName}`;
+  if (pPoke) pPoke.href = `../task/pokesql.html?claseId=${cId}&cName=${cName}&from=admin`;
+  const gamifLink = document.getElementById('btn-link-admin-gamificacion');
+  if (gamifLink) gamifLink.href = `../gamificacion.html?from=admin&claseId=${cId}`;
 
   window._reloadAllJuegosStats();
 }

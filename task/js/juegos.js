@@ -3,24 +3,29 @@
  * Página dedicada a los Juegos SQL habilitados en la clase del alumno.
  */
 
-import { initTaskPage } from './auth.js';
+import { initTaskPage, isStaffRole, getClassUrl, getHomeUrl } from './auth.js';
 
 const { user, userDoc, db, fb } = await initTaskPage();
 
 const params = new URLSearchParams(window.location.search);
 let claseId = params.get('claseId') || userDoc.claseId || null;
 let claseNombre = params.get('cName') || '';
-const isStaff = ['docente', 'admin'].includes(userDoc.rol);
+const isStaff = isStaffRole(userDoc);
 
 const backToClass = () => {
-  if (claseId) {
-    window.location.href = `tandas.html?claseId=${encodeURIComponent(claseId)}${claseNombre ? `&cName=${encodeURIComponent(claseNombre)}` : ''}`;
-  } else {
-    window.location.href = 'clases.html';
-  }
+  window.location.href = getClassUrl(userDoc, claseId, claseNombre);
 };
 
 document.getElementById('btn-volver-temario')?.addEventListener('click', backToClass);
+
+// Ajustar enlace inicial del botón "Volver" según rol
+const initBackLink = document.getElementById('btn-volver-temario-link');
+if (initBackLink) {
+  initBackLink.href = getClassUrl(userDoc, claseId, claseNombre);
+  if (isStaff) {
+    initBackLink.innerHTML = '<i class="fas fa-arrow-left me-1"></i>Volver a la Clase (Docente)';
+  }
+}
 
 async function loadJuegosHub() {
   const container = document.getElementById('juegos-container');
@@ -31,8 +36,8 @@ async function loadJuegosHub() {
         <div class="empty-state">
           <div class="icon">🎮</div>
           <h3>Sin clase asignada</h3>
-          <p>Tu docente debe añadirte a una clase para acceder a los juegos SQL.</p>
-          <a href="clases.html" class="btn btn-primary mt-2">Ir a Mis Clases</a>
+          <p>${isStaff ? 'Selecciona una clase desde tu panel docente para gestionar o probar los juegos SQL.' : 'Tu docente debe añadirte a una clase para acceder a los juegos SQL.'}</p>
+          <a href="${getHomeUrl(userDoc)}" class="btn btn-primary mt-2">${isStaff ? 'Ir al Panel Docente' : 'Ir a Mis Clases'}</a>
         </div>
       </div>
     `;
@@ -53,7 +58,14 @@ async function loadJuegosHub() {
     document.getElementById('juegos-header-class').textContent = `Juegos habilitados en ${claseNombre || 'tu clase'}`;
     const backLink = document.getElementById('btn-volver-temario-link');
     if (backLink) {
-      backLink.href = `tandas.html?claseId=${encodeURIComponent(claseId)}&cName=${encodeURIComponent(claseNombre)}`;
+      backLink.href = getClassUrl(userDoc, claseId, claseNombre);
+      if (isStaff) {
+        backLink.innerHTML = '<i class="fas fa-arrow-left me-1"></i>Volver a la Clase (Docente)';
+      }
+    }
+    const gamifLink = document.getElementById('btn-link-gamificacion');
+    if (gamifLink) {
+      gamifLink.href = `../gamificacion.html?from=juegos&claseId=${encodeURIComponent(claseId)}&cName=${encodeURIComponent(claseNombre)}`;
     }
 
     const activos = clase.juegosActivos || {};
@@ -79,7 +91,7 @@ async function loadJuegosHub() {
         icon: 'fa-user-secret',
         accent: 'info',
         borderColor: '#0dcaf0',
-        url: `whoiswho.html?claseId=${encodedId}&cName=${encodedName}&nivel=1`,
+        url: `whoiswho.html?claseId=${encodedId}&cName=${encodedName}&nivel=1&from=juegos`,
         pills: [
           `<span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25"><i class="fas fa-trophy me-1"></i>Ganadas: ${Number(wiwStats.ganadas || 0)}</span>`,
           `<span class="badge bg-secondary bg-opacity-25 text-secondary border border-secondary border-opacity-25"><i class="fas fa-bullseye me-1"></i>Mejor: ${wiwStats.mejorConsultas ? `${wiwStats.mejorConsultas} consultas` : 'Sin récord'}</span>`
@@ -95,7 +107,7 @@ async function loadJuegosHub() {
         icon: 'fa-gamepad',
         accent: 'primary',
         borderColor: '#4f8ef7',
-        url: `sql-arcade.html?claseId=${encodedId}&cName=${encodedName}`,
+        url: `sql-arcade.html?claseId=${encodedId}&cName=${encodedName}&from=juegos`,
         pills: [
           `<span class="badge bg-primary bg-opacity-25 text-info border border-primary border-opacity-25"><i class="fas fa-flag-checkered me-1"></i>Niveles: ${Object.keys(arcStats.niveles || {}).length}/12</span>`,
           `<span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25"><i class="fas fa-star me-1"></i>Récord: ${Number(arcStats.hiScore || 0)}</span>`
@@ -111,7 +123,7 @@ async function loadJuegosHub() {
         icon: 'fa-bolt',
         accent: 'danger',
         borderColor: '#ef4444',
-        url: `query-fighter.html?claseId=${encodedId}&cName=${encodedName}`,
+        url: `query-fighter.html?claseId=${encodedId}&cName=${encodedName}&from=juegos`,
         pills: [
           `<span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25"><i class="fas fa-crown me-1"></i>Jefes: ${Object.keys(qfStats.jefes || {}).length}/6</span>`,
           `<span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25"><i class="fas fa-fist-raised me-1"></i>K.O.s: ${Number(qfStats.victorias || 0)}</span>`
@@ -127,7 +139,7 @@ async function loadJuegosHub() {
         icon: 'fa-map-marked-alt',
         accent: 'warning',
         borderColor: '#f1c40f',
-        url: `gtasql.html?claseId=${encodedId}&cName=${encodedName}`,
+        url: `gtasql.html?claseId=${encodedId}&cName=${encodedName}&from=juegos`,
         pills: [
           `<span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25"><i class="fas fa-flag-checkered me-1"></i>Misiones: ${gtaDoneCount}/30</span>`,
           `<span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25"><i class="fas fa-bolt me-1"></i>XP: ${Number(gtaStats.xpTotal || 0)}/180</span>`
@@ -143,7 +155,7 @@ async function loadJuegosHub() {
         icon: 'fa-dragon',
         accent: 'danger',
         borderColor: '#dc0a2d',
-        url: `pokesql.html?claseId=${encodedId}&cName=${encodedName}`,
+        url: `pokesql.html?claseId=${encodedId}&cName=${encodedName}&from=juegos`,
         pills: [
           `<span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25"><i class="fas fa-flag-checkered me-1"></i>Misiones: ${pokeDoneCount}/30</span>`,
           `<span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25"><i class="fas fa-bolt me-1"></i>XP: ${Number(pokeStats.xpTotal || 0)}/180</span>`
@@ -160,8 +172,8 @@ async function loadJuegosHub() {
             <div class="icon">🔒</div>
             <h3>No hay juegos habilitados todavía</h3>
             <p>Tu docente aún no ha activado ningún juego SQL para esta clase.</p>
-            <a href="tandas.html?claseId=${encodedId}&cName=${encodedName}" class="btn btn-outline-primary mt-2">
-              <i class="fas fa-arrow-left me-1"></i>Volver al Temario
+            <a href="${getClassUrl(userDoc, claseId, claseNombre)}" class="btn btn-outline-primary mt-2">
+              <i class="fas fa-arrow-left me-1"></i>${isStaff ? 'Volver a la Clase' : 'Volver al Temario'}
             </a>
           </div>
         </div>

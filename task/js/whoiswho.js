@@ -5,7 +5,7 @@
  * renderiza rostros con DiceBear v9 y persiste partidas/logros en Firestore.
  */
 
-import { initTaskPage, showToast } from './auth.js';
+import { initTaskPage, showToast, getGameBackUrl } from './auth.js';
 import { registerCustomFunctions, adaptSqlScriptForSqlite, adaptSqlForSqlite } from '../../js/sql-engine-utils.js';
 import { initFaceEngine, getCharacterAvatarHtml } from './whoiswho-faces.js';
 
@@ -90,10 +90,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     claseNombre = params.get('cName') || '';
     const isStaff = ['docente', 'admin'].includes(userDoc.rol);
 
-    // Configurar enlace de vuelta al apartado Juegos SQL
-    const backUrl = claseId
-      ? `juegos.html?claseId=${encodeURIComponent(claseId)}${claseNombre ? `&cName=${encodeURIComponent(claseNombre)}` : ''}`
-      : 'clases.html';
+    // Configurar enlace de vuelta (docente vuelve a su clase admin salvo si vino de juegos.html)
+    let backUrl = getGameBackUrl(userDoc, claseId, claseNombre);
     document.getElementById('btn-volver-clase').addEventListener('click', () => {
       window.location.href = backUrl;
     });
@@ -106,7 +104,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       const claseSnap = await fb.getDoc(fb.doc(db, 'clases', claseId));
       if (claseSnap.exists()) {
         const claseData = claseSnap.data();
-        if (!claseNombre && claseData.nombre) claseNombre = claseData.nombre;
+        if (!claseNombre && claseData.nombre) {
+          claseNombre = claseData.nombre;
+          backUrl = getGameBackUrl(userDoc, claseId, claseNombre);
+          if (disabledBack) disabledBack.href = backUrl;
+        }
         gameEnabled = Boolean(claseData.juegosActivos?.whoiswho_n1);
       }
     }

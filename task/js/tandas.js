@@ -1,4 +1,4 @@
-import { initTaskPage, showToast } from './auth.js';
+import { initTaskPage, showToast, isStaffRole, getHomeUrl, getClassUrl } from './auth.js';
 import { query, where, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const { user, userDoc, db, fb } = await initTaskPage();
@@ -11,8 +11,13 @@ const urlParams = new URLSearchParams(window.location.search);
 const claseId = urlParams.get('claseId');
 const claseNombre = urlParams.get('cName') || 'Clase';
 
-if (!claseId) window.location.href = 'clases.html';
+if (!claseId) window.location.href = getHomeUrl(userDoc);
 document.getElementById('tanda-clase-nombre').textContent = claseNombre;
+document.getElementById('btn-tandas-volver')?.addEventListener('click', () => {
+  window.location.href = isStaffRole(userDoc)
+    ? getClassUrl(userDoc, claseId, claseNombre)
+    : 'clases.html';
+});
 
 async function fetchUserSubmittedExams() {
   window.userSubmittedExams.clear();
