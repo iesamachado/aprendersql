@@ -8,10 +8,11 @@ import {
   compareResults,
   compareAlter,
   hasSqlSyntaxTypos,
+  validateMariaDbSyntax,
   isDCLQuery,
   validateDCL,
   DCL_CMD_LABELS
-} from '../../js/sql-engine-utils.js?v=8';
+} from '../../js/sql-engine-utils.js?v=10';
 
 
 let user, userDoc, db, fb;
@@ -894,20 +895,28 @@ async function runQuery() {
     let resAlumno = [];
     const adaptedQuery = adaptSqlForSqlite(query);
     if (isDDL || isDML) {
+      // Validación estricta de sintaxis MariaDB antes de ejecutar en SQLite
+      const mariaCheck = validateMariaDbSyntax(query);
+      if (!mariaCheck.valid) {
+        window._lastSqlError = true;
+        throw new Error(mariaCheck.error);
+      }
+
       try {
         sqlDb.exec(adaptedQuery);
         resAlumno = [{ columns: ['Resultado'], values: [['Comando ejecutado correctamente']] }];
       } catch (err) {
-        if (/^\s*ALTER\s+TABLE\s+\w+\s+(MODIFY|CHANGE|ALTER\s+COLUMN|RENAME\s+COLUMN|ADD\s+(CONSTRAINT|CHECK|FOREIGN\s+KEY|PRIMARY\s+KEY|UNIQUE)|DROP\s+(PRIMARY\s+KEY|FOREIGN\s+KEY|CONSTRAINT|INDEX)|ADD\s+.*,)/i.test(query) || (err.message && err.message.includes('in foreign key definition'))) {
-          // Validar semánticamente contra la solución oficial o sus variaciones
+        const isAlterStmt = /^\s*ALTER\s+TABLE\b/i.test(query);
+        if (isAlterStmt || (err.message && err.message.includes('in foreign key definition'))) {
+          // Validar semánticamente contra la solución oficial o sus variaciones (MariaDB)
           const solutions = [ex.query_solucion, ...(ex.variaciones || []).map(v => v.query_solucion)].filter(Boolean);
-          const isAlterValid = solutions.some(sol => compareAlter(query, sol));
+          const isAlterValid = solutions.some(sol => compareAlter(query, sol, { enunciado: ex.enunciado }));
           if (isAlterValid) {
             resAlumno = [{ columns: ['Resultado', 'Aviso'], values: [['Comando aceptado', 'El comando es válido en MariaDB/MySQL, pero no se modificará la tabla por limitación del motor de SQLite en el navegador.']] }];
             showToast('⚠️', 'Comando correcto. No se modifica la BD por limitación del motor.', 'warning');
           } else {
             window._lastSqlError = true;
-            throw new Error(err.message || 'Error de sintaxis o parámetros incorrectos en la sentencia ALTER TABLE');
+            throw new Error('La sintaxis MariaDB del ALTER TABLE no coincide con los parámetros pedidos en el enunciado (revisa tabla, columna, tipo de dato, NOT NULL, DEFAULT o restricción).');
           }
         } else {
           window._lastSqlError = true;
@@ -937,7 +946,7 @@ async function runQuery() {
       } catch(e) { console.error('Error en solución oficial:', e); }
     }
 
-    const isCorrect = compareResults(resAlumno, resSolucion, isDML, isDDL, sqlDb, ex.query_solucion, query, baseDbBytes);
+    const isCorrect = compareResults(resAlumno, resSolucion, isDML, isDDL, sqlDb, ex.query_solucion, query, baseDbBytes, { enunciado: ex.enunciado });
     
     if (currentModo === 'practica') {
       if (isCorrect) {

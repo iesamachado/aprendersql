@@ -6,7 +6,7 @@
  */
 
 import { initTaskPage } from './auth.js';
-import { QF_BOSSES, buildPixelStreetFighterStageSvg } from './query-fighter-data.js';
+import { QF_BOSSES, buildPixelStreetFighterStageSvg } from './query-fighter-data.js?v=4';
 import {
   initDiceBear,
   getFirstName,
@@ -211,12 +211,15 @@ function showRosterView() {
     const rankBadge = rec
       ? `<span class="qf-rank-pill ${rec.rango === 'S' ? 'bg-warning text-dark' : 'bg-success text-white'}">RANGO ${rec.rango}</span>`
       : `<span class="qf-rank-pill bg-secondary text-white">PENDIENTE</span>`;
+    const portraitHtml = boss.portrait
+      ? `<img src="${boss.portrait}" alt="${escapeHtml(boss.name)}" class="qf-boss-portrait-img" loading="lazy">`
+      : escapeHtml(boss.icon || '👾');
     return `
       <div class="col-12 col-md-6 col-lg-4">
         <div class="qf-boss-card" style="--boss-color:${boss.color};" data-boss-id="${boss.id}">
           <div>
             <div class="d-flex justify-content-between align-items-start mb-3">
-              <div class="qf-boss-avatar-badge" style="--boss-color:${boss.color};">${boss.icon}</div>
+              <div class="qf-boss-avatar-badge" style="--boss-color:${boss.color};">${portraitHtml}</div>
               ${rankBadge}
             </div>
             <div class="small text-secondary fw-semibold mb-1">JEFE #${i + 1}</div>
@@ -416,6 +419,8 @@ function loadRound(idx) {
   if (activeBoss.isClassmate && activeBoss.classmateObj) {
     const rivalCfg = resolveUserAvatarConfig(activeBoss.classmateObj);
     bossSpriteEl.innerHTML = getAvatarHtmlFromConfig(rivalCfg, activeBoss.classmateObj.uid, 'w-100 h-100', activeBoss.name);
+  } else if (activeBoss.portrait) {
+    bossSpriteEl.innerHTML = `<img src="${activeBoss.portrait}" alt="${escapeHtml(activeBoss.name)}" class="qf-boss-portrait-img">`;
   } else {
     bossSpriteEl.textContent = activeBoss.icon;
   }

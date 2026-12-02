@@ -4058,17 +4058,17 @@ const EJERCICIOS = [
     "titulo": "Restricción Objetos",
     "enunciado": "Añade una restricción UNIQUE a <code>nombre_objeto</code> en <b>Objetos</b>.",
     "bd": "mmorpg",
-    "query_solucion": "ALTER TABLE Objetos ADD CONSTRAINT UNIQUE (nombre_objeto);",
+    "query_solucion": "ALTER TABLE Objetos ADD CONSTRAINT uq_nombre_objeto UNIQUE (nombre_objeto);",
     "puntos": 15,
-    "pista": "Revisa la sintaxis de ALTER TABLE CONSTRAINT",
+    "pista": "Usa ALTER TABLE ... ADD CONSTRAINT nombre_restriccion UNIQUE (columna).",
     "variaciones": [
       {
         "enunciado": "Añade una restricción UNIQUE a <code>nickname</code> en <b>Jugadores</b>.",
-        "query_solucion": "ALTER TABLE Jugadores ADD CONSTRAINT UNIQUE (nickname);"
+        "query_solucion": "ALTER TABLE Jugadores ADD CONSTRAINT uq_nickname UNIQUE (nickname);"
       },
       {
         "enunciado": "Añade una restricción UNIQUE a <code>nombre</code> en <b>Gremios</b>.",
-        "query_solucion": "ALTER TABLE Gremios ADD CONSTRAINT UNIQUE (nombre);"
+        "query_solucion": "ALTER TABLE Gremios ADD CONSTRAINT uq_nombre_gremio UNIQUE (nombre);"
       }
     ]
   },
@@ -5378,17 +5378,17 @@ const EJERCICIOS = [
     "titulo": "Restricción Niveles",
     "enunciado": "Añade una restricción UNIQUE a <code>numero_planta</code> en <b>Niveles</b>.",
     "bd": "dungeon",
-    "query_solucion": "ALTER TABLE Niveles ADD CONSTRAINT UNIQUE (numero_planta);",
+    "query_solucion": "ALTER TABLE Niveles ADD CONSTRAINT uq_numero_planta UNIQUE (numero_planta);",
     "puntos": 15,
-    "pista": "Revisa la sintaxis de ALTER TABLE CONSTRAINT",
+    "pista": "Usa ALTER TABLE ... ADD CONSTRAINT nombre_restriccion UNIQUE (columna).",
     "variaciones": [
       {
         "enunciado": "Añade una restricción UNIQUE a <code>nombre</code> en <b>Crawlers</b>.",
-        "query_solucion": "ALTER TABLE Crawlers ADD CONSTRAINT UNIQUE (nombre);"
+        "query_solucion": "ALTER TABLE Crawlers ADD CONSTRAINT uq_nombre_crawler UNIQUE (nombre);"
       },
       {
         "enunciado": "Añade una restricción UNIQUE a <code>nombre_raza</code> en <b>Patrocinadores</b>.",
-        "query_solucion": "ALTER TABLE Patrocinadores ADD CONSTRAINT UNIQUE (nombre_raza);"
+        "query_solucion": "ALTER TABLE Patrocinadores ADD CONSTRAINT uq_nombre_raza UNIQUE (nombre_raza);"
       }
     ]
   },
@@ -16048,17 +16048,17 @@ const EJERCICIOS = [
     "titulo": "Añadir restricción UNIQUE",
     "enunciado": "Añade una restricción UNIQUE a la columna <code>nombre</code> de la tabla <code>Personajes</code>.",
     "bd": "dnd",
-    "query_solucion": "ALTER TABLE Personajes ADD CONSTRAINT UNIQUE (nombre);",
+    "query_solucion": "ALTER TABLE Personajes ADD CONSTRAINT uq_nombre_personaje UNIQUE (nombre);",
     "puntos": 15,
-    "pista": "ADD CONSTRAINT UNIQUE.",
+    "pista": "Usa ALTER TABLE ... ADD CONSTRAINT nombre_restriccion UNIQUE (columna).",
     "variaciones": [
       {
         "enunciado": "Añade una restricción UNIQUE a la columna <code>nombre</code> de la tabla <code>Clases</code>.",
-        "query_solucion": "ALTER TABLE Clases ADD CONSTRAINT UNIQUE (nombre);"
+        "query_solucion": "ALTER TABLE Clases ADD CONSTRAINT uq_nombre_clase UNIQUE (nombre);"
       },
       {
         "enunciado": "Añade una restricción UNIQUE a la columna <code>nombre</code> de la tabla <code>Hechizos</code>.",
-        "query_solucion": "ALTER TABLE Hechizos ADD CONSTRAINT UNIQUE (nombre);"
+        "query_solucion": "ALTER TABLE Hechizos ADD CONSTRAINT uq_nombre_hechizo UNIQUE (nombre);"
       }
     ]
   },

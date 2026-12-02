@@ -338,7 +338,171 @@ function normalizeDefaultValue(val) {
  */
 export function hasSqlSyntaxTypos(sql) {
   if (!sql) return false;
-  return /\b(?:nou|no|non)\s+null\b/i.test(sql) || /\bnot\s+nul\b/i.test(sql) || /\bnot\s+null{2,}\b/i.test(sql);
+  return /\b(?:nou|no|non)\s+null\b/i.test(sql)
+    || /\bnot\s+nul\b/i.test(sql)
+    || /\bnot\s+null{2,}\b/i.test(sql)
+    || /\bvachar\b/i.test(sql)
+    || /\binterger\b/i.test(sql);
+}
+
+// Identificador SQL compatible con Unicode (ñ, tildes) y comillas/backticks
+const SQL_IDENT = '[`"\']?[\\w\\u00C0-\\u024F$]+[`"\']?';
+const SQL_IDENT_CAPTURE = '([`"\']?[\\w\\u00C0-\\u024F$]+[`"\']?)';
+const RESERVED_CONSTRAINT_KW = new Set(['CHECK', 'FOREIGN', 'PRIMARY', 'UNIQUE', 'INDEX', 'KEY', 'CONSTRAINT']);
+
+function cleanIdent(raw) {
+  return String(raw || '').replace(/[`"'\s]/g, '').toLowerCase();
+}
+
+function splitTopLevelCommas(str) {
+  const parts = [];
+  let depth = 0;
+  let inSingle = false;
+  let inDouble = false;
+  let cur = '';
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if (ch === "'" && !inDouble && str[i - 1] !== '\\') inSingle = !inSingle;
+    else if (ch === '"' && !inSingle && str[i - 1] !== '\\') inDouble = !inDouble;
+    else if (!inSingle && !inDouble) {
+      if (ch === '(') depth++;
+      else if (ch === ')') depth--;
+    }
+    if (ch === ',' && depth === 0 && !inSingle && !inDouble) {
+      parts.push(cur.trim());
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.trim()) parts.push(cur.trim());
+  return parts;
+}
+
+/**
+ * Extrae tipo de dato, NOT NULL y DEFAULT de una definición de columna MariaDB
+ * limpiando modificadores válidos opcionales (FIRST, AFTER col, UNSIGNED, AUTO_INCREMENT, COMMENT '...').
+ */
+function parseColumnSpec(typeRestRaw) {
+  const typeRest = String(typeRestRaw || '').trim();
+  const notNull = /\bNOT\s+NULL\b/i.test(typeRest);
+  let defaultVal = null;
+  const defM = typeRest.match(/\bDEFAULT\s+('([^']*)'|"([^"]*)"|([^\s,;]+))/i);
+  if (defM) {
+    defaultVal = (defM[2] !== undefined ? defM[2] : (defM[3] !== undefined ? defM[3] : defM[4])).toLowerCase();
+  }
+  const colType = typeRest
+    .replace(/\bNOT\s+NULL\b/gi, '')
+    .replace(/\bNULL\b/gi, '')
+    .replace(/\bDEFAULT\s+('([^']*)'|"([^"]*)"|([^\s,;]+))/gi, '')
+    .replace(/\bCOMMENT\s+('([^']*)'|"([^"]*)")/gi, '')
+    .replace(/\bAFTER\s+[`"']?[\w\u00C0-\u024F$]+[`"']?/gi, '')
+    .replace(/\b(FIRST|UNSIGNED|ZEROFILL|AUTO_INCREMENT|PRIMARY\s+KEY|UNIQUE(?:\s+KEY)?)\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return { colType, notNull, defaultVal };
+}
+
+/**
+ * Valida reglas estrictas de sintaxis DDL de MariaDB (antes de ejecutar o comparar en SQLite).
+ * Devuelve { valid: true } o { valid: false, error: '...' }.
+ */
+export function validateMariaDbSyntax(sql) {
+  if (!sql || !String(sql).trim()) return { valid: true };
+  const clean = String(sql).trim().replace(/;+$/, '').trim();
+
+  if (hasSqlSyntaxTypos(clean)) {
+    return {
+      valid: false,
+      error: 'Error de sintaxis MariaDB: posible errata en una palabra clave (revisa NOT NULL, VARCHAR, INTEGER).'
+    };
+  }
+
+  // Validación de CONSTRAINT sin nombre en CREATE TABLE o ALTER TABLE
+  if (/\bCONSTRAINT\s+(CHECK|FOREIGN\s+KEY|PRIMARY\s+KEY|UNIQUE(?:\s+KEY|\s+INDEX)?)\b/i.test(clean)) {
+    return {
+      valid: false,
+      error: 'Error de sintaxis MariaDB: después de CONSTRAINT es obligatorio especificar un nombre para la restricción (ej. ADD CONSTRAINT uq_nombre UNIQUE (columna)), o bien omitir la palabra CONSTRAINT.'
+    };
+  }
+
+  // Validación específica de acciones ALTER TABLE según sintaxis oficial de MariaDB
+  const alterMatch = clean.match(new RegExp(`^\\s*ALTER\\s+TABLE\\s+${SQL_IDENT_CAPTURE}\\s+(.+)$`, 'is'));
+  if (alterMatch) {
+    const actions = splitTopLevelCommas(alterMatch[2].trim());
+    for (const act of actions) {
+      const a = act.trim();
+      if (!a) {
+        return { valid: false, error: 'Error de sintaxis MariaDB: cláusula vacía tras coma en ALTER TABLE.' };
+      }
+
+      // 1. ADD CONSTRAINT sin tipo o sin nombre
+      if (/^ADD\s+CONSTRAINT\b/i.test(a)) {
+        const mNamed = a.match(new RegExp(`^ADD\\s+CONSTRAINT\\s+${SQL_IDENT_CAPTURE}\\s+(CHECK|FOREIGN\\s+KEY|PRIMARY\\s+KEY|UNIQUE(?:\\s+KEY|\\s+INDEX)?)\\b`, 'i'));
+        if (!mNamed) {
+          return {
+            valid: false,
+            error: 'Error de sintaxis MariaDB: ADD CONSTRAINT requiere un nombre de restricción seguido de PRIMARY KEY, FOREIGN KEY, UNIQUE o CHECK (ej. ADD CONSTRAINT fk_nombre FOREIGN KEY (...) REFERENCES ...).'
+          };
+        }
+        const rawName = cleanIdent(mNamed[1]).toUpperCase();
+        if (RESERVED_CONSTRAINT_KW.has(rawName)) {
+          return {
+            valid: false,
+            error: `Error de sintaxis MariaDB: "${mNamed[1]}" es una palabra reservada; debes indicar un nombre válido tras ADD CONSTRAINT.`
+          };
+        }
+      }
+
+      // 2. ALTER [COLUMN] en MariaDB SOLO permite SET DEFAULT o DROP DEFAULT (no cambiar tipo ni NOT NULL)
+      if (/^ALTER(?:\s+COLUMN)?\b/i.test(a)) {
+        const okMariaAlterCol = new RegExp(`^ALTER(?:\\s+COLUMN)?\\s+${SQL_IDENT}\\s+(SET\\s+DEFAULT\\s+.+|DROP\\s+DEFAULT)$`, 'i').test(a);
+        if (!okMariaAlterCol) {
+          return {
+            valid: false,
+            error: 'Error de sintaxis MariaDB: ALTER COLUMN en MariaDB solo permite SET DEFAULT <valor> o DROP DEFAULT. Para cambiar el tipo de dato o NOT NULL usa MODIFY COLUMN (ej. MODIFY COLUMN col VARCHAR(100) NOT NULL).'
+          };
+        }
+      }
+
+      // 3. MODIFY [COLUMN] en MariaDB exige tipo de dato (no acepta SET DEFAULT ni omitir tipo)
+      if (/^MODIFY(?:\s+COLUMN)?\b/i.test(a)) {
+        if (/^MODIFY(?:\s+COLUMN)?\s+[^\s]+\s+(SET\s+DEFAULT|DROP\s+DEFAULT)\b/i.test(a)) {
+          return {
+            valid: false,
+            error: 'Error de sintaxis MariaDB: MODIFY COLUMN no usa SET DEFAULT; escribe el tipo de dato seguido de DEFAULT (ej. MODIFY COLUMN nivel INT DEFAULT 5).'
+          };
+        }
+        const modM = a.match(new RegExp(`^MODIFY(?:\\s+COLUMN)?\\s+${SQL_IDENT_CAPTURE}\\s+(.+)$`, 'i'));
+        if (!modM) {
+          return {
+            valid: false,
+            error: 'Error de sintaxis MariaDB: MODIFY COLUMN requiere nombre de columna y tipo de dato (ej. MODIFY COLUMN col VARCHAR(100)).'
+          };
+        }
+        const spec = parseColumnSpec(modM[2]);
+        if (!spec.colType) {
+          return {
+            valid: false,
+            error: 'Error de sintaxis MariaDB: MODIFY COLUMN requiere especificar el tipo de dato de la columna (ej. INT, VARCHAR(100), DECIMAL(10,2)).'
+          };
+        }
+      }
+
+      // 4. CHANGE [COLUMN] exige nombre antiguo, nombre nuevo y tipo de dato
+      if (/^CHANGE(?:\s+COLUMN)?\b/i.test(a)) {
+        const chM = a.match(new RegExp(`^CHANGE(?:\\s+COLUMN)?\\s+${SQL_IDENT_CAPTURE}\\s+${SQL_IDENT_CAPTURE}\\s+(.+)$`, 'i'));
+        if (!chM || !parseColumnSpec(chM[3]).colType) {
+          return {
+            valid: false,
+            error: 'Error de sintaxis MariaDB: CHANGE COLUMN requiere nombre_antiguo, nombre_nuevo y tipo de dato (ej. CHANGE COLUMN viejo nuevo VARCHAR(100)).'
+          };
+        }
+      }
+    }
+  }
+
+  return { valid: true };
 }
 
 /**
@@ -348,34 +512,36 @@ function parseSingleAction(actionStr) {
   const rest = actionStr.trim();
   let match;
 
-  // 1. ADD CONSTRAINT / ADD CHECK / ADD FOREIGN KEY / ADD PRIMARY KEY / ADD UNIQUE
-  match = rest.match(/^ADD\s+CONSTRAINT\s+(CHECK|FOREIGN\s+KEY|PRIMARY\s+KEY|UNIQUE)\s*(.*)$/i);
+  // 1a. ADD CONSTRAINT nombre (CHECK | FOREIGN KEY | PRIMARY KEY | UNIQUE [KEY|INDEX]) ...
+  match = rest.match(new RegExp(`^ADD\\s+CONSTRAINT\\s+${SQL_IDENT_CAPTURE}\\s+(CHECK|FOREIGN\\s+KEY|PRIMARY\\s+KEY|UNIQUE(?:\\s+KEY|\\s+INDEX)?)\\s*(.*)$`, 'is'));
   if (match) {
-    const cType = match[1].toUpperCase().replace(/\s+/g, ' ');
-    const body = match[2].trim().toLowerCase().replace(/\s+/g, ' ');
-    return { kind: 'ADD_CONSTRAINT', cName: null, cType, body };
-  }
-
-  match = rest.match(/^ADD\s+CONSTRAINT\s+([`"'\w]+)\s+(CHECK|FOREIGN\s+KEY|PRIMARY\s+KEY|UNIQUE)\s*(.*)$/i);
-  if (match) {
-    const cName = match[1].replace(/[`"'\s]/g, '').toLowerCase();
-    const cType = match[2].toUpperCase().replace(/\s+/g, ' ');
+    const cName = cleanIdent(match[1]);
+    const cType = match[2].toUpperCase().replace(/\s+/g, ' ').replace(/^UNIQUE\s+(KEY|INDEX)$/, 'UNIQUE');
     const body = match[3].trim().toLowerCase().replace(/\s+/g, ' ');
-    return { kind: 'ADD_CONSTRAINT', cName, cType, body };
+    return { kind: 'ADD_CONSTRAINT', cName, cType, body, hasConstraintKw: true };
   }
 
-  match = rest.match(/^ADD\s+(CHECK|FOREIGN\s+KEY|PRIMARY\s+KEY|UNIQUE)\s*(.*)$/i);
+  // 1b. ADD CONSTRAINT sin nombre (se marca como inválido en MariaDB, pero se parsea si viene de una solución legacy)
+  match = rest.match(/^ADD\s+CONSTRAINT\s+(CHECK|FOREIGN\s+KEY|PRIMARY\s+KEY|UNIQUE(?:\s+KEY|\s+INDEX)?)\s*(.*)$/is);
   if (match) {
-    const cType = match[1].toUpperCase().replace(/\s+/g, ' ');
+    const cType = match[1].toUpperCase().replace(/\s+/g, ' ').replace(/^UNIQUE\s+(KEY|INDEX)$/, 'UNIQUE');
     const body = match[2].trim().toLowerCase().replace(/\s+/g, ' ');
-    return { kind: 'ADD_CONSTRAINT', cName: null, cType, body };
+    return { kind: 'ADD_CONSTRAINT', cName: null, cType, body, hasConstraintKw: true, missingConstraintName: true };
+  }
+
+  // 1c. ADD (CHECK | FOREIGN KEY | PRIMARY KEY | UNIQUE [KEY|INDEX]) ... (sin palabra CONSTRAINT -> válido en MariaDB)
+  match = rest.match(/^ADD\s+(CHECK|FOREIGN\s+KEY|PRIMARY\s+KEY|UNIQUE(?:\s+KEY|\s+INDEX)?)\s*(.*)$/is);
+  if (match) {
+    const cType = match[1].toUpperCase().replace(/\s+/g, ' ').replace(/^UNIQUE\s+(KEY|INDEX)$/, 'UNIQUE');
+    const body = match[2].trim().toLowerCase().replace(/\s+/g, ' ');
+    return { kind: 'ADD_CONSTRAINT', cName: null, cType, body, hasConstraintKw: false };
   }
 
   // 2. DROP FOREIGN KEY / DROP CONSTRAINT / DROP CHECK / DROP INDEX
-  match = rest.match(/^DROP\s+(FOREIGN\s+KEY|CONSTRAINT|CHECK|INDEX)\s+([`"'\w]+)$/i);
+  match = rest.match(new RegExp(`^DROP\\s+(FOREIGN\\s+KEY|CONSTRAINT|CHECK|INDEX)\\s+${SQL_IDENT_CAPTURE}$`, 'i'));
   if (match) {
     const dropType = match[1].toUpperCase().replace(/\s+/g, ' ');
-    const target = match[2].replace(/[`"']/g, '').toLowerCase();
+    const target = cleanIdent(match[2]);
     return { kind: 'DROP_CONSTRAINT', dropType, target };
   }
 
@@ -383,69 +549,60 @@ function parseSingleAction(actionStr) {
     return { kind: 'DROP_PK' };
   }
 
-  // 3. DROP COLUMN
-  match = rest.match(/^DROP(?:\s+COLUMN)?\s+([`"'\w]+)$/i);
+  // 3. DROP [COLUMN]
+  match = rest.match(new RegExp(`^DROP(?:\\s+COLUMN)?\\s+${SQL_IDENT_CAPTURE}$`, 'i'));
   if (match) {
-    return { kind: 'DROP_COLUMN', colName: match[1].replace(/[`"']/g, '').toLowerCase() };
+    return { kind: 'DROP_COLUMN', colName: cleanIdent(match[1]) };
   }
 
   // 4. RENAME COLUMN old TO new
-  match = rest.match(/^RENAME\s+COLUMN\s+([`"'\w]+)\s+TO\s+([`"'\w]+)$/i);
+  match = rest.match(new RegExp(`^RENAME\\s+COLUMN\\s+${SQL_IDENT_CAPTURE}\\s+TO\\s+${SQL_IDENT_CAPTURE}$`, 'i'));
   if (match) {
     return {
       kind: 'RENAME_COLUMN',
-      oldCol: match[1].replace(/[`"']/g, '').toLowerCase(),
-      newCol: match[2].replace(/[`"']/g, '').toLowerCase()
+      oldCol: cleanIdent(match[1]),
+      newCol: cleanIdent(match[2])
     };
   }
 
-  // 5. ALTER COLUMN col SET DEFAULT val
-  match = rest.match(/^ALTER(?:\s+COLUMN)?\s+([`"'\w]+)\s+SET\s+DEFAULT\s+(.*)$/i);
+  // 5a. ALTER [COLUMN] col SET DEFAULT val
+  match = rest.match(new RegExp(`^ALTER(?:\\s+COLUMN)?\\s+${SQL_IDENT_CAPTURE}\\s+SET\\s+DEFAULT\\s+(.*)$`, 'i'));
   if (match) {
     return {
       kind: 'SET_DEFAULT',
-      colName: match[1].replace(/[`"']/g, '').toLowerCase(),
+      colName: cleanIdent(match[1]),
       defaultVal: match[2].trim().replace(/^['"]|['"]$/g, '').toLowerCase()
     };
   }
 
-  // 6. CHANGE [COLUMN] old new type ...
-  match = rest.match(/^CHANGE(?:\s+COLUMN)?\s+([`"'\w]+)\s+([`"'\w]+)\s+([^;]+)$/i);
+  // 5b. ALTER [COLUMN] col DROP DEFAULT
+  match = rest.match(new RegExp(`^ALTER(?:\\s+COLUMN)?\\s+${SQL_IDENT_CAPTURE}\\s+DROP\\s+DEFAULT$`, 'i'));
   if (match) {
-    const oldCol = match[1].replace(/[`"']/g, '').toLowerCase();
-    const newCol = match[2].replace(/[`"']/g, '').toLowerCase();
-    const typeRest = match[3].trim();
-    const notNull = /\bNOT\s+NULL\b/i.test(typeRest);
-    let defaultVal = null;
-    const defM = typeRest.match(/\bDEFAULT\s+('([^']*)'|"([^"]*)"|(\S+))/i);
-    if (defM) defaultVal = (defM[2] || defM[3] || defM[4]).toLowerCase();
-    const colType = typeRest.replace(/\bNOT\s+NULL\b/gi, '').replace(/\bNULL\b/gi, '').replace(/\bDEFAULT\s+('([^']*)'|"([^"]*)"|(\S+))/gi, '').trim();
+    return { kind: 'DROP_DEFAULT', colName: cleanIdent(match[1]) };
+  }
+
+  // 6. CHANGE [COLUMN] old new type ...
+  match = rest.match(new RegExp(`^CHANGE(?:\\s+COLUMN)?\\s+${SQL_IDENT_CAPTURE}\\s+${SQL_IDENT_CAPTURE}\\s+([^;]+)$`, 'i'));
+  if (match) {
+    const oldCol = cleanIdent(match[1]);
+    const newCol = cleanIdent(match[2]);
+    const { colType, notNull, defaultVal } = parseColumnSpec(match[3]);
     return { kind: 'CHANGE_COLUMN', oldCol, newCol, colType, notNull, defaultVal };
   }
 
   // 7. MODIFY [COLUMN] col type ...
-  match = rest.match(/^MODIFY(?:\s+COLUMN)?\s+([`"'\w]+)\s+([^;]+)$/i);
+  match = rest.match(new RegExp(`^MODIFY(?:\\s+COLUMN)?\\s+${SQL_IDENT_CAPTURE}\\s+([^;]+)$`, 'i'));
   if (match) {
-    const colName = match[1].replace(/[`"']/g, '').toLowerCase();
-    const typeRest = match[2].trim();
-    const notNull = /\bNOT\s+NULL\b/i.test(typeRest);
-    let defaultVal = null;
-    const defM = typeRest.match(/\bDEFAULT\s+('([^']*)'|"([^"]*)"|(\S+))/i);
-    if (defM) defaultVal = (defM[2] || defM[3] || defM[4]).toLowerCase();
-    const colType = typeRest.replace(/\bNOT\s+NULL\b/gi, '').replace(/\bNULL\b/gi, '').replace(/\bDEFAULT\s+('([^']*)'|"([^"]*)"|(\S+))/gi, '').trim();
+    const colName = cleanIdent(match[1]);
+    const { colType, notNull, defaultVal } = parseColumnSpec(match[2]);
     return { kind: 'MODIFY_COLUMN', colName, colType, notNull, defaultVal };
   }
 
   // 8. ADD [COLUMN] col type ...
-  match = rest.match(/^ADD(?:\s+COLUMN)?\s+([`"'\w]+)\s+([^;]+)$/i);
+  match = rest.match(new RegExp(`^ADD(?:\\s+COLUMN)?\\s+${SQL_IDENT_CAPTURE}\\s+([^;]+)$`, 'i'));
   if (match) {
-    const colName = match[1].replace(/[`"']/g, '').toLowerCase();
-    const typeRest = match[2].trim();
-    const notNull = /\bNOT\s+NULL\b/i.test(typeRest);
-    let defaultVal = null;
-    const defM = typeRest.match(/\bDEFAULT\s+('([^']*)'|"([^"]*)"|(\S+))/i);
-    if (defM) defaultVal = (defM[2] || defM[3] || defM[4]).toLowerCase();
-    const colType = typeRest.replace(/\bNOT\s+NULL\b/gi, '').replace(/\bNULL\b/gi, '').replace(/\bDEFAULT\s+('([^']*)'|"([^"]*)"|(\S+))/gi, '').trim();
+    const colName = cleanIdent(match[1]);
+    const { colType, notNull, defaultVal } = parseColumnSpec(match[2]);
     return { kind: 'ADD_COLUMN', colName, colType, notNull, defaultVal };
   }
 
@@ -458,33 +615,47 @@ function parseSingleAction(actionStr) {
 export function parseAlter(sql) {
   if (!sql) return null;
   const clean = sql.trim().replace(/;+$/, '').trim();
-  const m = clean.match(/^\s*ALTER\s+TABLE\s+([`"'\w]+)\s+(.+)$/is);
+  const m = clean.match(new RegExp(`^\\s*ALTER\\s+TABLE\\s+${SQL_IDENT_CAPTURE}\\s+(.+)$`, 'is'));
   if (!m) return null;
-  const table = m[1].replace(/[`"']/g, '').toLowerCase();
+  const table = cleanIdent(m[1]);
   const actionsStr = m[2].trim();
-
-  const parts = [];
-  let depth = 0;
-  let cur = '';
-  for (let i = 0; i < actionsStr.length; i++) {
-    const ch = actionsStr[i];
-    if (ch === '(') depth++;
-    else if (ch === ')') depth--;
-    if (ch === ',' && depth === 0) {
-      parts.push(cur.trim());
-      cur = '';
-    } else {
-      cur += ch;
-    }
-  }
-  if (cur.trim()) parts.push(cur.trim());
-
+  const parts = splitTopLevelCommas(actionsStr);
   const actions = parts.map(parseSingleAction);
   return { table, actions };
 }
 
-function compareAction(actA, actS) {
+function compareAction(actA, actS, options = {}) {
+  // Equivalencia MariaDB: MODIFY COLUMN col tipo [NOT NULL] DEFAULT val === ALTER COLUMN col SET DEFAULT val
+  if (actA.kind === 'MODIFY_COLUMN' && actS.kind === 'SET_DEFAULT') {
+    return actA.colName === actS.colName
+      && Boolean(actA.colType)
+      && actA.defaultVal !== null
+      && normalizeDefaultValue(actA.defaultVal) === normalizeDefaultValue(actS.defaultVal);
+  }
+  // Equivalencia MariaDB: CHANGE COLUMN col col tipo ... === MODIFY COLUMN col tipo ...
+  if (actA.kind === 'CHANGE_COLUMN' && actS.kind === 'MODIFY_COLUMN' && actA.oldCol === actA.newCol) {
+    if (actA.newCol !== actS.colName) return false;
+    if (actA.notNull !== actS.notNull) return false;
+    if (!areTypesCompatible(actA.colType, actS.colType)) return false;
+    if (actS.defaultVal !== null && normalizeDefaultValue(actA.defaultVal) !== normalizeDefaultValue(actS.defaultVal)) return false;
+    return true;
+  }
+  if (actA.kind === 'CHANGE_COLUMN' && actS.kind === 'SET_DEFAULT' && actA.oldCol === actA.newCol) {
+    return actA.newCol === actS.colName
+      && Boolean(actA.colType)
+      && actA.defaultVal !== null
+      && normalizeDefaultValue(actA.defaultVal) === normalizeDefaultValue(actS.defaultVal);
+  }
+  // Equivalencia MariaDB: RENAME COLUMN viejo TO nuevo <-> CHANGE COLUMN viejo nuevo tipo
+  if (actA.kind === 'CHANGE_COLUMN' && actS.kind === 'RENAME_COLUMN') {
+    return actA.oldCol === actS.oldCol && actA.newCol === actS.newCol && Boolean(actA.colType);
+  }
+  if (actA.kind === 'RENAME_COLUMN' && actS.kind === 'CHANGE_COLUMN') {
+    return actA.oldCol === actS.oldCol && actA.newCol === actS.newCol;
+  }
+
   if (actA.kind !== actS.kind) return false;
+
   if (actA.kind === 'MODIFY_COLUMN' || actA.kind === 'ADD_COLUMN') {
     if (actA.colName !== actS.colName) return false;
     if (actA.notNull !== actS.notNull) return false;
@@ -503,7 +674,7 @@ function compareAction(actA, actS) {
     }
     return true;
   }
-  if (actA.kind === 'DROP_COLUMN') {
+  if (actA.kind === 'DROP_COLUMN' || actA.kind === 'DROP_DEFAULT') {
     return actA.colName === actS.colName;
   }
   if (actA.kind === 'RENAME_COLUMN') {
@@ -519,30 +690,51 @@ function compareAction(actA, actS) {
     return actA.colName === actS.colName && normalizeDefaultValue(actA.defaultVal) === normalizeDefaultValue(actS.defaultVal);
   }
   if (actA.kind === 'ADD_CONSTRAINT') {
+    // Sintaxis MariaDB: si el alumno escribe ADD CONSTRAINT, debe incluir un nombre válido
+    if (actA.missingConstraintName) return false;
     if (actS.cType && actA.cType && actS.cType !== actA.cType) return false;
-    if (actS.cName && actA.cName && actS.cName !== actA.cName) return false;
-    const bodyA = (actA.body || '').replace(/[`"'\s]/g, '').toLowerCase();
-    const bodyS = (actS.body || '').replace(/[`"'\s]/g, '').toLowerCase();
-    return bodyA === bodyS;
+
+    // Solo exigir el nombre exacto de constraint si el enunciado del ejercicio lo pidió explícitamente
+    const enunciado = String(options.enunciado || '').toLowerCase();
+    const enunciadoExigeNombre = Boolean(actS.cName && enunciado && enunciado.includes(actS.cName));
+    if (enunciadoExigeNombre && actA.cName !== actS.cName) return false;
+
+    const normalizeBody = (b) => String(b || '')
+      .replace(/[`"']/g, '')
+      .replace(/\s+/g, '')
+      .toLowerCase();
+    return normalizeBody(actA.body) === normalizeBody(actS.body);
   }
   return (actA.raw || '').replace(/\s+/g, ' ').toLowerCase() === (actS.raw || '').replace(/\s+/g, ' ').toLowerCase();
 }
 
 /**
  * Compara semánticamente dos sentencias ALTER TABLE (query alumno vs solución).
- * Valida tipo de acción, nombre de tabla, columnas, restricciones NOT NULL y DEFAULT, tipos compatibles.
+ * Valida sintaxis MariaDB, tabla, acciones (en cualquier orden), tipos compatibles, NOT NULL y DEFAULT.
  */
-export function compareAlter(queryAlumno, querySolucion) {
+export function compareAlter(queryAlumno, querySolucion, options = {}) {
   if (!queryAlumno || !querySolucion) return false;
-  if (hasSqlSyntaxTypos(queryAlumno)) return false;
+  if (!validateMariaDbSyntax(queryAlumno).valid) return false;
 
   const pA = parseAlter(queryAlumno);
   const pS = parseAlter(querySolucion);
   if (!pA || !pS) return false;
   if (pA.table !== pS.table) return false;
   if (pA.actions.length !== pS.actions.length) return false;
+
+  // Emparejar acciones independientemente del orden cuando hay varias cláusulas separadas por coma
+  const used = new Set();
   for (let i = 0; i < pS.actions.length; i++) {
-    if (!compareAction(pA.actions[i], pS.actions[i])) return false;
+    let matched = false;
+    for (let j = 0; j < pA.actions.length; j++) {
+      if (used.has(j)) continue;
+      if (compareAction(pA.actions[j], pS.actions[i], options)) {
+        used.add(j);
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) return false;
   }
   return true;
 }
@@ -556,7 +748,7 @@ export function extractCommandType(sql) {
   if (/^\s*CREATE\s+TABLE/i.test(s)) return 'CREATE_TABLE';
   if (/^\s*DROP\s+TABLE/i.test(s)) return 'DROP_TABLE';
   if (/^\s*RENAME\s+TABLE/i.test(s)) return 'RENAME_TABLE';
-  if (/^\s*ALTER\s+TABLE\s+[^\s]+\s+RENAME/i.test(s)) return 'RENAME_TABLE';
+  if (/^\s*ALTER\s+TABLE\s+[^\s]+\s+RENAME(?!\s+(?:COLUMN|INDEX|KEY)\b)/i.test(s)) return 'RENAME_TABLE';
   if (/^\s*ALTER\s+TABLE/i.test(s)) return 'ALTER_TABLE';
   if (/^\s*TRUNCATE\s+(?:TABLE\s+)?/i.test(s)) return 'TRUNCATE_TABLE';
   return '';
@@ -631,9 +823,9 @@ function getTableInfo(db, tableName) {
  * @param {string} alumnoQuery - Sentencia DDL escrita por el alumno.
  * @param {object|Uint8Array|null} dbBase - Estado inicial de la BD ANTES de ejecutar la query del alumno.
  */
-export function compareDDL(dbAlumno, querySolucion, alumnoQuery, dbBase = null) {
+export function compareDDL(dbAlumno, querySolucion, alumnoQuery, dbBase = null, options = {}) {
   if (!dbAlumno || !querySolucion) return false;
-  if (alumnoQuery && hasSqlSyntaxTypos(alumnoQuery)) return false;
+  if (alumnoQuery && !validateMariaDbSyntax(alumnoQuery).valid) return false;
 
   // 1. Validar que la acción DDL solicitada coincida con la ejecutada por el alumno
   if (alumnoQuery) {
@@ -669,7 +861,7 @@ export function compareDDL(dbAlumno, querySolucion, alumnoQuery, dbBase = null) 
     console.warn('Ejecución solución DDL en SQLite falló (posible sintaxis MySQL/MariaDB no soportada):', e);
     // Si la solución oficial no puede ejecutarse en SQLite pero es un ALTER TABLE, comparar semánticamente
     if (/^\s*ALTER\s+TABLE/i.test(querySolucion)) {
-      return compareAlter(alumnoQuery, querySolucion);
+      return compareAlter(alumnoQuery, querySolucion, options);
     }
     return false;
   }
@@ -1894,13 +2086,14 @@ export function validateDCL(queryAlumno, querySolucion, dbAlumno = null) {
  * isDDL: la query del alumno es DDL (CREATE/ALTER/DROP); en ese caso se compara la estructura.
  * isDML: la query es DML puro (INSERT/UPDATE/DELETE); se acepta si no hay error SQL.
  */
-export function compareResults(resA, resS, isDML, isDDL, dbAlumno, querySolucion, queryAlumno, dbBase = null) {
+export function compareResults(resA, resS, isDML, isDDL, dbAlumno, querySolucion, queryAlumno, dbBase = null, options = {}) {
   if (queryAlumno && hasSqlSyntaxTypos(queryAlumno)) return false;
   if (isDDL) {
+    if (queryAlumno && !validateMariaDbSyntax(queryAlumno).valid) return false;
     if (resA && resA.length && resA[0].values && resA[0].values.length && resA[0].values[0][0] === 'Comando aceptado') {
-      return compareAlter(queryAlumno, querySolucion);
+      return compareAlter(queryAlumno, querySolucion, options);
     }
-    return compareDDL(dbAlumno, querySolucion, queryAlumno, dbBase);
+    return compareDDL(dbAlumno, querySolucion, queryAlumno, dbBase, options);
   }
   if (isDML) return true;
   if (!resA.length && !resS.length) return true;
