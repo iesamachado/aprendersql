@@ -186,7 +186,7 @@ async function setupNavbarJuegosLink(fb, userDoc) {
   if (path.includes('tandas.html') || path.includes('juegos.html') ||
       path.includes('whoiswho.html') || path.includes('sql-arcade.html') ||
       path.includes('query-fighter.html') || path.includes('gtasql.html') ||
-      path.includes('ejercicio.html')) {
+      path.includes('pokesql.html') || path.includes('ejercicio.html')) {
     return;
   }
 
@@ -199,7 +199,7 @@ async function setupNavbarJuegosLink(fb, userDoc) {
     if (!snap.exists()) return;
     const clase = snap.data();
     const activos = clase.juegosActivos || {};
-    const count = ['whoiswho_n1', 'sql_arcade', 'query_fighter', 'gta_sql'].filter(k => activos[k] === true).length;
+    const count = ['whoiswho_n1', 'sql_arcade', 'query_fighter', 'gta_sql', 'poke_sql'].filter(k => activos[k] === true).length;
     const isStaff = ['docente', 'admin'].includes(userDoc?.rol);
     if (count === 0 && !isStaff) return;
 

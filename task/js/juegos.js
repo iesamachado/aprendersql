@@ -65,6 +65,8 @@ async function loadJuegosHub() {
     const qfStats = userDoc?.queryFighterStats || {};
     const gtaStats = userDoc?.gtaSqlStats || {};
     const gtaDoneCount = Array.isArray(gtaStats.misionesCompletadas) ? gtaStats.misionesCompletadas.length : 0;
+    const pokeStats = userDoc?.pokeSqlStats || {};
+    const pokeDoneCount = Array.isArray(pokeStats.misionesCompletadas) ? pokeStats.misionesCompletadas.length : 0;
 
     const catalog = [
       {
@@ -130,6 +132,22 @@ async function loadJuegosHub() {
           `<span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25"><i class="fas fa-flag-checkered me-1"></i>Misiones: ${gtaDoneCount}/30</span>`,
           `<span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25"><i class="fas fa-bolt me-1"></i>XP: ${Number(gtaStats.xpTotal || 0)}/180</span>`
         ]
+      },
+      {
+        key: 'poke_sql',
+        enabled: activos.poke_sql === true,
+        badge: '5 Actos · 30 Misiones · Sprites Kanto',
+        title: 'PokéSQL: Aventura en Kanto',
+        desc: 'Explora Kanto con tu Pokédex SQL y sprites reales: desde <code>SELECT</code> y <code>JOIN</code> hasta CTEs, Window Functions e <code>INSERT/UPDATE/DELETE</code>.',
+        cover: '../img/juegos/pokesql.jpg',
+        icon: 'fa-dragon',
+        accent: 'danger',
+        borderColor: '#dc0a2d',
+        url: `pokesql.html?claseId=${encodedId}&cName=${encodedName}`,
+        pills: [
+          `<span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25"><i class="fas fa-flag-checkered me-1"></i>Misiones: ${pokeDoneCount}/30</span>`,
+          `<span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25"><i class="fas fa-bolt me-1"></i>XP: ${Number(pokeStats.xpTotal || 0)}/180</span>`
+        ]
       }
     ];
 
@@ -152,7 +170,7 @@ async function loadJuegosHub() {
     }
 
     container.innerHTML = visibleGames.map(g => `
-      <div class="col-md-6 col-xl-3">
+      <div class="col-md-6 col-lg-4">
         <div class="task-card game-cover-card h-100 d-flex flex-column justify-content-between" style="cursor:default; border-top: 3px solid ${g.borderColor}; ${!g.enabled ? 'opacity:0.82;' : ''}">
           <div>
             <div class="game-cover-media">

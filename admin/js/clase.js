@@ -3,11 +3,17 @@ import { initGradebook } from './gradebook.js?v=7';
 import { parseRubricaInput, rubricaToMarkdown, rubricaToCSV, validateRubrica } from './rubrica-parser.js';
 import { initDiceBear, getUserAvatarImgHtml } from '../../js/avatar-utils.js';
 import { ACTS as GTA_ACTS, MISSIONS as GTA_MISSIONS } from '../../gtasql/js/missions.js';
+import { ACTS as POKE_ACTS, MISSIONS as POKE_MISSIONS } from '../../pokesql/js/missions.js';
 
 const GTA_ACT_XP = { 1: 2, 2: 4, 3: 6, 4: 8, 5: 10 };
 const GTA_MAX_XP = GTA_MISSIONS.reduce((s, m) => s + (GTA_ACT_XP[m.act] || 2), 0);
 const GTA_MEDAL_IDS = ['gta_act1', 'gta_act2', 'gta_act3', 'gta_act4', 'gta_all', 'gta_clean'];
 let _gtaByStudentCache = new Map();
+
+const POKE_ACT_XP = { 1: 2, 2: 4, 3: 6, 4: 8, 5: 10 };
+const POKE_MAX_XP = POKE_MISSIONS.reduce((s, m) => s + (POKE_ACT_XP[m.act] || 2), 0);
+const POKE_MEDAL_IDS = ['poke_act1', 'poke_act2', 'poke_act3', 'poke_act4', 'poke_all', 'poke_clean'];
+let _pokeByStudentCache = new Map();
 
 // Exponer funciones globales para onclick inmediatamente (evita errores si el usuario hace click muy rápido)
 window._syncPendingStudents = syncPendingStudents;
@@ -2284,14 +2290,15 @@ const JUEGOS_LABELS = {
   whoiswho_n1: '¿Quién es Quién SQL?',
   sql_arcade: 'SQL Arcade',
   query_fighter: 'Query Fighter',
-  gta_sql: 'GTASQL: Neo-Sevilla'
+  gta_sql: 'GTASQL: Neo-Sevilla',
+  poke_sql: 'PokéSQL: Aventura en Kanto'
 };
 
 function renderJuegosTab(clase) {
   const cName = encodeURIComponent(clase.nombre || '');
   const cId = encodeURIComponent(claseId);
 
-  ['whoiswho_n1', 'sql_arcade', 'query_fighter', 'gta_sql'].forEach(key => {
+  ['whoiswho_n1', 'sql_arcade', 'query_fighter', 'gta_sql', 'poke_sql'].forEach(key => {
     const toggleEl = document.getElementById(`toggle-juego-${key}`);
     const badgeEl = document.getElementById(`badge-estado-${key}`);
     const isActive = Boolean(clase.juegosActivos?.[key]);
@@ -2310,6 +2317,8 @@ function renderJuegosTab(clase) {
   if (pQf) pQf.href = `../task/query-fighter.html?claseId=${cId}&cName=${cName}`;
   const pGta = document.getElementById('btn-preview-gtasql');
   if (pGta) pGta.href = `../task/gtasql.html?claseId=${cId}&cName=${cName}`;
+  const pPoke = document.getElementById('btn-preview-pokesql');
+  if (pPoke) pPoke.href = `../task/pokesql.html?claseId=${cId}&cName=${cName}`;
 
   window._reloadAllJuegosStats();
 }
@@ -2335,7 +2344,7 @@ window._toggleJuegoClase = async function(gameKey, isEnabled) {
 };
 
 window._switchJuegoStatsTab = function(tabKey) {
-  ['wiw', 'arcade', 'qf', 'gta'].forEach(k => {
+  ['wiw', 'arcade', 'qf', 'gta', 'poke'].forEach(k => {
     const panel = document.getElementById(`stats-panel-${k}`);
     const btn = document.getElementById(`btn-stats-tab-${k}`);
     if (panel) panel.classList.toggle('d-none', k !== tabKey);
@@ -2354,6 +2363,7 @@ window._reloadAllJuegosStats = function() {
   loadSqlArcadeClassStats();
   loadQueryFighterClassStats();
   loadGtaSqlClassStats();
+  loadPokeSqlClassStats();
 };
 
 async function loadGtaSqlClassStats() {
@@ -2640,8 +2650,8 @@ window._verDetalleGtaSqlAlumno = function(uid) {
 };
 
 window._docenteDarXpExtra = async function(uid, amount) {
-  const st = _gtaByStudentCache.get(uid);
-  if (!st) return;
+  const st = _gtaByStudentCache.get(uid) || _pokeByStudentCache.get(uid);
+  const nombre = st?.nombre || window._claseAlumnosMap?.[uid]?.nombre || 'el alumno';
   try {
     await fb.updateDoc(fb.doc(db, 'usuarios', uid), {
       puntosTotal: fb.increment(amount)
@@ -2649,9 +2659,291 @@ window._docenteDarXpExtra = async function(uid, amount) {
     if (window._claseAlumnosMap?.[uid]) {
       window._claseAlumnosMap[uid].puntosTotal = Number(window._claseAlumnosMap[uid].puntosTotal || 0) + amount;
     }
-    showAdminToast('⚡', `+${amount} XP otorgados a ${st.nombre}`);
+    showAdminToast('⚡', `+${amount} XP otorgados a ${nombre}`);
   } catch (err) {
     showAdminToast('❌', 'Error otorgando XP: ' + err.message, 'error');
+  }
+};
+
+async function loadPokeSqlClassStats() {
+  const tbody = document.getElementById('poke-stats-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando progreso de PokéSQL...</td></tr>';
+
+  try {
+    const regIds = claseActual?.alumnosIds || [];
+    if (regIds.length > 0) {
+      window._claseAlumnosMap = window._claseAlumnosMap || {};
+      for (let i = 0; i < regIds.length; i += 10) {
+        const chunk = regIds.slice(i, i + 10);
+        const uSnap = await fb.getDocs(fb.query(fb.collection(db, 'usuarios'), fb.where('__name__', 'in', chunk)));
+        uSnap.forEach(d => { window._claseAlumnosMap[d.id] = d.data(); });
+      }
+    }
+
+    const q = fb.query(fb.collection(db, 'partidas_poke_sql'), fb.where('claseId', '==', claseId));
+    const snap = await fb.getDocs(q);
+    const items = [];
+    snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+
+    const partidasByUid = new Map();
+    items.forEach(g => {
+      if (!partidasByUid.has(g.uid)) partidasByUid.set(g.uid, []);
+      partidasByUid.get(g.uid).push(g);
+    });
+
+    const allUids = new Set([
+      ...Object.keys(window._claseAlumnosMap || {}),
+      ...Array.from(partidasByUid.keys())
+    ]);
+
+    _pokeByStudentCache = new Map();
+    const romanActs = { 1: 'Acto I', 2: 'Acto II', 3: 'Acto III', 4: 'Acto IV', 5: 'Acto V' };
+    const catalog = window.MEDALLAS_CATALOGO || [];
+
+    const rows = Array.from(allUids).map(uid => {
+      const uData = window._claseAlumnosMap?.[uid] || {};
+      const games = partidasByUid.get(uid) || [];
+      const pokeStats = uData.pokeSqlStats || {};
+
+      const doneSet = new Set([
+        ...(Array.isArray(pokeStats.misionesCompletadas) ? pokeStats.misionesCompletadas.map(Number) : []),
+        ...games.map(g => Number(g.misionId)).filter(Boolean)
+      ]);
+      const completedIds = Array.from(doneSet).filter(n => n >= 1 && n <= 30).sort((a, b) => a - b);
+
+      const perMissionLogs = new Map();
+      let totalPistas = 0;
+      let totalErrores = 0;
+      games.forEach(g => {
+        totalPistas += Number(g.pistasUsadas || 0);
+        totalErrores += Number(g.erroresPrevios || 0);
+        const mid = Number(g.misionId);
+        if (mid && !perMissionLogs.has(mid)) perMissionLogs.set(mid, g);
+      });
+
+      const distinctMissions = completedIds.length;
+      const xpEarned = POKE_MISSIONS.reduce((sum, m) => sum + (doneSet.has(m.id) ? (POKE_ACT_XP[m.act] || 2) : 0), 0);
+      const nextMissionId = distinctMissions >= 30
+        ? 30
+        : (Number(pokeStats.misionActual) || (distinctMissions > 0 ? Math.min(30, Math.max(...completedIds) + 1) : 1));
+      const currentMission = POKE_MISSIONS.find(m => m.id === nextMissionId) || POKE_MISSIONS[0];
+      const hasStarted = distinctMissions > 0 || Boolean(pokeStats.ultimaActividad || pokeStats.ultimaFecha);
+
+      const userLogros = Array.isArray(uData.logros) ? uData.logros : [];
+      const pokeMedals = userLogros.filter(l => POKE_MEDAL_IDS.includes(l.id));
+
+      const nombre = uData.apellidos
+        ? `${uData.nombre || ''} ${uData.apellidos}`.trim()
+        : (uData.nombre || games[0]?.nombreAlumno || uData.email || 'Alumno');
+      const email = uData.email || games[0]?.email || '';
+
+      const rowObj = {
+        uid, nombre, email, uData, completedIds, doneSet, distinctMissions,
+        currentMission, hasStarted, xpEarned, pokeMedals, totalPistas, totalErrores, perMissionLogs
+      };
+      _pokeByStudentCache.set(uid, rowObj);
+      return rowObj;
+    }).sort((a, b) => b.distinctMissions - a.distinctMissions || b.xpEarned - a.xpEarned || a.nombre.localeCompare(b.nombre));
+
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setTxt('poke-kpi-misiones', rows.reduce((acc, r) => acc + r.distinctMissions, 0));
+    setTxt('poke-kpi-alumnos', `${rows.filter(r => r.hasStarted).length} / ${rows.length}`);
+    setTxt('poke-kpi-completas', rows.filter(r => r.distinctMissions >= 30).length);
+    setTxt('poke-kpi-xp', `${rows.reduce((acc, r) => acc + r.xpEarned, 0)} XP`);
+
+    if (rows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No hay alumnos registrados en esta clase todavía.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map(r => {
+      const uObj = { uid: r.uid, ...r.uData, nombre: r.nombre, email: r.email };
+      const pct = Math.round((r.distinctMissions / 30) * 100);
+
+      let whereHtml = '';
+      if (r.distinctMissions >= 30) {
+        whereHtml = `<span class="badge bg-warning text-dark">🏆 Campeón de Kanto (30/30)</span>`;
+      } else if (!r.hasStarted) {
+        whereHtml = `<span class="badge bg-secondary">Sin iniciar</span> <span class="small text-muted">M01 · ${escapeHtmlAdmin(POKE_MISSIONS[0].title)}</span>`;
+      } else {
+        whereHtml = `
+          <div class="d-flex align-items-center gap-1 flex-wrap">
+            <span class="badge bg-danger">${romanActs[r.currentMission.act]}</span>
+            <span class="small fw-semibold text-light">M${String(r.currentMission.id).padStart(2, '0')} · ${escapeHtmlAdmin(r.currentMission.title)}</span>
+          </div>
+          <div class="small text-muted" style="font-size:0.72rem;">📍 ${escapeHtmlAdmin(r.currentMission.location)}</div>
+        `;
+      }
+
+      const medalsHtml = r.pokeMedals.length
+        ? r.pokeMedals.map(m => {
+            const cat = catalog.find(c => c.id === m.id) || m;
+            return `<span title="${escapeHtmlAdmin(cat.name)}: ${escapeHtmlAdmin(cat.desc || '')}" style="font-size:1.1rem;cursor:help;">${cat.icon || '🏅'}</span>`;
+          }).join(' ')
+        : '<span class="text-muted small">—</span>';
+
+      return `
+      <tr>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            ${getUserAvatarImgHtml(uObj, 32)}
+            <div>
+              <div class="fw-semibold">${escapeHtmlAdmin(r.nombre)}</div>
+              <div class="small text-muted">${escapeHtmlAdmin(r.email)}</div>
+            </div>
+          </div>
+        </td>
+        <td>${whereHtml}</td>
+        <td class="text-center" style="min-width:130px;">
+          <div class="d-flex align-items-center gap-2 justify-content-center">
+            <div class="progress flex-grow-1" style="height:7px;max-width:78px;background:rgba(255,255,255,0.1);">
+              <div class="progress-bar ${r.distinctMissions >= 30 ? 'bg-warning' : 'bg-danger'}" style="width:${pct}%"></div>
+            </div>
+            <span class="badge ${r.distinctMissions >= 30 ? 'bg-warning text-dark' : r.distinctMissions > 0 ? 'bg-success' : 'bg-secondary'}">${r.distinctMissions}/30</span>
+          </div>
+        </td>
+        <td class="text-center">
+          <span class="fw-bold text-info">${r.xpEarned}</span><span class="text-muted small"> / ${POKE_MAX_XP}</span>
+        </td>
+        <td class="text-center">${medalsHtml}</td>
+        <td class="text-center small">
+          <span class="text-warning" title="Pistas del Prof. Oak">🧪 ${r.totalPistas}</span>
+          <span class="text-muted mx-1">/</span>
+          <span class="text-danger" title="Errores SQL">⚠️ ${r.totalErrores}</span>
+        </td>
+        <td class="text-end">
+          <button class="btn btn-sm btn-outline-danger" onclick="window._verDetallePokeSqlAlumno('${r.uid}')">
+            <i class="fas fa-route me-1"></i>Ver detalle
+          </button>
+        </td>
+      </tr>
+    `;
+    }).join('');
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="7" class="text-center text-warning py-4 small">No se pudieron cargar las partidas de PokéSQL (${escapeHtmlAdmin(err.message)}). Despliega las reglas actualizadas de <code>firestore.rules</code>.</td></tr>`;
+  }
+}
+
+window._verDetallePokeSqlAlumno = function(uid) {
+  const st = _pokeByStudentCache.get(uid);
+  if (!st) return;
+
+  const titleEl = document.getElementById('poke-detalle-alumno-nombre');
+  const bodyEl = document.getElementById('poke-detalle-body');
+  if (titleEl) titleEl.textContent = st.nombre;
+
+  const catalog = (window.MEDALLAS_CATALOGO || []).filter(m => POKE_MEDAL_IDS.includes(m.id));
+  const ownedMedalIds = new Set(st.pokeMedals.map(m => m.id));
+
+  const actsHtml = POKE_ACTS.map(act => {
+    const actMissions = POKE_MISSIONS.filter(m => m.act === act.id);
+    const doneInAct = actMissions.filter(m => st.doneSet.has(m.id)).length;
+    const xpPerMission = POKE_ACT_XP[act.id];
+
+    const cells = actMissions.map(m => {
+      const done = st.doneSet.has(m.id);
+      const isCurrent = !done && st.hasStarted && st.currentMission?.id === m.id;
+      const log = st.perMissionLogs.get(m.id);
+      const dt = log?.fecha?.toDate ? log.fecha.toDate().toLocaleDateString('es-ES') : '';
+      const borderCls = done ? 'border-success bg-success bg-opacity-10' : isCurrent ? 'border-warning bg-warning bg-opacity-10' : 'border-secondary opacity-50';
+      const statusBadge = done
+        ? `<span class="badge bg-success">✓ +${xpPerMission} XP</span>`
+        : isCurrent
+          ? `<span class="badge bg-warning text-dark">⏳ En curso</span>`
+          : `<span class="badge bg-secondary">Pendiente</span>`;
+
+      return `
+        <div class="col-md-6 col-lg-4">
+          <div class="p-2 rounded border ${borderCls} h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <strong class="small text-white">M${String(m.id).padStart(2, '0')} · ${escapeHtmlAdmin(m.title)}</strong>
+              ${statusBadge}
+            </div>
+            <div class="small text-muted" style="font-size:0.74rem;">
+              ${m.concepts.join(' · ')}
+              ${log ? `<br>🧪 ${log.pistasUsadas || 0} pistas · ⚠️ ${log.erroresPrevios || 0} errores ${dt ? `· ${dt}` : ''}` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="mb-0 fw-bold text-danger">Acto ${act.roman}: ${escapeHtmlAdmin(act.title)} <span class="badge bg-info text-dark ms-1">+${xpPerMission} XP/misión</span></h6>
+          <span class="badge ${doneInAct === 6 ? 'bg-success' : 'bg-secondary'}">${doneInAct} / 6</span>
+        </div>
+        <div class="row g-2">${cells}</div>
+      </div>
+    `;
+  }).join('');
+
+  const medalButtons = catalog.map(m => {
+    const owned = ownedMedalIds.has(m.id);
+    return `
+      <button type="button" class="btn btn-sm ${owned ? 'btn-success' : 'btn-outline-danger'}"
+              ${owned ? 'disabled' : `onclick="window._docenteOtorgarPokeMedalla('${st.uid}', '${m.id}')"`}
+              title="${escapeHtmlAdmin(m.desc)}">
+        ${m.icon} ${escapeHtmlAdmin(m.name)} ${owned ? '✓' : '+ Dar'}
+      </button>
+    `;
+  }).join('');
+
+  bodyEl.innerHTML = `
+    <div class="row g-3 mb-3">
+      <div class="col-md-4">
+        <div class="p-3 rounded border border-secondary bg-black">
+          <div class="small text-muted">Progreso en Kanto</div>
+          <div class="fs-5 fw-bold text-success">${st.distinctMissions} / 30 misiones · ${st.xpEarned}/${POKE_MAX_XP} XP</div>
+          <div class="small text-info mt-1">Actual: ${st.distinctMissions >= 30 ? '🏆 Campeón' : `M${String(st.currentMission.id).padStart(2, '0')} · ${escapeHtmlAdmin(st.currentMission.title)}`}</div>
+        </div>
+      </div>
+      <div class="col-md-8">
+        <div class="p-3 rounded border border-danger bg-black h-100">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <span class="small fw-bold text-danger"><i class="fas fa-award me-1"></i>Acciones Docentes: Bonificar XP y Medallas PokéSQL</span>
+            <div class="btn-group btn-group-sm">
+              <button type="button" class="btn btn-outline-info" onclick="window._docenteDarXpExtra('${st.uid}', 5)">+5 XP</button>
+              <button type="button" class="btn btn-outline-info" onclick="window._docenteDarXpExtra('${st.uid}', 10)">+10 XP</button>
+              <button type="button" class="btn btn-outline-info" onclick="window._docenteDarXpExtra('${st.uid}', 20)">+20 XP</button>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap gap-1">${medalButtons}</div>
+        </div>
+      </div>
+    </div>
+    ${actsHtml}
+  `;
+
+  const modalEl = document.getElementById('modal-pokesql-detalle');
+  if (modalEl && window.bootstrap) {
+    window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  }
+};
+
+window._docenteOtorgarPokeMedalla = async function(uid, medalId) {
+  const st = _pokeByStudentCache.get(uid);
+  const cat = (window.MEDALLAS_CATALOGO || []).find(m => m.id === medalId);
+  if (!st || !cat) return;
+  try {
+    const userRef = fb.doc(db, 'usuarios', uid);
+    const snap = await fb.getDoc(userRef);
+    const data = snap.exists() ? snap.data() : {};
+    const logros = Array.isArray(data.logros) ? [...data.logros] : [];
+    if (logros.some(l => l.id === medalId)) {
+      showAdminToast('ℹ️', `${st.nombre} ya tiene esta medalla`);
+      return;
+    }
+    logros.push({ id: cat.id, name: cat.name, desc: cat.desc, icon: cat.icon, ts: new Date().toISOString() });
+    await fb.updateDoc(userRef, { logros });
+    if (window._claseAlumnosMap?.[uid]) window._claseAlumnosMap[uid].logros = logros;
+    showAdminToast(cat.icon, `Medalla "${cat.name}" concedida a ${st.nombre}`);
+    await loadPokeSqlClassStats();
+    window._verDetallePokeSqlAlumno(uid);
+  } catch (err) {
+    showAdminToast('❌', 'Error otorgando medalla: ' + err.message, 'error');
   }
 };
 

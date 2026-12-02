@@ -21228,5 +21228,13 @@ window.MEDALLAS_CATALOGO = [
   { id: 'gta_act3', name: 'Asalto al Casino', desc: 'Completa el Acto III (Misiones 13 a 18) en GTASQL: Neo-Sevilla.', icon: '🎰', public: true },
   { id: 'gta_act4', name: 'Fantasma de la Red', desc: 'Completa el Acto IV (Misiones 19 a 24) en GTASQL: Neo-Sevilla.', icon: '💻', public: true },
   { id: 'gta_all', name: 'Rey de Neo-Sevilla', desc: 'Completa las 30 misiones de la campaña de GTASQL: Neo-Sevilla.', icon: '👑', public: true },
-  { id: 'gta_clean', name: 'Sin Dejar Rastro', desc: 'Supera una misión de GTASQL: Neo-Sevilla sin pistas, sin errores previos y con 0 estrellas de búsqueda.', icon: '🕵️', public: true }
+  { id: 'gta_clean', name: 'Sin Dejar Rastro', desc: 'Supera una misión de GTASQL: Neo-Sevilla sin pistas, sin errores previos y con 0 estrellas de búsqueda.', icon: '🕵️', public: true },
+
+  // Juegos SQL: PokéSQL: Aventura en Kanto
+  { id: 'poke_act1', name: 'Salido de Pueblo Paleta', desc: 'Completa el Acto I (Misiones 1 a 6) en PokéSQL: Aventura en Kanto.', icon: '🔴', public: true },
+  { id: 'poke_act2', name: 'Retador de Gimnasios', desc: 'Completa el Acto II (Misiones 7 a 12) en PokéSQL: Aventura en Kanto.', icon: '🏅', public: true },
+  { id: 'poke_act3', name: 'Azote del Team Rocket', desc: 'Completa el Acto III (Misiones 13 a 18) en PokéSQL: Aventura en Kanto.', icon: '🚀', public: true },
+  { id: 'poke_act4', name: 'Héroe de Torre Silph', desc: 'Completa el Acto IV (Misiones 19 a 24) en PokéSQL: Aventura en Kanto.', icon: '🧬', public: true },
+  { id: 'poke_all', name: 'Campeón de la Liga Kanto', desc: 'Completa las 30 misiones de PokéSQL: Aventura en Kanto y registra a Mew.', icon: '🏆', public: true },
+  { id: 'poke_clean', name: 'Captura Crítica', desc: 'Supera una misión de PokéSQL: Aventura en Kanto a la primera, sin pistas ni errores SQL.', icon: '✨', public: true }
 ];

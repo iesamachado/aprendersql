@@ -193,8 +193,8 @@ window._showMyGrades = async function() {
       if (k.startsWith('tanda:') && k.endsWith(':examen')) {
         const parts = k.split(':');
         const b = parts[1];
-        const isExamEnabled = (clase.examenesActivos || []).includes(k) ||
-          Object.entries(clase.tandasModo || {}).some(([tid, m]) => tid.startsWith(`${b}:`) && m === 'examen');
+        const isExamEnabled = (claseData.examenesActivos || []).includes(k) ||
+          Object.entries(claseData.tandasModo || {}).some(([tid, m]) => tid.startsWith(`${b}:`) && m === 'examen');
         if (!isExamEnabled && (manualGrades[k] === 0 || manualGrades[k] === '0')) {
           delete manualGrades[k];
         }
@@ -222,8 +222,8 @@ window._showMyGrades = async function() {
         const bd = match[2].toLowerCase();
         
         // Comprobar si el examen está habilitado en la clase
-        const isExamEnabled = (clase.examenesActivos || []).includes(`tanda:${bId}:examen`) ||
-          (clase.tandasModo || {})[`${bId}:${bd}`] === 'examen';
+        const isExamEnabled = (claseData.examenesActivos || []).includes(`tanda:${bId}:examen`) ||
+          (claseData.tandasModo || {})[`${bId}:${bd}`] === 'examen';
         if (!isExamEnabled) return;
 
         // Since activeTasks pushes `tanda:{mappedId}` where mappedId is e.g. `tanda:101:arepazo`
@@ -418,6 +418,7 @@ window._showMyGrades = async function() {
     let globalScore = 0;
     let globalWeightTotal = 0;
     let allRAsPassed = true;
+    let evaluatedAnyRA = false;
     const evalRAs = claseData.evalRAs || visConfig.evalRAs || null;
     const isRaEvaluated = (ra) => (!evalRAs || evalRAs.includes(String(ra)));
 
@@ -1030,7 +1031,7 @@ function renderAllTandasUI() {
 
   // Actualizar botón discreto "Juegos" en la barra de navegación superior
   const activos = clase.juegosActivos || {};
-  const enabledGamesCount = ['whoiswho_n1', 'sql_arcade', 'query_fighter', 'gta_sql'].filter(k => activos[k] === true).length;
+  const enabledGamesCount = ['whoiswho_n1', 'sql_arcade', 'query_fighter', 'gta_sql', 'poke_sql'].filter(k => activos[k] === true).length;
   const navJuegosBtn = document.getElementById('btn-nav-juegos');
   const navJuegosCount = document.getElementById('nav-juegos-count');
   if (navJuegosBtn) {

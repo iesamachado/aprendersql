@@ -437,7 +437,7 @@
         <div class="admin-table-wrapper mb-4" style="border-color: rgba(13, 202, 240, 0.35);">
           <div class="admin-table-header d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: rgba(13, 202, 240, 0.08); border-bottom-color: rgba(13, 202, 240, 0.2);">
             <h5 class="mb-0 text-info"><i class="fas fa-dice me-2"></i>Juegos SQL — Activación en la Clase</h5>
-            <span class="small text-muted">XP logarítmica en Juegos rápidos · XP progresiva por Acto en GTASQL (hasta 180 XP) + medallas</span>
+            <span class="small text-muted">XP logarítmica en Juegos rápidos · XP progresiva por Acto en GTASQL y PokéSQL (hasta 180 XP) + medallas</span>
           </div>
           <div class="p-3">
             <p class="text-muted small mb-3">
@@ -567,6 +567,37 @@
                   </div>
                 </div>
               </div>
+
+              <!-- Juego 5: PokéSQL: Aventura en Kanto -->
+              <div class="col-md-6 col-xl-3">
+                <div class="block-toggle-card admin-game-card h-100 d-flex flex-column justify-content-between" style="border-top: 3px solid #dc0a2d;">
+                  <div>
+                    <div class="admin-game-cover">
+                      <img src="../img/juegos/pokesql.jpg" alt="Carátula de PokéSQL: Aventura en Kanto" loading="lazy">
+                      <div class="admin-game-cover-top">
+                        <span class="badge bg-secondary shadow-sm" id="badge-estado-poke_sql">Inactivo</span>
+                        <div class="form-check form-switch mb-0 admin-game-cover-switch">
+                          <input class="form-check-input" type="checkbox" id="toggle-juego-poke_sql" onchange="window._toggleJuegoClase('poke_sql', this.checked)">
+                        </div>
+                      </div>
+                      <div class="admin-game-cover-bottom">
+                        <span class="badge bg-danger shadow-sm">5 Actos · 30 Misiones</span>
+                      </div>
+                    </div>
+                    <div class="admin-game-body pb-2">
+                      <h6 class="fw-bold mb-1"><i class="fas fa-dragon text-danger me-1"></i>PokéSQL: Aventura en Kanto</h6>
+                      <p class="text-muted small mb-0">
+                        Mapa de Kanto y Pokédex SQL con sprites reales: <code>JOIN</code>, subconsultas, CTEs, Window Functions e <code>INSERT/UPDATE/DELETE</code>.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="admin-game-body pt-2">
+                    <a href="#" id="btn-preview-pokesql" target="_blank" class="btn btn-sm btn-outline-danger w-100">
+                      <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
+                    </a>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -581,6 +612,7 @@
                 <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-arcade" onclick="window._switchJuegoStatsTab('arcade')">SQL Arcade</button>
                 <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-qf" onclick="window._switchJuegoStatsTab('qf')">Query Fighter</button>
                 <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-gta" onclick="window._switchJuegoStatsTab('gta')">GTASQL</button>
+                <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-poke" onclick="window._switchJuegoStatsTab('poke')">PokéSQL</button>
               </div>
             </div>
             <button class="btn btn-sm btn-outline-secondary" onclick="window._reloadAllJuegosStats()">
@@ -779,6 +811,54 @@
                 </table>
               </div>
             </div>
+
+            <!-- Panel Stats 5: PokéSQL: Aventura en Kanto -->
+            <div id="stats-panel-poke" class="d-none">
+              <div class="row g-3 mb-3">
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Misiones Superadas</div>
+                    <div class="fs-4 fw-bold text-success" id="poke-kpi-misiones">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Entrenadores Iniciados</div>
+                    <div class="fs-4 fw-bold text-info" id="poke-kpi-alumnos">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Campeones Liga (30/30)</div>
+                    <div class="fs-4 fw-bold text-warning" id="poke-kpi-completas">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">XP Progresiva Total</div>
+                    <div class="fs-4 fw-bold text-primary" id="poke-kpi-xp">—</div>
+                  </div>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-dark table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Alumno</th>
+                      <th>Por dónde va en Kanto</th>
+                      <th class="text-center">Progreso</th>
+                      <th class="text-center">XP Progresiva</th>
+                      <th class="text-center">Medallas</th>
+                      <th class="text-center">Pistas / Errores</th>
+                      <th class="text-end">Detalle</th>
+                    </tr>
+                  </thead>
+                  <tbody id="poke-stats-tbody">
+                    <tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando estadísticas...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -943,9 +1023,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../js/firebase-config.js"></script>
-<script src="../js/ejercicios-data.js?v=7"></script>
+<script src="../js/ejercicios-data.js?v=8"></script>
 <script>window.FIREBASE_CONFIG = FIREBASE_CONFIG; window.APP_CONFIG = APP_CONFIG;</script>
-<script type="module" src="js/clase.js?v=15"></script>
+<script type="module" src="js/clase.js?v=16"></script>
 <script src="../js/load-footer.js"></script>
   <!-- Modal Generador de Examen Test -->
   <div class="modal fade" id="modalExamenTest" tabindex="-1">
@@ -1206,6 +1286,26 @@
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body" id="gta-detalle-body">
+          <div class="text-center text-muted py-4">Cargando progreso...</div>
+        </div>
+        <div class="modal-footer border-top border-secondary">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detalle Progreso PokéSQL: Aventura en Kanto -->
+  <div class="modal fade" id="modal-pokesql-detalle" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content bg-dark text-light border-danger">
+        <div class="modal-header border-bottom border-danger">
+          <h5 class="modal-title text-danger">
+            <i class="fas fa-dragon me-2"></i>Seguimiento PokéSQL: <span id="poke-detalle-alumno-nombre"></span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="poke-detalle-body">
           <div class="text-center text-muted py-4">Cargando progreso...</div>
         </div>
         <div class="modal-footer border-top border-secondary">

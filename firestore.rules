@@ -285,6 +285,19 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: partidas_poke_sql (Juego PokéSQL: Aventura en Kanto)
+    // ─────────────────────────────────────────────────────────
+    match /partidas_poke_sql/{partidaId} {
+      allow read: if isDocente() || (isAuth() && resource.data.uid == request.auth.uid);
+      allow create: if isAuth()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.email == request.auth.token.email;
+      allow update: if isDocente()
+                    || (isAuth() && resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
   }
 }
 

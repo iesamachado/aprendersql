@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PokéSQL: Aventura en Kanto — AprenderSQL</title>
+  <meta name="description" content="Juego web educativo de SQL ambientado en Kanto con Pokédex SQLite en el navegador (sql.js), sprites reales y 30 misiones.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Carga inicial -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="loading-box">
+      <div class="loading-logo">Poké<span>SQL</span></div>
+      <div class="loading-subtitle">AVENTURA EN KANTO</div>
+      <div class="loading-spinner"></div>
+      <p id="loading-message">Encendiendo Pokédex SQLite WebAssembly y mapa de Kanto...</p>
+    </div>
+  </div>
+
+  <!-- HUD Superior estilo Pokédex -->
+  <header class="poke-hud">
+    <div class="hud-left">
+      <a href="../index.html" class="hud-back-btn">← AprenderSQL</a>
+      <div class="pokedex-lens" aria-hidden="true"></div>
+      <div class="pokedex-leds" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="hud-brand">
+        <span class="hud-logo">Poké<span>SQL</span></span>
+        <span class="hud-region">KANTO</span>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <div class="hud-trainer-pill">
+        <div class="hud-trainer-avatar" id="hud-trainer-avatar">R</div>
+        <div>
+          <div class="hud-trainer-name">
+            <span id="hud-trainer-name">Red</span>
+            <span id="hud-rank" class="hud-rank">Entrenador Novato</span>
+          </div>
+          <div class="hud-progress-wrap">
+            <div class="hud-progress-bar"><div id="hud-progress-fill" class="hud-progress-fill" style="width:0%"></div></div>
+            <span id="hud-progress-text" class="hud-progress-text">0/30</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vitrina de 8 Medallas de Kanto -->
+      <div id="badges-case" class="badges-case" aria-label="Vitrina de Medallas de Kanto"></div>
+
+      <!-- Contador Pokédex -->
+      <div id="hud-dex-counter" class="hud-dex-counter" title="Especies registradas en tu Pokédex">📖 0 / 45</div>
+    </div>
+
+    <div class="hud-actions">
+      <button type="button" id="btn-open-erd" class="hud-btn primary-blue">🗄️ Esquema Pokédex (ERD)</button>
+      <button type="button" id="btn-sound-toggle" class="hud-btn ghost" title="Activar/Silenciar sonidos 8-bit Game Boy">🔊</button>
+      <label class="teacher-switch" title="Desbloquea las 30 misiones y soluciones para demostraciones en clase">
+        <input type="checkbox" id="toggle-teacher-mode">
+        <span class="switch-slider"></span>
+        <span class="switch-label">Modo Profesor</span>
+      </label>
+      <button type="button" id="btn-reset-save" class="hud-btn ghost" title="Reiniciar progreso guardado">↺</button>
+    </div>
+  </header>
+
+  <!-- Interfaz Principal: Mapa de Kanto + Terminal Pokédex -->
+  <main class="main-workspace">
+
+    <!-- COLUMNA IZQUIERDA: MAPA SVG DE KANTO + MISIONES -->
+    <section class="panel map-panel" aria-label="Mapa de la Región de Kanto">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">MAPA TÁCTICO · REGIÓN DE KANTO</h2>
+          <p class="panel-subtitle">Haz clic en cualquier nodo desbloqueado para iniciar la misión</p>
+        </div>
+        <div class="map-legend">
+          <span class="legend-item"><i class="dot" style="background:#ef4444"></i>Acto I</span>
+          <span class="legend-item"><i class="dot" style="background:#38bdf8"></i>Acto II</span>
+          <span class="legend-item"><i class="dot" style="background:#facc15"></i>Acto III</span>
+          <span class="legend-item"><i class="dot" style="background:#a855f7"></i>Acto IV</span>
+          <span class="legend-item"><i class="dot" style="background:#22c55e"></i>Acto V</span>
+        </div>
+      </div>
+
+      <div class="map-viewport">
+        <div id="map-svg-container" class="map-svg-container"></div>
+        <div id="map-tooltip" class="map-tooltip" role="tooltip"></div>
+      </div>
+
+      <div class="missions-drawer">
+        <div id="act-tabs" class="act-tabs" role="tablist"></div>
+        <div id="mission-list" class="mission-list"></div>
+      </div>
+    </section>
+
+    <!-- COLUMNA DERECHA: BRIEFING + TERMINAL POKÉDEX + RESULTADOS VISUALES -->
+    <section class="right-column">
+
+      <article id="briefing-card" class="panel briefing-card">
+        <div class="briefing-top">
+          <div id="contact-avatar" class="contact-avatar"></div>
+          <div class="briefing-meta">
+            <div class="briefing-badges-row">
+              <span id="mission-act-badge" class="mission-act-badge">ACTO I</span>
+              <span id="mission-status-pill" class="mission-status-pill active">● ACTIVA</span>
+            </div>
+            <h1 id="mission-number-title" class="mission-title">MISIÓN 01 — Tu primera Pokédex</h1>
+            <div class="briefing-sub-row">
+              <span id="contact-name-role" class="contact-name-role"></span>
+              <span id="mission-location" class="mission-location">📍 Pueblo Paleta</span>
+            </div>
+            <div id="mission-concepts" class="mission-concepts"></div>
+          </div>
+          <div class="featured-artwork-wrap" title="Pokémon destacado de la misión">
+            <img id="mission-artwork" src="" alt="Artwork oficial del Pokémon">
+          </div>
+        </div>
+
+        <blockquote id="mission-narrative" class="mission-narrative"></blockquote>
+
+        <div class="objective-box">
+          <div class="objective-label">🎯 OBJETIVO POKÉDEX SQL</div>
+          <div id="mission-objective" class="objective-text"></div>
+        </div>
+      </article>
+
+      <article class="panel terminal-panel">
+        <div class="terminal-header">
+          <div class="terminal-title">
+            <span class="term-dots"><i></i><i></i><i></i></span>
+            <span class="term-prompt">pokedex@kanto:~$ sqlite3 kanto_dex.db</span>
+          </div>
+          <div id="table-quick-chips" class="table-quick-chips"></div>
+        </div>
+
+        <div class="editor-wrapper">
+          <textarea
+            id="sql-editor"
+            class="sql-editor"
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            placeholder="-- Escribe tu consulta SQL aquí (Tab indenta, Ctrl+Enter ejecuta)&#10;SELECT * FROM especies;"
+          ></textarea>
+        </div>
+
+        <div class="terminal-toolbar">
+          <div class="toolbar-left">
+            <button type="button" id="btn-run-sql" class="btn-poke btn-run">
+              ▶ Ejecutar Consulta <span class="kbd">Ctrl+Enter</span>
+            </button>
+            <button type="button" id="btn-reset-db" class="btn-poke btn-secondary" title="Restaura todas las tablas al estado inicial de esta misión">
+              ↺ Reiniciar BD de Misión
+            </button>
+          </div>
+          <div class="toolbar-right">
+            <button type="button" id="btn-hint" class="btn-poke btn-hint">
+              🧪 Consultar al Prof. Oak <span id="hint-counter" class="hint-badge">0/3</span>
+            </button>
+            <button type="button" id="btn-teacher-solution" class="btn-poke btn-teacher hidden">
+              🔑 Solución
+            </button>
+          </div>
+        </div>
+
+        <div id="hints-container" class="hints-container hidden"></div>
+      </article>
+
+      <article class="panel output-panel">
+        <div class="output-header">
+          <span class="output-title">PANTALLA DE RESULTADOS POKÉDEX</span>
+          <span id="output-meta" class="output-meta"></span>
+        </div>
+        <div id="output-feedback" class="output-feedback neutral"></div>
+        <div id="results-table-wrapper" class="results-table-wrapper"></div>
+      </article>
+
+    </section>
+  </main>
+
+  <!-- Modal Visual ERD Pokédex -->
+  <div id="erd-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="erd-modal-title">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div>
+          <h2 id="erd-modal-title">ESQUEMA RELACIONAL (ERD) · POKÉDEX KANTO</h2>
+          <p class="modal-sub">7 tablas conectadas · Pulsa <strong>Ver datos</strong> para inspeccionar filas con sprites reales</p>
+        </div>
+        <button type="button" id="btn-close-erd" class="modal-close-btn" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="erd-relations-bar">
+        <span><code>capturas.numero_pokedex</code> → <code>especies</code></span>
+        <span><code>capturas.id_entrenador</code> → <code>entrenadores</code></span>
+        <span><code>pokemon_movimientos.id_captura</code> → <code>capturas</code></span>
+        <span><code>pokemon_movimientos.id_movimiento</code> → <code>movimientos</code></span>
+        <span><code>gimnasios.lider_id</code> → <code>entrenadores</code></span>
+        <span><code>combates.retador_id / lider_id / ganador_id</code> → <code>entrenadores</code></span>
+      </div>
+      <div id="erd-preview-box" class="erd-preview-box hidden"></div>
+      <div id="erd-grid" class="erd-grid"></div>
+    </div>
+  </div>
+
+  <!-- Banner Animado Captura / Medalla Obtenida -->
+  <div id="mission-passed-banner" class="mission-banner-overlay" role="dialog" aria-modal="true">
+    <div class="mission-banner-card">
+      <img id="banner-artwork" class="banner-artwork" src="" alt="Pokémon capturado">
+      <div class="banner-stamp">¡MISIÓN COMPLETADA!</div>
+      <div id="banner-mission-title" class="banner-mission-title">M01 · Tu primera Pokédex</div>
+      <div id="banner-badge-alert" class="banner-badge-alert hidden">🏅 ¡MEDALLA OBTENIDA!</div>
+      <p id="banner-subtext" class="banner-subtext"></p>
+      <div class="banner-actions">
+        <button type="button" id="btn-banner-next" class="btn-poke btn-gold">Siguiente Misión →</button>
+        <button type="button" id="btn-banner-stay" class="btn-poke btn-secondary">Seguir en Pokédex</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="poke-toast" class="poke-toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
