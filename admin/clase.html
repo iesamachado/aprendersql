@@ -21,6 +21,61 @@
     }
     .block-toggle-card:hover { background: rgba(255,255,255,0.05); }
     .block-toggle-card.disabled { opacity: 0.5; filter: grayscale(1); pointer-events: none; }
+    .admin-game-card {
+      padding: 0;
+      overflow: hidden;
+    }
+    .admin-game-cover {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #0b0f17;
+    }
+    .admin-game-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+    .admin-game-card:hover .admin-game-cover img {
+      transform: scale(1.05);
+    }
+    .admin-game-cover::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(11,15,23,0.12) 45%, rgba(15,23,42,0.92) 100%);
+      pointer-events: none;
+    }
+    .admin-game-cover-top {
+      position: absolute;
+      top: 0.6rem;
+      left: 0.65rem;
+      right: 0.65rem;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .admin-game-cover-switch {
+      background: rgba(10, 14, 22, 0.78);
+      backdrop-filter: blur(4px);
+      padding: 0.25rem 0.45rem 0.2rem 2.75rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .admin-game-cover-bottom {
+      position: absolute;
+      left: 0.75rem;
+      bottom: 0.5rem;
+      z-index: 2;
+    }
+    .admin-game-body {
+      padding: 0.9rem 1rem 1rem;
+    }
     .form-switch .form-check-input { width: 2.5em; height: 1.25em; cursor: pointer; }
     .form-switch .form-check-input:checked { background-color: var(--success); border-color: var(--success); }
     
@@ -382,7 +437,7 @@
         <div class="admin-table-wrapper mb-4" style="border-color: rgba(13, 202, 240, 0.35);">
           <div class="admin-table-header d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: rgba(13, 202, 240, 0.08); border-bottom-color: rgba(13, 202, 240, 0.2);">
             <h5 class="mb-0 text-info"><i class="fas fa-dice me-2"></i>Juegos SQL — Activación en la Clase</h5>
-            <span class="small text-muted">Cada juego otorga XP logarítmica decreciente (máx. 10 victorias) + medallas</span>
+            <span class="small text-muted">XP logarítmica en Juegos rápidos · XP progresiva por Acto en GTASQL (hasta 180 XP) + medallas</span>
           </div>
           <div class="p-3">
             <p class="text-muted small mb-3">
@@ -390,74 +445,126 @@
             </p>
             <div class="row g-3">
               <!-- Juego 1: ¿Quién es Quién SQL? -->
-              <div class="col-lg-4">
-                <div class="block-toggle-card h-100 d-flex flex-column justify-content-between">
+              <div class="col-md-6 col-xl-3">
+                <div class="block-toggle-card admin-game-card h-100 d-flex flex-column justify-content-between" style="border-top: 3px solid #0dcaf0;">
                   <div>
-                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                      <div>
-                        <span class="badge bg-info text-dark">Nivel 1 · WHERE</span>
-                        <span class="badge bg-secondary ms-1" id="badge-estado-whoiswho_n1">Inactivo</span>
+                    <div class="admin-game-cover">
+                      <img src="../img/juegos/whoiswho.jpg" alt="Carátula de ¿Quién es Quién SQL?" loading="lazy">
+                      <div class="admin-game-cover-top">
+                        <span class="badge bg-secondary shadow-sm" id="badge-estado-whoiswho_n1">Inactivo</span>
+                        <div class="form-check form-switch mb-0 admin-game-cover-switch">
+                          <input class="form-check-input" type="checkbox" id="toggle-juego-whoiswho_n1" onchange="window._toggleJuegoClase('whoiswho_n1', this.checked)">
+                        </div>
                       </div>
-                      <div class="form-check form-switch mb-0">
-                        <input class="form-check-input" type="checkbox" id="toggle-juego-whoiswho_n1" onchange="window._toggleJuegoClase('whoiswho_n1', this.checked)">
+                      <div class="admin-game-cover-bottom">
+                        <span class="badge bg-info text-dark shadow-sm">Nivel 1 · WHERE</span>
                       </div>
                     </div>
-                    <h6 class="fw-bold mb-1"><i class="fas fa-user-secret text-info me-1"></i>¿Quién es Quién SQL?</h6>
-                    <p class="text-muted small mb-3">
-                      24 sospechosos en <code>Personajes</code> (SQLite + DiceBear). Ideal para dominar condiciones <code>WHERE</code>.
-                    </p>
+                    <div class="admin-game-body pb-2">
+                      <h6 class="fw-bold mb-1"><i class="fas fa-user-secret text-info me-1"></i>¿Quién es Quién SQL?</h6>
+                      <p class="text-muted small mb-0">
+                        24 sospechosos en <code>Personajes</code> (SQLite + DiceBear). Ideal para dominar condiciones <code>WHERE</code>.
+                      </p>
+                    </div>
                   </div>
-                  <a href="#" id="btn-preview-whoiswho" target="_blank" class="btn btn-sm btn-outline-info w-100">
-                    <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
-                  </a>
+                  <div class="admin-game-body pt-2">
+                    <a href="#" id="btn-preview-whoiswho" target="_blank" class="btn btn-sm btn-outline-info w-100">
+                      <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
+                    </a>
+                  </div>
                 </div>
               </div>
 
               <!-- Juego 2: SQL Arcade -->
-              <div class="col-lg-4">
-                <div class="block-toggle-card h-100 d-flex flex-column justify-content-between">
+              <div class="col-md-6 col-xl-3">
+                <div class="block-toggle-card admin-game-card h-100 d-flex flex-column justify-content-between" style="border-top: 3px solid #4f8ef7;">
                   <div>
-                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                      <div>
-                        <span class="badge bg-primary">3 Mundos · 12 Niveles</span>
-                        <span class="badge bg-secondary ms-1" id="badge-estado-sql_arcade">Inactivo</span>
+                    <div class="admin-game-cover">
+                      <img src="../img/juegos/sql-arcade.jpg" alt="Carátula de SQL Arcade" loading="lazy">
+                      <div class="admin-game-cover-top">
+                        <span class="badge bg-secondary shadow-sm" id="badge-estado-sql_arcade">Inactivo</span>
+                        <div class="form-check form-switch mb-0 admin-game-cover-switch">
+                          <input class="form-check-input" type="checkbox" id="toggle-juego-sql_arcade" onchange="window._toggleJuegoClase('sql_arcade', this.checked)">
+                        </div>
                       </div>
-                      <div class="form-check form-switch mb-0">
-                        <input class="form-check-input" type="checkbox" id="toggle-juego-sql_arcade" onchange="window._toggleJuegoClase('sql_arcade', this.checked)">
+                      <div class="admin-game-cover-bottom">
+                        <span class="badge bg-primary shadow-sm">3 Mundos · 12 Niveles</span>
                       </div>
                     </div>
-                    <h6 class="fw-bold mb-1"><i class="fas fa-gamepad text-primary me-1"></i>SQL Arcade (Query Invaders)</h6>
-                    <p class="text-muted small mb-3">
-                      Construcción de consultas por fichas en SQLite real: <code>SELECT</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code> y <code>JOIN</code>.
-                    </p>
+                    <div class="admin-game-body pb-2">
+                      <h6 class="fw-bold mb-1"><i class="fas fa-gamepad text-primary me-1"></i>SQL Arcade (Query Invaders)</h6>
+                      <p class="text-muted small mb-0">
+                        Construcción de consultas por fichas en SQLite real: <code>SELECT</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code> y <code>JOIN</code>.
+                      </p>
+                    </div>
                   </div>
-                  <a href="#" id="btn-preview-sql-arcade" target="_blank" class="btn btn-sm btn-outline-primary w-100">
-                    <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
-                  </a>
+                  <div class="admin-game-body pt-2">
+                    <a href="#" id="btn-preview-sql-arcade" target="_blank" class="btn btn-sm btn-outline-primary w-100">
+                      <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
+                    </a>
+                  </div>
                 </div>
               </div>
 
               <!-- Juego 3: Query Fighter -->
-              <div class="col-lg-4">
-                <div class="block-toggle-card h-100 d-flex flex-column justify-content-between">
+              <div class="col-md-6 col-xl-3">
+                <div class="block-toggle-card admin-game-card h-100 d-flex flex-column justify-content-between" style="border-top: 3px solid #ef4444;">
                   <div>
-                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                      <div>
-                        <span class="badge bg-danger">6 Jefes + Boss Rush</span>
-                        <span class="badge bg-secondary ms-1" id="badge-estado-query_fighter">Inactivo</span>
+                    <div class="admin-game-cover">
+                      <img src="../img/juegos/query-fighter.jpg" alt="Carátula de Query Fighter" loading="lazy">
+                      <div class="admin-game-cover-top">
+                        <span class="badge bg-secondary shadow-sm" id="badge-estado-query_fighter">Inactivo</span>
+                        <div class="form-check form-switch mb-0 admin-game-cover-switch">
+                          <input class="form-check-input" type="checkbox" id="toggle-juego-query_fighter" onchange="window._toggleJuegoClase('query_fighter', this.checked)">
+                        </div>
                       </div>
-                      <div class="form-check form-switch mb-0">
-                        <input class="form-check-input" type="checkbox" id="toggle-juego-query_fighter" onchange="window._toggleJuegoClase('query_fighter', this.checked)">
+                      <div class="admin-game-cover-bottom">
+                        <span class="badge bg-danger shadow-sm">6 Jefes + Boss Rush</span>
                       </div>
                     </div>
-                    <h6 class="fw-bold mb-1"><i class="fas fa-bolt text-danger me-1"></i>Query Fighter</h6>
-                    <p class="text-muted small mb-3">
-                      Combates contrarreloj contra trampas clásicas de SQL (<code>NULL</code>, <code>HAVING</code>, <code>LEFT JOIN</code>, <code>DISTINCT</code>, subconsultas).
-                    </p>
+                    <div class="admin-game-body pb-2">
+                      <h6 class="fw-bold mb-1"><i class="fas fa-bolt text-danger me-1"></i>Query Fighter</h6>
+                      <p class="text-muted small mb-0">
+                        Combates contrarreloj contra trampas clásicas de SQL (<code>NULL</code>, <code>HAVING</code>, <code>LEFT JOIN</code>, <code>DISTINCT</code>, subconsultas).
+                      </p>
+                    </div>
                   </div>
-                  <a href="#" id="btn-preview-query-fighter" target="_blank" class="btn btn-sm btn-outline-danger w-100">
-                    <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
-                  </a>
+                  <div class="admin-game-body pt-2">
+                    <a href="#" id="btn-preview-query-fighter" target="_blank" class="btn btn-sm btn-outline-danger w-100">
+                      <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Juego 4: GTASQL: Neo-Sevilla -->
+              <div class="col-md-6 col-xl-3">
+                <div class="block-toggle-card admin-game-card h-100 d-flex flex-column justify-content-between" style="border-top: 3px solid #f1c40f;">
+                  <div>
+                    <div class="admin-game-cover">
+                      <img src="../img/juegos/gtasql.jpg" alt="Carátula de GTASQL: Neo-Sevilla" loading="lazy">
+                      <div class="admin-game-cover-top">
+                        <span class="badge bg-secondary shadow-sm" id="badge-estado-gta_sql">Inactivo</span>
+                        <div class="form-check form-switch mb-0 admin-game-cover-switch">
+                          <input class="form-check-input" type="checkbox" id="toggle-juego-gta_sql" onchange="window._toggleJuegoClase('gta_sql', this.checked)">
+                        </div>
+                      </div>
+                      <div class="admin-game-cover-bottom">
+                        <span class="badge bg-warning text-dark shadow-sm">5 Actos · 30 Misiones</span>
+                      </div>
+                    </div>
+                    <div class="admin-game-body pb-2">
+                      <h6 class="fw-bold mb-1"><i class="fas fa-map-marked-alt text-warning me-1"></i>GTASQL: Neo-Sevilla</h6>
+                      <p class="text-muted small mb-0">
+                        Aventura interactiva con mapa táctico sobre 7 tablas SQLite: <code>JOIN</code>, subconsultas, CTEs, Window Functions y <code>UPDATE/DELETE</code>.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="admin-game-body pt-2">
+                    <a href="#" id="btn-preview-gtasql" target="_blank" class="btn btn-sm btn-outline-warning w-100">
+                      <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>
@@ -473,6 +580,7 @@
                 <button type="button" class="btn btn-info text-dark fw-semibold" id="btn-stats-tab-wiw" onclick="window._switchJuegoStatsTab('wiw')">¿Quién es Quién?</button>
                 <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-arcade" onclick="window._switchJuegoStatsTab('arcade')">SQL Arcade</button>
                 <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-qf" onclick="window._switchJuegoStatsTab('qf')">Query Fighter</button>
+                <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-gta" onclick="window._switchJuegoStatsTab('gta')">GTASQL</button>
               </div>
             </div>
             <button class="btn btn-sm btn-outline-secondary" onclick="window._reloadAllJuegosStats()">
@@ -618,6 +726,54 @@
                     </tr>
                   </thead>
                   <tbody id="qf-stats-tbody">
+                    <tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando estadísticas...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Panel Stats 4: GTASQL: Neo-Sevilla -->
+            <div id="stats-panel-gta" class="d-none">
+              <div class="row g-3 mb-3">
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Misiones Superadas</div>
+                    <div class="fs-4 fw-bold text-success" id="gta-kpi-misiones">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Alumnos Iniciados</div>
+                    <div class="fs-4 fw-bold text-info" id="gta-kpi-alumnos">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Campañas 30/30</div>
+                    <div class="fs-4 fw-bold text-warning" id="gta-kpi-completas">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">XP Progresiva Total</div>
+                    <div class="fs-4 fw-bold text-primary" id="gta-kpi-xp">—</div>
+                  </div>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-dark table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Alumno</th>
+                      <th>Por dónde va</th>
+                      <th class="text-center">Progreso</th>
+                      <th class="text-center">XP Progresiva</th>
+                      <th class="text-center">Medallas</th>
+                      <th class="text-center">Pistas / Errores</th>
+                      <th class="text-end">Detalle</th>
+                    </tr>
+                  </thead>
+                  <tbody id="gta-stats-tbody">
                     <tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando estadísticas...</td></tr>
                   </tbody>
                 </table>
@@ -787,9 +943,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../js/firebase-config.js"></script>
-<script src="../js/ejercicios-data.js?v=4"></script>
+<script src="../js/ejercicios-data.js?v=7"></script>
 <script>window.FIREBASE_CONFIG = FIREBASE_CONFIG; window.APP_CONFIG = APP_CONFIG;</script>
-<script type="module" src="js/clase.js?v=13"></script>
+<script type="module" src="js/clase.js?v=15"></script>
 <script src="../js/load-footer.js"></script>
   <!-- Modal Generador de Examen Test -->
   <div class="modal fade" id="modalExamenTest" tabindex="-1">
@@ -1031,6 +1187,26 @@
         </div>
         <div class="modal-body" id="wiw-detalle-body">
           <div class="text-center text-muted py-4">Cargando partidas...</div>
+        </div>
+        <div class="modal-footer border-top border-secondary">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detalle Progreso GTASQL: Neo-Sevilla -->
+  <div class="modal fade" id="modal-gtasql-detalle" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content bg-dark text-light border-warning">
+        <div class="modal-header border-bottom border-warning">
+          <h5 class="modal-title text-warning">
+            <i class="fas fa-map-marked-alt me-2"></i>Seguimiento GTASQL: <span id="gta-detalle-alumno-nombre"></span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="gta-detalle-body">
+          <div class="text-center text-muted py-4">Cargando progreso...</div>
         </div>
         <div class="modal-footer border-top border-secondary">
           <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>

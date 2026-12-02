@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GTASQL: Neo-Sevilla — AprenderSQL</title>
+  <meta name="description" content="Juego web educativo de SQL ambientado en Neo-Sevilla con SQLite en el navegador (sql.js) y 30 misiones interactivas.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+
+  <!-- Google Fonts: Bebas Neue, Oswald, Inter y JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Pantalla de carga inicial de sql.js -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="loading-box">
+      <div class="loading-logo">GTA<span>SQL</span></div>
+      <div class="loading-subtitle">NEO-SEVILLA</div>
+      <div class="loading-spinner"></div>
+      <p id="loading-message">Cargando motor SQLite WebAssembly y red de Neo-Sevilla...</p>
+    </div>
+  </div>
+
+  <!-- HUD Superior estilo GTA V / Vice City -->
+  <header class="gta-hud">
+    <div class="hud-left">
+      <a href="../index.html" class="hud-back-btn" title="Volver a AprenderSQL">← AprenderSQL</a>
+      <div class="hud-brand">
+        <span class="hud-logo">GTA<span class="accent-cyan">SQL</span></span>
+        <span class="hud-city">NEO-SEVILLA</span>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <!-- Perfil Jugador V -->
+      <div class="hud-player-pill">
+        <div class="hud-avatar-v">V</div>
+        <div class="hud-player-info">
+          <div class="hud-player-name">V <span id="hud-rank" class="hud-rank">Novato de Los Muelles</span></div>
+          <div class="hud-progress-wrap">
+            <div class="hud-progress-bar"><div id="hud-progress-fill" class="hud-progress-fill" style="width: 0%"></div></div>
+            <span id="hud-progress-text" class="hud-progress-text">0/30</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dinero / Respeto -->
+      <div class="hud-money-block">
+        <div id="hud-cash" class="hud-cash">$0</div>
+        <div id="hud-respect" class="hud-respect">0 RESPETO</div>
+      </div>
+
+      <!-- Estrellas de Búsqueda Policial -->
+      <div class="hud-wanted-block">
+        <div id="wanted-stars" class="wanted-stars" aria-label="Nivel de búsqueda policial"></div>
+        <button type="button" id="btn-bribe-police" class="btn-bribe hidden" title="Reducir nivel de búsqueda">🚓 Bajar ★</button>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button type="button" id="btn-open-erd" class="hud-btn primary-cyan">
+        🗄️ Esquema BD (ERD)
+      </button>
+
+      <label class="teacher-switch" title="Desbloquea las 30 misiones y el botón de solución para demostraciones en clase">
+        <input type="checkbox" id="toggle-teacher-mode">
+        <span class="switch-slider"></span>
+        <span class="switch-label">Modo Profesor</span>
+      </label>
+
+      <button type="button" id="btn-reset-save" class="hud-btn danger-ghost" title="Borrar todo el progreso guardado">
+        ↺
+      </button>
+    </div>
+  </header>
+
+  <!-- Interfaz Principal: Mapa Interactivo + Terminal SQL -->
+  <main class="main-workspace">
+
+    <!-- COLUMNA IZQUIERDA: MAPA DE NEO-SEVILLA + SELECTOR DE MISIONES -->
+    <section class="panel map-panel" aria-label="Mapa de Neo-Sevilla">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">RADAR TÁCTICO · NEO-SEVILLA</h2>
+          <p class="panel-subtitle">Haz clic en un marcador del mapa para cargar el encargo</p>
+        </div>
+        <div class="map-legend">
+          <span class="legend-item"><i class="dot" style="background:#f1c40f"></i>T Muelles</span>
+          <span class="legend-item"><i class="dot" style="background:#e84393"></i>R Puerto</span>
+          <span class="legend-item"><i class="dot" style="background:#ff9f43"></i>C Casino</span>
+          <span class="legend-item"><i class="dot" style="background:#00f2fe"></i>Z Centro</span>
+          <span class="legend-item"><i class="dot" style="background:#e74c3c"></i>P Root</span>
+        </div>
+      </div>
+
+      <!-- Mapa Vectorial SVG -->
+      <div class="map-viewport">
+        <div id="map-svg-container" class="map-svg-container"></div>
+        <div id="map-tooltip" class="map-tooltip" role="tooltip"></div>
+      </div>
+
+      <!-- Filtro de Actos y Lista de Misiones -->
+      <div class="missions-drawer">
+        <div id="act-tabs" class="act-tabs" role="tablist"></div>
+        <div id="mission-list" class="mission-list"></div>
+      </div>
+    </section>
+
+    <!-- COLUMNA DERECHA: BRIEFING + TERMINAL SQL + RESULTADOS -->
+    <section class="right-column">
+
+      <!-- Panel de Briefing Narrativo -->
+      <article id="briefing-card" class="panel briefing-card">
+        <div class="briefing-top">
+          <div id="contact-avatar" class="contact-avatar"></div>
+          <div class="briefing-meta">
+            <div class="briefing-badges-row">
+              <span id="mission-act-badge" class="mission-act-badge">ACTO I</span>
+              <span id="mission-status-pill" class="mission-status-pill active">● ACTIVA</span>
+              <span id="mission-reward" class="mission-reward">+$1.500</span>
+            </div>
+            <h1 id="mission-number-title" class="mission-title">MISIÓN 01 — Bienvenido a la calle</h1>
+            <div class="briefing-sub-row">
+              <span id="contact-name-role" class="contact-name-role"></span>
+              <span id="mission-barrio" class="mission-barrio">📍 Los Muelles</span>
+            </div>
+            <div id="mission-concepts" class="mission-concepts"></div>
+          </div>
+        </div>
+
+        <blockquote id="mission-narrative" class="mission-narrative"></blockquote>
+
+        <div class="objective-box">
+          <div class="objective-label">🎯 OBJETIVO TÉCNICO SQL</div>
+          <div id="mission-objective" class="objective-text"></div>
+        </div>
+      </article>
+
+      <!-- Terminal Hacker SQL -->
+      <article class="panel terminal-panel">
+        <div class="terminal-header">
+          <div class="terminal-title">
+            <span class="term-dots"><i></i><i></i><i></i></span>
+            <span class="term-prompt">root@neo-sevilla:~# sqlite3 city_db</span>
+          </div>
+          <div id="table-quick-chips" class="table-quick-chips"></div>
+        </div>
+
+        <div class="editor-wrapper">
+          <textarea
+            id="sql-editor"
+            class="sql-editor"
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            placeholder="-- Escribe aquí tu consulta SQL (Tab indenta, Ctrl+Enter ejecuta)&#10;SELECT * FROM bandas;"
+          ></textarea>
+        </div>
+
+        <div class="terminal-toolbar">
+          <div class="toolbar-left">
+            <button type="button" id="btn-run-sql" class="btn-gta btn-run">
+              ▶ Ejecutar Consulta <span class="kbd">Ctrl+Enter</span>
+            </button>
+            <button type="button" id="btn-reset-db" class="btn-gta btn-secondary" title="Restaura todas las tablas al estado inicial de esta misión">
+              ↺ Reiniciar BD de Misión
+            </button>
+          </div>
+
+          <div class="toolbar-right">
+            <button type="button" id="btn-hint" class="btn-gta btn-hint">
+              📞 Llamar a Contacto <span id="hint-counter" class="hint-badge">0/3</span>
+            </button>
+            <button type="button" id="btn-teacher-solution" class="btn-gta btn-teacher hidden" title="Cargar solución oficial (Modo Profesor)">
+              🔑 Solución
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel de Pistas Progresivas -->
+        <div id="hints-container" class="hints-container hidden"></div>
+      </article>
+
+      <!-- Panel de Resultados y Alertas -->
+      <article class="panel output-panel">
+        <div class="output-header">
+          <span class="output-title">SALIDA DE TERMINAL</span>
+          <span id="output-meta" class="output-meta"></span>
+        </div>
+        <div id="output-feedback" class="output-feedback neutral"></div>
+        <div id="results-table-wrapper" class="results-table-wrapper"></div>
+      </article>
+
+    </section>
+  </main>
+
+  <!-- Modal Visual ERD (Esquema de Base de Datos) -->
+  <div id="erd-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="erd-modal-title">
+    <div class="modal-window erd-window">
+      <div class="modal-header">
+        <div>
+          <h2 id="erd-modal-title">ESQUEMA RELACIONAL (ERD) · NEO-SEVILLA</h2>
+          <p class="modal-sub">7 tablas conectadas · Haz clic en <strong>Ver datos</strong> para inspeccionar filas reales sin afectar la misión</p>
+        </div>
+        <button type="button" id="btn-close-erd" class="modal-close-btn" aria-label="Cerrar esquema">✕</button>
+      </div>
+
+      <!-- Mapa rápido de relaciones FK -->
+      <div class="erd-relations-bar">
+        <span><code>personajes.banda_id</code> → <code>bandas.id_banda</code></span>
+        <span><code>bandas.lider_id</code> → <code>personajes.id_personaje</code></span>
+        <span><code>vehiculos.propietario_id</code> → <code>personajes</code></span>
+        <span><code>transacciones.origen_id / destino_id</code> → <code>personajes</code></span>
+        <span><code>llamadas.emisor_id / receptor_id</code> → <code>personajes</code></span>
+        <span><code>propiedades.propietario_id</code> → <code>personajes</code></span>
+        <span><code>antecedentes.personaje_id / agente_id</code> → <code>personajes</code></span>
+      </div>
+
+      <div id="erd-preview-box" class="erd-preview-box hidden"></div>
+      <div id="erd-grid" class="erd-grid"></div>
+    </div>
+  </div>
+
+  <!-- Banner Animado Estilo GTA: MISIÓN SUPERADA -->
+  <div id="mission-passed-banner" class="mission-banner-overlay" role="dialog" aria-modal="true">
+    <div class="mission-banner-card">
+      <div class="banner-stamp">MISIÓN SUPERADA</div>
+      <div id="banner-mission-title" class="banner-mission-title">M01 · Bienvenido a la calle</div>
+      <div id="banner-reward" class="banner-reward">+$1.500 / +150 RESPETO</div>
+      <p id="banner-subtext" class="banner-subtext"></p>
+      <div class="banner-actions">
+        <button type="button" id="btn-banner-next" class="btn-gta btn-gold">Siguiente Misión →</button>
+        <button type="button" id="btn-banner-stay" class="btn-gta btn-secondary">Seguir en Terminal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificaciones -->
+  <div id="gta-toast" class="gta-toast" role="status" aria-live="polite"></div>
+
+  <!-- sql.js desde CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

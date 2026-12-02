@@ -1030,7 +1030,7 @@ function renderAllTandasUI() {
 
   // Actualizar botón discreto "Juegos" en la barra de navegación superior
   const activos = clase.juegosActivos || {};
-  const enabledGamesCount = ['whoiswho_n1', 'sql_arcade', 'query_fighter'].filter(k => activos[k] === true).length;
+  const enabledGamesCount = ['whoiswho_n1', 'sql_arcade', 'query_fighter', 'gta_sql'].filter(k => activos[k] === true).length;
   const navJuegosBtn = document.getElementById('btn-nav-juegos');
   const navJuegosCount = document.getElementById('nav-juegos-count');
   if (navJuegosBtn) {

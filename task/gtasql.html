@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GTASQL: Neo-Sevilla — AprenderSQL</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/task-shared.css">
+  <link rel="stylesheet" href="../gtasql/styles.css">
+  <script src="../js/theme-switcher.js"></script>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <style>
+    /* Integración limpia entre task-navbar de AprenderSQL y el HUD de GTASQL */
+    body.task-body {
+      background-color: #0d0f12;
+      font-family: var(--font-body);
+    }
+    .gta-hud {
+      position: relative;
+      top: auto;
+      z-index: 20;
+    }
+    .map-panel {
+      top: 76px;
+    }
+    .gtasql-disabled-card {
+      background: rgba(20, 24, 30, 0.94);
+      border: 1px solid rgba(241, 196, 15, 0.35);
+      border-radius: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+    .banner-xp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(0, 242, 254, 0.14);
+      border: 1px solid rgba(0, 242, 254, 0.45);
+      color: #00f2fe;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 0.85rem;
+    }
+    .banner-medals {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .hud-avatar-v.has-photo {
+      padding: 0;
+      overflow: hidden;
+      background: #161d29;
+      border: 2px solid var(--gta-cyan);
+    }
+    .hud-avatar-v.has-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .root-user-avatar-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #2a0d12, #0d1015);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .root-user-avatar-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .root-user-avatar-tag {
+      position: absolute;
+      bottom: 2px;
+      right: 3px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      color: #ff6b6b;
+      background: rgba(10, 12, 16, 0.88);
+      padding: 1px 4px;
+      border-radius: 3px;
+      border: 1px solid rgba(231, 76, 60, 0.6);
+    }
+    .banner-user-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--gta-yellow);
+      box-shadow: 0 0 24px rgba(241, 196, 15, 0.45);
+      background: #141a23;
+      margin-bottom: 0.65rem;
+    }
+    .mission-xp-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.12rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(0, 242, 254, 0.14);
+      border: 1px solid rgba(0, 242, 254, 0.4);
+      color: var(--gta-cyan);
+    }
+    .mission-xp-pill.earned {
+      background: rgba(46, 204, 113, 0.14);
+      border-color: rgba(46, 204, 113, 0.4);
+      color: var(--gta-green);
+    }
+  </style>
+</head>
+<body class="task-body">
+
+<!-- Navbar estándar de AprenderSQL (idéntica a ¿Quién es Quién?, SQL Arcade y Query Fighter) -->
+<nav class="task-navbar">
+  <div class="brand cursor-pointer" id="btn-volver-clase">
+    <i class="fas fa-arrow-left me-2 text-secondary"></i>
+    <div class="icon" style="background:linear-gradient(135deg,#f1c40f,#e67e22);"><i class="fas fa-map-marked-alt text-dark"></i></div>
+    <div class="d-flex flex-column lh-1">
+      <span class="fw-bold">GTASQL: Neo-Sevilla</span>
+      <small class="text-secondary" style="font-size:0.72rem;" id="gtasql-navbar-subtitle">5 Actos · 30 Misiones SQL</small>
+    </div>
+  </div>
+
+  <div class="d-flex align-items-center gap-2 gap-md-3">
+    <span id="gtasql-preview-badge" class="badge bg-warning text-dark d-none">
+      <i class="fas fa-eye me-1"></i>Vista Previa Docente
+    </span>
+    <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50 d-none d-md-inline-flex align-items-center" id="hud-next-xp-badge" title="XP progresiva por Acto: Acto I (+2), II (+4), III (+6), IV (+8), V (+10) · Total 180 XP">
+      <i class="fas fa-bolt me-1"></i>Misión actual: +2 XP
+    </span>
+    <div class="points-badge">
+      <i class="fas fa-star text-warning"></i> <span id="user-points">0</span> pts
+    </div>
+    <div class="user-profile dropdown">
+      <div class="d-flex align-items-center gap-2 cursor-pointer" data-bs-toggle="dropdown">
+        <span class="text-sm fw-medium d-none d-lg-block text-secondary" id="user-name">Usuario</span>
+        <img src="" alt="avatar" id="user-avatar" style="width:32px;height:32px;border-radius:50%;background:#1e293b">
+      </div>
+      <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark shadow">
+        <li><a class="dropdown-item" href="medallero.html"><i class="fas fa-medal me-2"></i>Logros y Medallas</a></li>
+        <li><a class="dropdown-item" href="clases.html"><i class="fas fa-chalkboard-teacher me-2"></i>Mis Clases</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="#" id="btn-logout"><i class="fas fa-sign-out-alt me-2"></i>Cerrar sesión</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Carga inicial -->
+<div id="gtasql-loading" class="container py-5 text-center">
+  <div class="loading-box">
+    <div class="loading-logo">GTA<span>SQL</span></div>
+    <div class="loading-subtitle">NEO-SEVILLA</div>
+    <div class="loading-spinner"></div>
+    <p id="loading-message" class="text-secondary">Conectando con tu cuenta y cargando motor SQLite WebAssembly...</p>
+  </div>
+</div>
+
+<!-- Bloqueo si el juego está desactivado en la clase -->
+<div id="gtasql-disabled-alert" class="container py-5 d-none">
+  <div class="gtasql-disabled-card p-5 text-center mx-auto" style="max-width:600px;">
+    <div class="fs-1 mb-3">🔒</div>
+    <h4 class="fw-bold text-white mb-2">GTASQL: Neo-Sevilla no está activado en esta clase</h4>
+    <p class="text-secondary mb-4">Tu docente aún no ha activado <strong>GTASQL: Neo-Sevilla</strong> para esta clase.</p>
+    <a href="clases.html" id="btn-disabled-back" class="btn btn-warning text-dark fw-bold">
+      <i class="fas fa-arrow-left me-2"></i>Volver a Juegos SQL
+    </a>
+  </div>
+</div>
+
+<!-- Contenedor principal del juego -->
+<div id="gtasql-root" class="d-none">
+
+  <!-- HUD Táctico GTA -->
+  <header class="gta-hud">
+    <div class="hud-left">
+      <div class="hud-brand">
+        <span class="hud-logo">GTA<span class="accent-cyan">SQL</span></span>
+        <span class="hud-city">NEO-SEVILLA</span>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <!-- Perfil Jugador (Avatar real del usuario en la web) -->
+      <div class="hud-player-pill">
+        <div class="hud-avatar-v has-photo" id="hud-avatar-wrap">
+          <img id="hud-player-avatar" src="" alt="Avatar del jugador">
+        </div>
+        <div class="hud-player-info">
+          <div class="hud-player-name"><span id="hud-player-handle">V</span> <span id="hud-rank" class="hud-rank">Novato de Los Muelles</span></div>
+          <div class="hud-progress-wrap">
+            <div class="hud-progress-bar"><div id="hud-progress-fill" class="hud-progress-fill" style="width: 0%"></div></div>
+            <span id="hud-progress-text" class="hud-progress-text">0/30</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dinero / Respeto -->
+      <div class="hud-money-block">
+        <div id="hud-cash" class="hud-cash">$0</div>
+        <div id="hud-respect" class="hud-respect">0 RESPETO</div>
+      </div>
+
+      <!-- Estrellas de Búsqueda Policial -->
+      <div class="hud-wanted-block">
+        <div id="wanted-stars" class="wanted-stars" aria-label="Nivel de búsqueda policial"></div>
+        <button type="button" id="btn-bribe-police" class="btn-bribe hidden" title="Reducir nivel de búsqueda">🚓 Bajar ★</button>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button type="button" id="btn-open-erd" class="hud-btn primary-cyan">
+        🗄️ Esquema BD (ERD)
+      </button>
+
+      <!-- Modo Profesor: visible únicamente para docentes y administradores -->
+      <label id="teacher-switch-wrap" class="teacher-switch hidden" title="Desbloquea las 30 misiones y el botón de solución para demostraciones en clase">
+        <input type="checkbox" id="toggle-teacher-mode">
+        <span class="switch-slider"></span>
+        <span class="switch-label">Modo Profesor</span>
+      </label>
+
+      <button type="button" id="btn-reset-save" class="hud-btn danger-ghost" title="Reiniciar campaña local (mantiene tu XP y medallas)">
+        ↺
+      </button>
+    </div>
+  </header>
+
+  <!-- Interfaz Principal: Mapa Interactivo + Terminal SQL -->
+  <main class="main-workspace">
+
+    <!-- COLUMNA IZQUIERDA: MAPA DE NEO-SEVILLA + SELECTOR DE MISIONES -->
+    <section class="panel map-panel" aria-label="Mapa de Neo-Sevilla">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">RADAR TÁCTICO · NEO-SEVILLA</h2>
+          <p class="panel-subtitle">Haz clic en un marcador del mapa para cargar el encargo</p>
+        </div>
+        <div class="map-legend">
+          <span class="legend-item"><i class="dot" style="background:#f1c40f"></i>T Muelles</span>
+          <span class="legend-item"><i class="dot" style="background:#e84393"></i>R Puerto</span>
+          <span class="legend-item"><i class="dot" style="background:#ff9f43"></i>C Casino</span>
+          <span class="legend-item"><i class="dot" style="background:#00f2fe"></i>Z Centro</span>
+          <span class="legend-item"><i class="dot" style="background:#e74c3c"></i>P Root</span>
+        </div>
+      </div>
+
+      <!-- Mapa Vectorial SVG -->
+      <div class="map-viewport">
+        <div id="map-svg-container" class="map-svg-container"></div>
+        <div id="map-tooltip" class="map-tooltip" role="tooltip"></div>
+      </div>
+
+      <!-- Filtro de Actos y Lista de Misiones -->
+      <div class="missions-drawer">
+        <div id="act-tabs" class="act-tabs" role="tablist"></div>
+        <div id="mission-list" class="mission-list"></div>
+      </div>
+    </section>
+
+    <!-- COLUMNA DERECHA: BRIEFING + TERMINAL SQL + RESULTADOS -->
+    <section class="right-column">
+
+      <!-- Panel de Briefing Narrativo -->
+      <article id="briefing-card" class="panel briefing-card">
+        <div class="briefing-top">
+          <div id="contact-avatar" class="contact-avatar"></div>
+          <div class="briefing-meta">
+            <div class="briefing-badges-row">
+              <span id="mission-act-badge" class="mission-act-badge">ACTO I</span>
+              <span id="mission-status-pill" class="mission-status-pill active">● ACTIVA</span>
+              <span id="mission-xp-pill" class="mission-xp-pill">⚡ +2 XP</span>
+              <span id="mission-reward" class="mission-reward">+$1.500</span>
+            </div>
+            <h1 id="mission-number-title" class="mission-title">MISIÓN 01 — Bienvenido a la calle</h1>
+            <div class="briefing-sub-row">
+              <span id="contact-name-role" class="contact-name-role"></span>
+              <span id="mission-barrio" class="mission-barrio">📍 Los Muelles</span>
+            </div>
+            <div id="mission-concepts" class="mission-concepts"></div>
+          </div>
+        </div>
+
+        <blockquote id="mission-narrative" class="mission-narrative"></blockquote>
+
+        <div class="objective-box">
+          <div class="objective-label">🎯 OBJETIVO TÉCNICO SQL</div>
+          <div id="mission-objective" class="objective-text"></div>
+        </div>
+      </article>
+
+      <!-- Terminal Hacker SQL -->
+      <article class="panel terminal-panel">
+        <div class="terminal-header">
+          <div class="terminal-title">
+            <span class="term-dots"><i></i><i></i><i></i></span>
+            <span class="term-prompt">root@neo-sevilla:~# sqlite3 city_db</span>
+          </div>
+          <div id="table-quick-chips" class="table-quick-chips"></div>
+        </div>
+
+        <div class="editor-wrapper">
+          <textarea
+            id="sql-editor"
+            class="sql-editor"
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            placeholder="-- Escribe aquí tu consulta SQL (Tab indenta, Ctrl+Enter ejecuta)&#10;SELECT * FROM bandas;"
+          ></textarea>
+        </div>
+
+        <div class="terminal-toolbar">
+          <div class="toolbar-left">
+            <button type="button" id="btn-run-sql" class="btn-gta btn-run">
+              ▶ Ejecutar Consulta <span class="kbd">Ctrl+Enter</span>
+            </button>
+            <button type="button" id="btn-reset-db" class="btn-gta btn-secondary" title="Restaura todas las tablas al estado inicial de esta misión">
+              ↺ Reiniciar BD de Misión
+            </button>
+          </div>
+
+          <div class="toolbar-right">
+            <button type="button" id="btn-hint" class="btn-gta btn-hint">
+              📞 Llamar a Contacto <span id="hint-counter" class="hint-badge">0/3</span>
+            </button>
+            <button type="button" id="btn-teacher-solution" class="btn-gta btn-teacher hidden" title="Cargar solución oficial (Modo Profesor)">
+              🔑 Solución
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel de Pistas Progresivas -->
+        <div id="hints-container" class="hints-container hidden"></div>
+      </article>
+
+      <!-- Panel de Resultados y Alertas -->
+      <article class="panel output-panel">
+        <div class="output-header">
+          <span class="output-title">SALIDA DE TERMINAL</span>
+          <span id="output-meta" class="output-meta"></span>
+        </div>
+        <div id="output-feedback" class="output-feedback neutral"></div>
+        <div id="results-table-wrapper" class="results-table-wrapper"></div>
+      </article>
+
+    </section>
+  </main>
+
+</div>
+
+<!-- Modal Visual ERD (Esquema de Base de Datos) -->
+<div id="erd-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="erd-modal-title">
+  <div class="modal-window erd-window">
+    <div class="modal-header">
+      <div>
+        <h2 id="erd-modal-title">ESQUEMA RELACIONAL (ERD) · NEO-SEVILLA</h2>
+        <p class="modal-sub">7 tablas conectadas · Haz clic en <strong>Ver datos</strong> para inspeccionar filas reales sin afectar la misión</p>
+      </div>
+      <button type="button" id="btn-close-erd" class="modal-close-btn" aria-label="Cerrar esquema">✕</button>
+    </div>
+
+    <div class="erd-relations-bar">
+      <span><code>personajes.banda_id</code> → <code>bandas.id_banda</code></span>
+      <span><code>bandas.lider_id</code> → <code>personajes.id_personaje</code></span>
+      <span><code>vehiculos.propietario_id</code> → <code>personajes</code></span>
+      <span><code>transacciones.origen_id / destino_id</code> → <code>personajes</code></span>
+      <span><code>llamadas.emisor_id / receptor_id</code> → <code>personajes</code></span>
+      <span><code>propiedades.propietario_id</code> → <code>personajes</code></span>
+      <span><code>antecedentes.personaje_id / agente_id</code> → <code>personajes</code></span>
+    </div>
+
+    <div id="erd-preview-box" class="erd-preview-box hidden"></div>
+    <div id="erd-grid" class="erd-grid"></div>
+  </div>
+</div>
+
+<!-- Banner Animado Estilo GTA: MISIÓN SUPERADA -->
+<div id="mission-passed-banner" class="mission-banner-overlay" role="dialog" aria-modal="true">
+  <div class="mission-banner-card">
+    <img id="banner-user-avatar" class="banner-user-avatar" src="" alt="Avatar del jugador">
+    <div class="banner-stamp">MISIÓN SUPERADA</div>
+    <div id="banner-mission-title" class="banner-mission-title">M01 · Bienvenido a la calle</div>
+    <div id="banner-reward" class="banner-reward">+$1.500 / +150 RESPETO</div>
+    <div id="banner-xp-pill" class="banner-xp-pill hidden">⚡ +15 XP AprenderSQL</div>
+    <div id="banner-medals" class="banner-medals"></div>
+    <p id="banner-subtext" class="banner-subtext"></p>
+    <div class="banner-actions">
+      <button type="button" id="btn-banner-next" class="btn-gta btn-gold">Siguiente Misión →</button>
+      <button type="button" id="btn-banner-stay" class="btn-gta btn-secondary">Seguir en Terminal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast de Notificaciones -->
+<div id="gta-toast" class="gta-toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/ejercicios-data.js?v=7"></script>
+<script>window.FIREBASE_CONFIG = FIREBASE_CONFIG; window.APP_CONFIG = APP_CONFIG;</script>
+<script type="module" src="js/gtasql.js?v=3"></script>
+<script src="../js/load-footer.js"></script>
+</body>
+</html>

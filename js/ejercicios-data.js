@@ -21220,5 +21220,13 @@ window.MEDALLAS_CATALOGO = [
   { id: 'qf_3', name: 'Aspirante al Cinturón', desc: 'Derrota a 3 jefes distintos en Query Fighter.', icon: '🔥', public: true },
   { id: 'qf_all', name: 'Campeón Indiscutible SQL', desc: 'Derrota a los 6 jefes de Query Fighter.', icon: '👑', public: true },
   { id: 'qf_rank_s', name: 'Rango S', desc: 'Derrota a un jefe en Query Fighter con Rango S (combate perfecto sin fallos).', icon: '⚡', public: true },
-  { id: 'qf_boss_rush', name: 'Superviviente Boss Rush', desc: 'Completa el modo Boss Rush de Query Fighter derrotando a los 6 jefes seguidos.', icon: '💀', public: true }
+  { id: 'qf_boss_rush', name: 'Superviviente Boss Rush', desc: 'Completa el modo Boss Rush de Query Fighter derrotando a los 6 jefes seguidos.', icon: '💀', public: true },
+
+  // Juegos SQL: GTASQL: Neo-Sevilla
+  { id: 'gta_act1', name: 'Novato de Los Muelles', desc: 'Completa el Acto I (Misiones 1 a 6) en GTASQL: Neo-Sevilla.', icon: '🔫', public: true },
+  { id: 'gta_act2', name: 'Capo del Puerto', desc: 'Completa el Acto II (Misiones 7 a 12) en GTASQL: Neo-Sevilla.', icon: '🚢', public: true },
+  { id: 'gta_act3', name: 'Asalto al Casino', desc: 'Completa el Acto III (Misiones 13 a 18) en GTASQL: Neo-Sevilla.', icon: '🎰', public: true },
+  { id: 'gta_act4', name: 'Fantasma de la Red', desc: 'Completa el Acto IV (Misiones 19 a 24) en GTASQL: Neo-Sevilla.', icon: '💻', public: true },
+  { id: 'gta_all', name: 'Rey de Neo-Sevilla', desc: 'Completa las 30 misiones de la campaña de GTASQL: Neo-Sevilla.', icon: '👑', public: true },
+  { id: 'gta_clean', name: 'Sin Dejar Rastro', desc: 'Supera una misión de GTASQL: Neo-Sevilla sin pistas, sin errores previos y con 0 estrellas de búsqueda.', icon: '🕵️', public: true }
 ];
