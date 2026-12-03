@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 
@@ -86,15 +86,15 @@
     <section class="panel map-panel" aria-label="Mapa de Neo-Sevilla">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title">RADAR TÁCTICO · NEO-SEVILLA</h2>
+          <h2 class="panel-title">ATLAS DE NEO-SEVILLA</h2>
           <p class="panel-subtitle">Haz clic en un marcador del mapa para cargar el encargo</p>
         </div>
         <div class="map-legend">
-          <span class="legend-item"><i class="dot" style="background:#f1c40f"></i>T Muelles</span>
-          <span class="legend-item"><i class="dot" style="background:#e84393"></i>R Puerto</span>
+          <span class="legend-item"><i class="dot" style="background:#f0b931"></i>T Muelles</span>
+          <span class="legend-item"><i class="dot" style="background:#f43f8e"></i>R Puerto</span>
           <span class="legend-item"><i class="dot" style="background:#ff9f43"></i>C Casino</span>
-          <span class="legend-item"><i class="dot" style="background:#00f2fe"></i>Z Centro</span>
-          <span class="legend-item"><i class="dot" style="background:#e74c3c"></i>P Root</span>
+          <span class="legend-item"><i class="dot" style="background:#38bdf8"></i>Z Centro</span>
+          <span class="legend-item"><i class="dot" style="background:#ef4444"></i>P Root</span>
         </div>
       </div>
 
@@ -114,30 +114,43 @@
     <!-- COLUMNA DERECHA: BRIEFING + TERMINAL SQL + RESULTADOS -->
     <section class="right-column">
 
-      <!-- Panel de Briefing Narrativo -->
+      <!-- Panel de Briefing Narrativo estilo GTA V -->
       <article id="briefing-card" class="panel briefing-card">
-        <div class="briefing-top">
-          <div id="contact-avatar" class="contact-avatar"></div>
+        <div class="briefing-header-bar">
           <div class="briefing-meta">
             <div class="briefing-badges-row">
               <span id="mission-act-badge" class="mission-act-badge">ACTO I</span>
               <span id="mission-status-pill" class="mission-status-pill active">● ACTIVA</span>
-              <span id="mission-reward" class="mission-reward">+$1.500</span>
             </div>
             <h1 id="mission-number-title" class="mission-title">MISIÓN 01 — Bienvenido a la calle</h1>
             <div class="briefing-sub-row">
-              <span id="contact-name-role" class="contact-name-role"></span>
               <span id="mission-barrio" class="mission-barrio">📍 Los Muelles</span>
             </div>
             <div id="mission-concepts" class="mission-concepts"></div>
           </div>
+          <div class="mission-reward-box">
+            <span class="mission-reward-label">BOTÍN</span>
+            <span id="mission-reward" class="mission-reward">+$1.500</span>
+          </div>
         </div>
 
-        <blockquote id="mission-narrative" class="mission-narrative"></blockquote>
+        <div class="briefing-body">
+          <!-- Llamada cifrada / Historia GTA con alta visibilidad -->
+          <div class="gta-story-stage">
+            <div class="gta-call-bar">
+              <span id="contact-name-role" class="contact-name-role"></span>
+              <span class="gta-voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="gta-story-content">
+              <div id="contact-avatar" class="contact-avatar"></div>
+              <blockquote id="mission-narrative" class="mission-narrative"></blockquote>
+            </div>
+          </div>
 
-        <div class="objective-box">
-          <div class="objective-label">🎯 OBJETIVO TÉCNICO SQL</div>
-          <div id="mission-objective" class="objective-text"></div>
+          <div class="objective-box">
+            <div class="objective-label">🎯 OBJETIVO DEL ENCARGO</div>
+            <div id="mission-objective" class="objective-text"></div>
+          </div>
         </div>
       </article>
 
@@ -246,6 +259,6 @@
 
   <!-- sql.js desde CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>

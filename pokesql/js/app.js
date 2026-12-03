@@ -13,6 +13,7 @@ import {
   getPokeContactAvatarHtml,
   renderBadgesShowcase
 } from './map.js';
+import { PokedexModal, getPokemonName } from './pokedex.js';
 
 const STORAGE_KEY = 'pokesql_kanto_save_v1';
 
@@ -110,6 +111,7 @@ class PokeSqlApp {
       hudProgressText: document.getElementById('hud-progress-text'),
       hudProgressFill: document.getElementById('hud-progress-fill'),
       badgesCase: document.getElementById('badges-case'),
+      btnOpenPokedex: document.getElementById('btn-open-pokedex'),
       hudDexCounter: document.getElementById('hud-dex-counter'),
       btnOpenErd: document.getElementById('btn-open-erd'),
       btnSoundToggle: document.getElementById('btn-sound-toggle'),
@@ -121,7 +123,9 @@ class PokeSqlApp {
       missionList: document.getElementById('mission-list'),
       briefingCard: document.getElementById('briefing-card'),
       contactAvatar: document.getElementById('contact-avatar'),
+      btnMissionPokemon: document.getElementById('btn-mission-pokemon'),
       missionArtwork: document.getElementById('mission-artwork'),
+      missionPokeTag: document.getElementById('mission-poke-tag'),
       missionActBadge: document.getElementById('mission-act-badge'),
       missionNumberTitle: document.getElementById('mission-number-title'),
       missionLocation: document.getElementById('mission-location'),
@@ -145,12 +149,15 @@ class PokeSqlApp {
       btnCloseErd: document.getElementById('btn-close-erd'),
       erdGrid: document.getElementById('erd-grid'),
       erdPreviewBox: document.getElementById('erd-preview-box'),
+      pokedexModal: document.getElementById('pokedex-modal'),
       missionBanner: document.getElementById('mission-passed-banner'),
       bannerArtwork: document.getElementById('banner-artwork'),
       bannerTitle: document.getElementById('banner-mission-title'),
+      bannerCapturedPill: document.getElementById('banner-captured-pill'),
       bannerBadgeAlert: document.getElementById('banner-badge-alert'),
       bannerSubtext: document.getElementById('banner-subtext'),
       btnBannerNext: document.getElementById('btn-banner-next'),
+      btnBannerPokedex: document.getElementById('btn-banner-pokedex'),
       btnBannerStay: document.getElementById('btn-banner-stay'),
       toast: document.getElementById('poke-toast')
     };
@@ -160,6 +167,12 @@ class PokeSqlApp {
     try {
       await ensurePokeAvatarsReady();
       this._initMap();
+      this.pokedex = new PokedexModal(this.els.pokedexModal, {
+        onSelectMission: (id) => {
+          this.sfx.playClick();
+          this.selectMission(id);
+        }
+      });
       this._renderTableChips();
       this._renderActTabs();
       this._renderErdModal();
@@ -247,8 +260,12 @@ class PokeSqlApp {
       const cls = ['mission-list-item', isSelected ? 'active' : '', isDone ? 'completed' : '', !isUnlocked ? 'locked' : ''].filter(Boolean).join(' ');
 
       const blipInner = (isUnlocked || isDone)
-        ? `<img src="${POKE_SPRITE_URL(m.featuredPokemon)}" alt="#${m.featuredPokemon}" class="mli-sprite-img" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_POKEBALL_SVG}'">${isDone ? '<span class="mli-done-check">✓</span>' : ''}`
+        ? `<img src="${POKE_SPRITE_URL(m.featuredPokemon)}" alt="#${m.featuredPokemon}" class="mli-sprite-img" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_POKEBALL_SVG}'">${isDone ? '<span class="mli-done-check" title="Capturado"></span>' : ''}`
         : '<span style="font-size:0.72rem;color:#64748b;">🔒</span>';
+
+      const subLabel = isDone
+        ? `${escapeHtml(m.location)} · 🔴 ${escapeHtml(getPokemonName(m.featuredPokemon))}`
+        : `${escapeHtml(m.location)} · Pokémon por capturar`;
 
       return `
         <button type="button" class="${cls}" data-mission-id="${m.id}" ${!isUnlocked ? 'disabled' : ''}>
@@ -258,7 +275,7 @@ class PokeSqlApp {
               <span class="mli-id">M${String(m.id).padStart(2, '0')}</span>
               <span class="mli-title">${escapeHtml(m.title)}</span>
             </span>
-            <span class="mli-sub">${escapeHtml(m.location)} · ${m.concepts[0]}</span>
+            <span class="mli-sub">${subLabel}</span>
           </span>
           <span class="mli-tag">${isDone ? '✓' : `#${String(m.featuredPokemon).padStart(3, '0')}`}</span>
         </button>
@@ -303,30 +320,41 @@ class PokeSqlApp {
 
   _renderBriefing(mission) {
     const contact = CONTACTS[mission.contactId];
+    const speaker = CONTACTS[mission.speakerId || mission.contactId] || contact;
     const act = ACTS.find((a) => a.id === mission.act);
     const isDone = this.state.completedMissions.includes(mission.id);
+    const pokeName = getPokemonName(mission.featuredPokemon);
 
-    this.els.briefingCard.style.setProperty('--contact-color', contact.color);
-    this.els.contactAvatar.innerHTML = getPokeContactAvatarHtml(mission.contactId);
+    this.els.briefingCard.style.setProperty('--contact-color', speaker.color);
+    this.els.contactAvatar.innerHTML = getPokeContactAvatarHtml(mission.speakerId || mission.contactId);
     this.els.missionArtwork.src = POKE_ARTWORK_URL(mission.featuredPokemon);
     this.els.missionArtwork.onerror = () => {
       this.els.missionArtwork.onerror = null;
       this.els.missionArtwork.src = POKE_SPRITE_URL(mission.featuredPokemon);
     };
+    if (this.els.missionPokeTag) {
+      this.els.missionPokeTag.textContent = isDone ? `🔴 ${pokeName}` : `#${String(mission.featuredPokemon).padStart(3, '0')}`;
+    }
 
     this.els.missionActBadge.textContent = `ACTO ${act.roman} · ${act.title.toUpperCase()}`;
     this.els.missionNumberTitle.textContent = `MISIÓN ${String(mission.id).padStart(2, '0')} — ${mission.title}`;
     this.els.missionLocation.textContent = `📍 ${mission.location}`;
-    this.els.contactNameRole.innerHTML = `<strong>${escapeHtml(contact.name)}</strong> <span>· ${escapeHtml(contact.role)}</span>`;
+    this.els.contactNameRole.innerHTML = `<span>💬 ${escapeHtml(speaker.name)}</span><span class="speaker-role">· ${escapeHtml(speaker.role)}</span>`;
     this.els.missionNarrative.textContent = mission.narrative;
     this.els.missionObjective.innerHTML = mission.objective;
-    this.els.missionConcepts.innerHTML = mission.concepts.map((c) => `<span class="concept-tag">${escapeHtml(c)}</span>`).join('');
+
+    // No revelar los conceptos SQL (GROUP BY, JOIN...) al alumno antes de resolver la misión
+    if (this.state.teacherMode || isDone) {
+      this.els.missionConcepts.innerHTML = mission.concepts.map((c) => `<span class="concept-tag">${escapeHtml(c)}</span>`).join('');
+    } else {
+      this.els.missionConcepts.innerHTML = '';
+    }
 
     if (isDone) {
-      this.els.missionStatusPill.textContent = '✓ COMPLETADA';
+      this.els.missionStatusPill.textContent = '✓ CAPTURADO';
       this.els.missionStatusPill.className = 'mission-status-pill completed';
     } else if (mission.type === 'DML') {
-      this.els.missionStatusPill.textContent = '⚡ MODIFICACIÓN DML';
+      this.els.missionStatusPill.textContent = '⚡ MODIFICACIÓN BD';
       this.els.missionStatusPill.className = 'mission-status-pill dml';
     } else {
       this.els.missionStatusPill.textContent = '● ACTIVA';
@@ -374,7 +402,7 @@ class PokeSqlApp {
     this.els.hudProgressFill.style.width = `${pct}%`;
 
     renderBadgesShowcase(this.els.badgesCase, done);
-    this.els.hudDexCounter.textContent = `📖 ${this.state.discoveredDex.length} / 45`;
+    this.els.hudDexCounter.textContent = `${done}/${MISSIONS.length}`;
 
     this.els.btnSoundToggle.textContent = this.sfx.muted ? '🔇' : '🔊';
     this.els.btnSoundToggle.classList.toggle('muted', this.sfx.muted);
@@ -455,11 +483,20 @@ class PokeSqlApp {
   _showBanner(mission, newBadge) {
     const isComplete = mission.id === MISSIONS.length && this.state.completedMissions.length === MISSIONS.length;
     const next = MISSIONS.find((m) => m.id === mission.id + 1);
+    const pokeName = getPokemonName(mission.featuredPokemon);
+    const pokeNum = String(mission.featuredPokemon).padStart(3, '0');
 
     this.els.bannerArtwork.src = POKE_ARTWORK_URL(mission.featuredPokemon);
     this.els.bannerTitle.textContent = isComplete
       ? '¡CAMPEÓN DE LA LIGA POKÉMON! (30/30)'
       : `M${String(mission.id).padStart(2, '0')} · ${mission.title}`;
+
+    if (this.els.bannerCapturedPill) {
+      this.els.bannerCapturedPill.textContent = `🔴 ¡${pokeName} (#${pokeNum}) registrado en tu Pokédex!`;
+    }
+    if (this.els.btnBannerPokedex) {
+      this.els.btnBannerPokedex.dataset.missionId = String(mission.id);
+    }
 
     if (newBadge) {
       this.els.bannerBadgeAlert.textContent = `🏅 ¡${newBadge.name.toUpperCase()} OBTENIDA!`;
@@ -619,6 +656,7 @@ class PokeSqlApp {
       this.state.teacherMode = e.target.checked;
       this._saveState();
       this._updateHud();
+      this._renderBriefing(this._getMissionById(this.state.currentMissionId));
       this._refreshMapAndList();
       this._showToast(this.state.teacherMode ? 'Modo Profesor ACTIVADO.' : 'Modo Profesor desactivado.', 'info');
     });
@@ -631,6 +669,29 @@ class PokeSqlApp {
       this.selectMission(1);
       this._showToast('Aventura reiniciada en Pueblo Paleta.', 'warning');
     });
+
+    const openDex = (focusMissionId = null) => {
+      this.sfx.playClick();
+      this.pokedex.open({
+        completedMissions: this.state.completedMissions,
+        unlockedMaxId: this._getUnlockedMaxId(),
+        teacherMode: this.state.teacherMode,
+        focusMissionId
+      });
+    };
+    if (this.els.btnOpenPokedex) {
+      this.els.btnOpenPokedex.addEventListener('click', () => openDex(null));
+    }
+    if (this.els.btnMissionPokemon) {
+      this.els.btnMissionPokemon.addEventListener('click', () => openDex(this.state.currentMissionId));
+    }
+    if (this.els.btnBannerPokedex) {
+      this.els.btnBannerPokedex.addEventListener('click', () => {
+        const mid = Number(this.els.btnBannerPokedex.dataset.missionId) || this.state.currentMissionId;
+        this.els.missionBanner.classList.remove('visible');
+        openDex(mid);
+      });
+    }
 
     this.els.btnOpenErd.addEventListener('click', () => this.els.erdModal.classList.add('visible'));
     this.els.btnCloseErd.addEventListener('click', () => this.els.erdModal.classList.remove('visible'));
@@ -660,6 +721,7 @@ class PokeSqlApp {
       if (e.key === 'Escape') {
         this.els.erdModal.classList.remove('visible');
         this.els.missionBanner.classList.remove('visible');
+        if (this.pokedex) this.pokedex.close();
       }
     });
   }

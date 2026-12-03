@@ -227,7 +227,7 @@ class GtaSqlApp {
               <span class="mli-id">M${String(m.id).padStart(2, '0')}</span>
               <span class="mli-title">${escapeHtml(m.title)}</span>
             </span>
-            <span class="mli-sub">${escapeHtml(contact.alias)} · ${escapeHtml(m.barrio)} · ${m.concepts[0]}</span>
+            <span class="mli-sub">${escapeHtml(contact.alias)} · 📍 ${escapeHtml(m.barrio)}</span>
           </span>
           <span class="mli-reward">+$${m.reward.toLocaleString('es-ES')}</span>
         </button>
@@ -297,18 +297,24 @@ class GtaSqlApp {
     this.els.missionNumberTitle.textContent = `MISIÓN ${String(mission.id).padStart(2, '0')} — ${mission.title}`;
     this.els.missionBarrio.textContent = `📍 ${mission.barrio}`;
     this.els.missionReward.textContent = `+$${mission.reward.toLocaleString('es-ES')}`;
-    this.els.contactNameRole.innerHTML = `<strong>${escapeHtml(contact.alias)}</strong> <span>· ${escapeHtml(contact.role)}</span>`;
+    this.els.contactNameRole.innerHTML = `📞 <strong>${escapeHtml(contact.alias)}</strong> <span>· ${escapeHtml(contact.role)}</span>`;
     this.els.missionNarrative.textContent = mission.narrative;
     this.els.missionObjective.innerHTML = mission.objective;
-    this.els.missionConcepts.innerHTML = mission.concepts
-      .map((c) => `<span class="concept-tag">${escapeHtml(c)}</span>`)
-      .join('');
+
+    // No revelar las cláusulas SQL (GROUP BY, JOIN...) al alumno antes de resolver el encargo
+    if (this.state.teacherMode || isDone) {
+      this.els.missionConcepts.innerHTML = mission.concepts
+        .map((c) => `<span class="concept-tag">${escapeHtml(c)}</span>`)
+        .join('');
+    } else {
+      this.els.missionConcepts.innerHTML = '';
+    }
 
     if (isDone) {
       this.els.missionStatusPill.textContent = '✓ SUPERADA';
       this.els.missionStatusPill.className = 'mission-status-pill completed';
     } else if (mission.type === 'DML') {
-      this.els.missionStatusPill.textContent = '⚡ MODIFICACIÓN DML';
+      this.els.missionStatusPill.textContent = '⚡ MODIFICACIÓN BD';
       this.els.missionStatusPill.className = 'mission-status-pill dml';
     } else {
       this.els.missionStatusPill.textContent = '● ACTIVA';
@@ -345,7 +351,7 @@ class GtaSqlApp {
   _resetOutputPanel(mission) {
     this.els.outputFeedback.className = 'output-feedback neutral';
     this.els.outputFeedback.innerHTML = mission.type === 'DML'
-      ? '⚡ <strong>Modo Escritura DML:</strong> Ejecuta tu sentencia <code>UPDATE</code> o <code>DELETE</code>. Si alteras filas por error, pulsa <em>Reiniciar BD de Misión</em>.'
+      ? '⚡ <strong>Modo Escritura BD:</strong> Modifica los registros según el objetivo del encargo. Si alteras filas por error, pulsa <em>Reiniciar BD de Misión</em>.'
       : '💻 Listo para ejecutar consulta SQL sobre la base de datos de Neo-Sevilla. Pulsa <strong>Ctrl+Enter</strong> para enviar.';
     this.els.outputMeta.textContent = '';
     this.els.resultsWrapper.innerHTML = `
@@ -683,6 +689,7 @@ class GtaSqlApp {
       this.state.teacherMode = e.target.checked;
       this._saveState();
       this._updateHud();
+      this._renderBriefing(this._getMissionById(this.state.currentMissionId));
       this._refreshMapAndList();
       this._showToast(
         this.state.teacherMode
