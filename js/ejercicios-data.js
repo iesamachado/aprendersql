@@ -21236,5 +21236,22 @@ window.MEDALLAS_CATALOGO = [
   { id: 'poke_act3', name: 'Azote del Team Rocket', desc: 'Completa el Acto III (Misiones 13 a 18) en PokéSQL: Aventura en Kanto.', icon: '🚀', public: true },
   { id: 'poke_act4', name: 'Héroe de Torre Silph', desc: 'Completa el Acto IV (Misiones 19 a 24) en PokéSQL: Aventura en Kanto.', icon: '🧬', public: true },
   { id: 'poke_all', name: 'Campeón de la Liga Kanto', desc: 'Completa las 30 misiones de PokéSQL: Aventura en Kanto y registra a Mew.', icon: '🏆', public: true },
-  { id: 'poke_clean', name: 'Captura Crítica', desc: 'Supera una misión de PokéSQL: Aventura en Kanto a la primera, sin pistas ni errores SQL.', icon: '✨', public: true }
+  { id: 'poke_clean', name: 'Captura Crítica', desc: 'Supera una misión de PokéSQL: Aventura en Kanto a la primera, sin pistas ni errores SQL.', icon: '✨', public: true },
+
+  // Juegos SQL: MineSQL: Bastión DCL (MariaDB RA3)
+  { id: 'mine_t1', name: 'Minero de Carbón', desc: 'Pica los 15 bloques de Carbón (Gestión de Usuarios y Hosts) en MineSQL: Bastión DCL.', icon: '🪨', public: true },
+  { id: 'mine_t2', name: 'Forjador de Hierro', desc: 'Pica los 15 bloques de Hierro (GRANT, REVOKE y Granularidad) en MineSQL: Bastión DCL.', icon: '⛓️', public: true },
+  { id: 'mine_t3', name: 'Señor de los Roles', desc: 'Pica los 15 bloques de Oro (Modelo RBAC con Roles) en MineSQL: Bastión DCL.', icon: '🥇', public: true },
+  { id: 'mine_t4', name: 'Guardián de Diamante', desc: 'Pica los 15 bloques de Diamante (Vistas, RLS, Rutinas y Sinónimos) en MineSQL: Bastión DCL.', icon: '💎', public: true },
+  { id: 'mine_all', name: 'Arquitecto de Obsidiana', desc: 'Destruye los 80 bloques (75 menas y 5 Bloques Puerta) y conquista MineSQL: Bastión DCL.', icon: '🟣', public: true },
+  { id: 'mine_clean', name: 'Pico de Seda', desc: 'Pica un bloque de Diamante u Obsidiana a la primera, sin pistas ni errores DCL.', icon: '⛏️', public: true },
+
+  // Juegos SQL: FIFASQL 26: Mánager RA5 (Optimización de Bases de Datos)
+  { id: 'fifa_first_train', name: 'Primer Entrenamiento RA5', desc: 'Resuelve tu primer ejercicio de optimización y mejora una estadística de tu plantilla en FIFASQL 26.', icon: '⚽', public: true },
+  { id: 'fifa_sql_master', name: 'Ojeador Eficiente', desc: 'Completa 15 ejercicios de optimización de bases de datos en FIFASQL 26.', icon: '⚡', public: true },
+  { id: 'fifa_index_pro', name: 'Arquitecto de Índices', desc: 'Completa 40 ejercicios de optimización de bases de datos en FIFASQL 26.', icon: '🎯', public: true },
+  { id: 'fifa_ra5_legend', name: 'Míster Optimización', desc: 'Completa 80 ejercicios de optimización de bases de datos en FIFASQL 26.', icon: '🧠', public: true },
+  { id: 'fifa_first_win', name: 'Debut Victorioso', desc: 'Gana tu primer partido como entrenador en FIFASQL 26.', icon: '🏆', public: true },
+  { id: 'fifa_pvp_champ', name: 'Campeón de Clase', desc: 'Gana un partido PvP contra el equipo entrenado de un compañero de clase en FIFASQL 26.', icon: '👑', public: true },
+  { id: 'fifa_cup_winner', name: 'Campeón de la Copa FIFASQL', desc: 'Gana un torneo oficial de eliminatorias FIFASQL 26 organizado por el docente en tu clase.', icon: '🏅', public: true }
 ];

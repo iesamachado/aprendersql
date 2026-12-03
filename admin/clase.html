@@ -437,7 +437,7 @@
         <div class="admin-table-wrapper mb-4" style="border-color: rgba(13, 202, 240, 0.35);">
           <div class="admin-table-header d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: rgba(13, 202, 240, 0.08); border-bottom-color: rgba(13, 202, 240, 0.2);">
             <h5 class="mb-0 text-info"><i class="fas fa-dice me-2"></i>Juegos SQL — Activación en la Clase</h5>
-            <span class="small text-muted">XP logarítmica en Juegos rápidos · XP progresiva por Acto en GTASQL y PokéSQL (hasta 180 XP) + medallas</span>
+            <span class="small text-muted">XP proporcional a tandas: Juegos rápidos (203–335 XP) · GTASQL y PokéSQL (900 XP) · MineSQL DCL (1.580 XP) + medallas</span>
           </div>
           <div class="p-3">
             <p class="text-muted small mb-3">
@@ -598,6 +598,71 @@
                   </div>
                 </div>
               </div>
+
+              <!-- Juego 6: MineSQL: Bastión DCL (MariaDB RA3) -->
+              <div class="col-md-6 col-xl-3">
+                <div class="block-toggle-card admin-game-card h-100 d-flex flex-column justify-content-between" style="border-top: 3px solid #22c55e;">
+                  <div>
+                    <div class="admin-game-cover">
+                      <img src="../img/juegos/minesql.jpg" alt="Carátula de MineSQL: Bastión DCL" loading="lazy">
+                      <div class="admin-game-cover-top">
+                        <span class="badge bg-secondary shadow-sm" id="badge-estado-mine_sql">Inactivo</span>
+                        <div class="form-check form-switch mb-0 admin-game-cover-switch">
+                          <input class="form-check-input" type="checkbox" id="toggle-juego-mine_sql" onchange="window._toggleJuegoClase('mine_sql', this.checked)">
+                        </div>
+                      </div>
+                      <div class="admin-game-cover-bottom">
+                        <span class="badge bg-success shadow-sm">75 Menas · 5 Puertas · RA3</span>
+                      </div>
+                    </div>
+                    <div class="admin-game-body pb-2">
+                      <h6 class="fw-bold mb-1"><i class="fas fa-cubes text-success me-1"></i>MineSQL: Bastión DCL</h6>
+                      <p class="text-muted small mb-0">
+                        Mina voxel estilo Minecraft para 2º ASIR (RA3): <code>CREATE USER</code>, <code>GRANT</code>, <code>REVOKE</code>, <code>ROLES</code>, Vistas y vulnerabilidades MariaDB.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="admin-game-body pt-2">
+                    <a href="#" id="btn-preview-minesql" target="_blank" class="btn btn-sm btn-outline-success w-100">
+                      <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Juego 7: FIFASQL 26: Mánager RA5 (Optimización) -->
+              <div class="col-md-6 col-xl-3">
+                <div class="block-toggle-card admin-game-card h-100 d-flex flex-column justify-content-between" style="border-top: 3px solid #f59e0b;">
+                  <div>
+                    <div class="admin-game-cover">
+                      <img src="../img/juegos/fifasql.jpg" alt="Carátula de FIFASQL 26: Mánager RA5" loading="lazy">
+                      <div class="admin-game-cover-top">
+                        <span class="badge bg-secondary shadow-sm" id="badge-estado-fifa_sql">Inactivo</span>
+                        <div class="form-check form-switch mb-0 admin-game-cover-switch">
+                          <input class="form-check-input" type="checkbox" id="toggle-juego-fifa_sql" onchange="window._toggleJuegoClase('fifa_sql', this.checked)">
+                        </div>
+                      </div>
+                      <div class="admin-game-cover-bottom">
+                        <span class="badge bg-warning text-dark shadow-sm">LaLiga 26/27 · 120 Retos · RA5</span>
+                      </div>
+                    </div>
+                    <div class="admin-game-body pb-2">
+                      <h6 class="fw-bold mb-1"><i class="fas fa-futbol text-warning me-1"></i>FIFASQL 26: Mánager RA5</h6>
+                      <p class="text-muted small mb-0">
+                        Modo entrenador con los 20 clubes reales de LaLiga (2º ASIR RA5): 120 retos de <code>INDEX</code>, <code>EXPLAIN</code>, <code>sys</code>, binlogs y Linux + partidos PvP entre alumnos.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="admin-game-body pt-2 d-flex flex-column gap-2">
+                    <a href="#" id="btn-preview-fifasql" target="_blank" class="btn btn-sm btn-outline-warning w-100">
+                      <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
+                    </a>
+                    <button type="button" class="btn btn-sm btn-warning text-dark fw-bold w-100" onclick="window._irACopaFifaSql()">
+                      <i class="fas fa-trophy me-1"></i>Gestionar Copa de Clase
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -613,6 +678,8 @@
                 <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-qf" onclick="window._switchJuegoStatsTab('qf')">Query Fighter</button>
                 <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-gta" onclick="window._switchJuegoStatsTab('gta')">GTASQL</button>
                 <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-poke" onclick="window._switchJuegoStatsTab('poke')">PokéSQL</button>
+                <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-mine" onclick="window._switchJuegoStatsTab('mine')">MineSQL DCL</button>
+                <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-fifa" onclick="window._switchJuegoStatsTab('fifa')">FIFASQL 26</button>
               </div>
             </div>
             <button class="btn btn-sm btn-outline-secondary" onclick="window._reloadAllJuegosStats()">
@@ -859,6 +926,117 @@
                 </table>
               </div>
             </div>
+
+            <!-- Panel Stats 6: MineSQL: Bastión DCL -->
+            <div id="stats-panel-mine" class="d-none">
+              <div class="row g-3 mb-3">
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Bloques DCL Picados</div>
+                    <div class="fs-4 fw-bold text-success" id="mine-kpi-bloques">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Mineros Iniciados</div>
+                    <div class="fs-4 fw-bold text-info" id="mine-kpi-alumnos">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Bastión Completo (80/80)</div>
+                    <div class="fs-4 fw-bold text-warning" id="mine-kpi-completas">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">XP Progresiva Total</div>
+                    <div class="fs-4 fw-bold text-primary" id="mine-kpi-xp">—</div>
+                  </div>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-dark table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Alumno</th>
+                      <th>Pico y Material</th>
+                      <th class="text-center">Progreso</th>
+                      <th class="text-center">XP MineSQL</th>
+                      <th class="text-center">Medallas</th>
+                      <th class="text-center">Pistas / Errores</th>
+                      <th class="text-end">Detalle</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mine-stats-tbody">
+                    <tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando estadísticas...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Panel Stats 7: FIFASQL 26: Mánager RA5 -->
+            <div id="stats-panel-fifa" class="d-none">
+              <div class="row g-3 mb-3">
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Retos RA5 Resueltos</div>
+                    <div class="fs-4 fw-bold text-success" id="fifa-kpi-retos">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Mánagers Activos</div>
+                    <div class="fs-4 fw-bold text-info" id="fifa-kpi-alumnos">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Partidos Simulados</div>
+                    <div class="fs-4 fw-bold text-warning" id="fifa-kpi-partidos">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">XP FIFASQL Total</div>
+                    <div class="fs-4 fw-bold text-primary" id="fifa-kpi-xp">—</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 🏆 Copa FIFASQL 26: Torneo de Eliminatorias de Clase -->
+              <div class="p-3 mb-3 rounded-3 border border-warning bg-black" id="fifa-torneo-panel">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                  <div>
+                    <h6 class="mb-0 fw-bold text-warning"><i class="fas fa-trophy me-2"></i>Copa FIFASQL 26 — Eliminatorias de Clase</h6>
+                    <div class="small text-muted">Sortea el cuadro con todos los equipos entrenados de la clase y simula partido a partido o ronda a ronda en directo.</div>
+                  </div>
+                  <div class="d-flex flex-wrap gap-2" id="fifa-torneo-header-actions"></div>
+                </div>
+                <div id="fifa-torneo-body">
+                  <div class="small text-muted">Cargando estado del torneo...</div>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-dark table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Alumno</th>
+                      <th>Club y Formación</th>
+                      <th class="text-center">OVR XI</th>
+                      <th class="text-center">Retos RA5</th>
+                      <th class="text-center">Partidos (V-E-D)</th>
+                      <th class="text-center">XP / Medallas</th>
+                      <th class="text-end">Detalle</th>
+                    </tr>
+                  </thead>
+                  <tbody id="fifa-stats-tbody">
+                    <tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando estadísticas...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1023,9 +1201,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../js/firebase-config.js"></script>
-<script src="../js/ejercicios-data.js?v=8"></script>
+<script src="../js/ejercicios-data.js?v=11"></script>
 <script>window.FIREBASE_CONFIG = FIREBASE_CONFIG; window.APP_CONFIG = APP_CONFIG;</script>
-<script type="module" src="js/clase.js?v=16"></script>
+<script type="module" src="js/clase.js?v=21"></script>
 <script src="../js/load-footer.js"></script>
   <!-- Modal Generador de Examen Test -->
   <div class="modal fade" id="modalExamenTest" tabindex="-1">
@@ -1311,6 +1489,83 @@
         <div class="modal-footer border-top border-secondary">
           <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detalle Progreso MineSQL: Bastión DCL -->
+  <div class="modal fade" id="modal-minesql-detalle" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content bg-dark text-light border-success">
+        <div class="modal-header border-bottom border-success">
+          <h5 class="modal-title text-success">
+            <i class="fas fa-cubes me-2"></i>Seguimiento MineSQL DCL: <span id="mine-detalle-alumno-nombre"></span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="mine-detalle-body">
+          <div class="text-center text-muted py-4">Cargando progreso...</div>
+        </div>
+        <div class="modal-footer border-top border-secondary">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detalle Progreso FIFASQL 26: Mánager RA5 -->
+  <div class="modal fade" id="modal-fifasql-detalle" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content bg-dark text-light border-warning">
+        <div class="modal-header border-bottom border-warning">
+          <h5 class="modal-title text-warning">
+            <i class="fas fa-futbol me-2"></i>Seguimiento FIFASQL 26 (RA5): <span id="fifa-detalle-alumno-nombre"></span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="fifa-detalle-body">
+          <div class="text-center text-muted py-4">Cargando progreso...</div>
+        </div>
+        <div class="modal-footer border-top border-secondary">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Retransmisión / Crónica Partido Copa FIFASQL 26 -->
+  <div class="modal fade" id="modal-fifasql-torneo-match" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content bg-dark text-light border-warning">
+        <div class="modal-header border-bottom border-warning">
+          <h5 class="modal-title text-warning">
+            <i class="fas fa-futbol me-2"></i><span id="fifa-torneo-match-title">Partido de Eliminatoria</span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="fifa-torneo-match-body"></div>
+        <div class="modal-footer border-top border-secondary">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Modo Proyector (Pantalla Completa) Copa FIFASQL 26 -->
+  <div class="modal fade" id="modal-fifasql-torneo-proyector" tabindex="-1">
+    <div class="modal-dialog modal-fullscreen">
+      <div class="modal-content text-light" style="background: radial-gradient(circle at top center, #0c1d3d 0%, #050b18 70%);">
+        <div class="modal-header border-bottom border-warning">
+          <div>
+            <h4 class="modal-title fw-bold text-warning mb-0"><i class="fas fa-trophy me-2"></i><span id="fifa-proyector-title">Copa FIFASQL 26 — Eliminatorias</span></h4>
+            <div class="small text-secondary" id="fifa-proyector-sub">Vista de pizarra digital en directo</div>
+          </div>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <div id="fifa-proyector-controls" class="d-flex flex-wrap gap-2"></div>
+            <button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal"><i class="fas fa-compress me-1"></i>Salir</button>
+          </div>
+        </div>
+        <div class="modal-body p-4" id="fifa-proyector-body"></div>
       </div>
     </div>
   </div>

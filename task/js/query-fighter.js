@@ -15,7 +15,7 @@ import {
 } from '../../js/avatar-utils.js';
 
 const MAX_XP_WINS = 10;
-const BASE_XP = 15;
+const BASE_XP = 80;
 const ROUND_SECONDS = 22;
 const PLAYER_DAMAGE_ON_MISS = 25;
 

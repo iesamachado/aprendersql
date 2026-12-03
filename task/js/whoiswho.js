@@ -12,7 +12,7 @@ import { initFaceEngine, getCharacterAvatarHtml } from './whoiswho-faces.js';
 const NIVEL_ACTUAL = 1;
 const INITIAL_QUERY = 'SELECT * FROM Personajes';
 const MAX_XP_WINS = 10;
-const BASE_XP = 15;
+const BASE_XP = 55;
 
 const QUICK_COLUMNS = [
   'barba', 'calvo', 'gafas', 'gorro', 'color_gorro',
@@ -48,8 +48,8 @@ let isExecuting = false;
 
 /**
  * Curva logarítmica decreciente de XP:
- * Victoria 1: +15 XP, 2: +11, 3: +8, 4: +6, 5: +5, 6: +4, 7: +3, 8: +2, 9: +1, 10: +1, 11+: 0 XP.
- * Máximo acumulado posible: 56 XP totales.
+ * Victoria 1: +55 XP, 2: +39, 3: +30, 4: +23, 5: +18, 6: +14, 7: +10, 8: +7, 9: +5, 10: +2, 11+: 0 XP.
+ * Máximo acumulado posible: 203 XP totales (~1 tanda básica).
  */
 export function calculateLogarithmicXp(winNumber) {
   if (winNumber < 1 || winNumber > MAX_XP_WINS) return 0;

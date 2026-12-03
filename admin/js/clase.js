@@ -4,16 +4,38 @@ import { parseRubricaInput, rubricaToMarkdown, rubricaToCSV, validateRubrica } f
 import { initDiceBear, getUserAvatarImgHtml } from '../../js/avatar-utils.js';
 import { ACTS as GTA_ACTS, MISSIONS as GTA_MISSIONS } from '../../gtasql/js/missions.js';
 import { ACTS as POKE_ACTS, MISSIONS as POKE_MISSIONS } from '../../pokesql/js/missions.js';
+import { TIERS as MINE_TIERS, CHALLENGES as MINE_CHALLENGES, PICKAXES as MINE_PICKAXES, MINE_MAX_XP, getChallengeXp, computePickaxeLevel } from '../../minesql/js/challenges.js';
+import { OPT_CATEGORIES as FIFA_CATEGORIES, RA5_EXERCISES as FIFA_EXERCISES, FIFA_MAX_EXERCISE_XP } from '../../fifasql/js/exercises.js';
+import { getTeamById as getFifaTeamById } from '../../fifasql/js/laliga-data.js';
+import { renderClubJerseySvg as renderFifaJerseySvg } from '../../fifasql/js/match-engine.js';
+import { StadiumSoundFX } from '../../fifasql/js/optimizer-engine.js';
+import {
+  buildParticipantSnapshot,
+  createKnockoutTournament,
+  simulateTournamentMatch,
+  simulateCurrentRound,
+  getNextPlayableMatch,
+  renderBracketHtml
+} from '../../fifasql/js/tournament-engine.js';
 
-const GTA_ACT_XP = { 1: 2, 2: 4, 3: 6, 4: 8, 5: 10 };
-const GTA_MAX_XP = GTA_MISSIONS.reduce((s, m) => s + (GTA_ACT_XP[m.act] || 2), 0);
+const GTA_ACT_XP = { 1: 10, 2: 20, 3: 30, 4: 40, 5: 50 };
+const GTA_MAX_XP = GTA_MISSIONS.reduce((s, m) => s + (GTA_ACT_XP[m.act] || 10), 0);
 const GTA_MEDAL_IDS = ['gta_act1', 'gta_act2', 'gta_act3', 'gta_act4', 'gta_all', 'gta_clean'];
 let _gtaByStudentCache = new Map();
 
-const POKE_ACT_XP = { 1: 2, 2: 4, 3: 6, 4: 8, 5: 10 };
-const POKE_MAX_XP = POKE_MISSIONS.reduce((s, m) => s + (POKE_ACT_XP[m.act] || 2), 0);
+const POKE_ACT_XP = { 1: 10, 2: 20, 3: 30, 4: 40, 5: 50 };
+const POKE_MAX_XP = POKE_MISSIONS.reduce((s, m) => s + (POKE_ACT_XP[m.act] || 10), 0);
 const POKE_MEDAL_IDS = ['poke_act1', 'poke_act2', 'poke_act3', 'poke_act4', 'poke_all', 'poke_clean'];
 let _pokeByStudentCache = new Map();
+
+const MINE_MEDAL_IDS = ['mine_t1', 'mine_t2', 'mine_t3', 'mine_t4', 'mine_all', 'mine_clean'];
+let _mineByStudentCache = new Map();
+
+const FIFA_MAX_TOTAL_XP = FIFA_MAX_EXERCISE_XP + 240;
+const FIFA_MEDAL_IDS = ['fifa_first_train', 'fifa_sql_master', 'fifa_index_pro', 'fifa_ra5_legend', 'fifa_first_win', 'fifa_pvp_champ', 'fifa_cup_winner'];
+let _fifaByStudentCache = new Map();
+let _fifaTorneoMatchTimer = null;
+const _fifaTorneoSfx = new StadiumSoundFX();
 
 // Exponer funciones globales para onclick inmediatamente (evita errores si el usuario hace click muy rápido)
 window._syncPendingStudents = syncPendingStudents;
@@ -2291,14 +2313,16 @@ const JUEGOS_LABELS = {
   sql_arcade: 'SQL Arcade',
   query_fighter: 'Query Fighter',
   gta_sql: 'GTASQL: Neo-Sevilla',
-  poke_sql: 'PokéSQL: Aventura en Kanto'
+  poke_sql: 'PokéSQL: Aventura en Kanto',
+  mine_sql: 'MineSQL: Bastión DCL',
+  fifa_sql: 'FIFASQL 26: Mánager RA5'
 };
 
 function renderJuegosTab(clase) {
   const cName = encodeURIComponent(clase.nombre || '');
   const cId = encodeURIComponent(claseId);
 
-  ['whoiswho_n1', 'sql_arcade', 'query_fighter', 'gta_sql', 'poke_sql'].forEach(key => {
+  ['whoiswho_n1', 'sql_arcade', 'query_fighter', 'gta_sql', 'poke_sql', 'mine_sql', 'fifa_sql'].forEach(key => {
     const toggleEl = document.getElementById(`toggle-juego-${key}`);
     const badgeEl = document.getElementById(`badge-estado-${key}`);
     const isActive = Boolean(clase.juegosActivos?.[key]);
@@ -2319,6 +2343,10 @@ function renderJuegosTab(clase) {
   if (pGta) pGta.href = `../task/gtasql.html?claseId=${cId}&cName=${cName}&from=admin`;
   const pPoke = document.getElementById('btn-preview-pokesql');
   if (pPoke) pPoke.href = `../task/pokesql.html?claseId=${cId}&cName=${cName}&from=admin`;
+  const pMine = document.getElementById('btn-preview-minesql');
+  if (pMine) pMine.href = `../task/minesql.html?claseId=${cId}&cName=${cName}&from=admin`;
+  const pFifa = document.getElementById('btn-preview-fifasql');
+  if (pFifa) pFifa.href = `../task/fifasql.html?claseId=${cId}&cName=${cName}&from=admin`;
   const gamifLink = document.getElementById('btn-link-admin-gamificacion');
   if (gamifLink) gamifLink.href = `../gamificacion.html?from=admin&claseId=${cId}`;
 
@@ -2346,7 +2374,7 @@ window._toggleJuegoClase = async function(gameKey, isEnabled) {
 };
 
 window._switchJuegoStatsTab = function(tabKey) {
-  ['wiw', 'arcade', 'qf', 'gta', 'poke'].forEach(k => {
+  ['wiw', 'arcade', 'qf', 'gta', 'poke', 'mine', 'fifa'].forEach(k => {
     const panel = document.getElementById(`stats-panel-${k}`);
     const btn = document.getElementById(`btn-stats-tab-${k}`);
     if (panel) panel.classList.toggle('d-none', k !== tabKey);
@@ -2366,6 +2394,8 @@ window._reloadAllJuegosStats = function() {
   loadQueryFighterClassStats();
   loadGtaSqlClassStats();
   loadPokeSqlClassStats();
+  loadMineSqlClassStats();
+  loadFifaSqlClassStats();
 };
 
 async function loadGtaSqlClassStats() {
@@ -2430,7 +2460,7 @@ async function loadGtaSqlClassStats() {
       });
 
       const distinctMissions = completedIds.length;
-      const xpEarned = GTA_MISSIONS.reduce((sum, m) => sum + (doneSet.has(m.id) ? (GTA_ACT_XP[m.act] || 2) : 0), 0);
+      const xpEarned = GTA_MISSIONS.reduce((sum, m) => sum + (doneSet.has(m.id) ? (GTA_ACT_XP[m.act] || 10) : 0), 0);
 
       // Calcular exactamente por qué misión va el alumno
       const nextMissionId = distinctMissions >= 30
@@ -2725,7 +2755,7 @@ async function loadPokeSqlClassStats() {
       });
 
       const distinctMissions = completedIds.length;
-      const xpEarned = POKE_MISSIONS.reduce((sum, m) => sum + (doneSet.has(m.id) ? (POKE_ACT_XP[m.act] || 2) : 0), 0);
+      const xpEarned = POKE_MISSIONS.reduce((sum, m) => sum + (doneSet.has(m.id) ? (POKE_ACT_XP[m.act] || 10) : 0), 0);
       const nextMissionId = distinctMissions >= 30
         ? 30
         : (Number(pokeStats.misionActual) || (distinctMissions > 0 ? Math.min(30, Math.max(...completedIds) + 1) : 1));
@@ -2944,6 +2974,950 @@ window._docenteOtorgarPokeMedalla = async function(uid, medalId) {
     showAdminToast(cat.icon, `Medalla "${cat.name}" concedida a ${st.nombre}`);
     await loadPokeSqlClassStats();
     window._verDetallePokeSqlAlumno(uid);
+  } catch (err) {
+    showAdminToast('❌', 'Error otorgando medalla: ' + err.message, 'error');
+  }
+};
+
+async function loadMineSqlClassStats() {
+  const tbody = document.getElementById('mine-stats-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando progreso de MineSQL DCL...</td></tr>';
+
+  try {
+    const regIds = claseActual?.alumnosIds || [];
+    if (regIds.length > 0) {
+      window._claseAlumnosMap = window._claseAlumnosMap || {};
+      for (let i = 0; i < regIds.length; i += 10) {
+        const chunk = regIds.slice(i, i + 10);
+        const uSnap = await fb.getDocs(fb.query(fb.collection(db, 'usuarios'), fb.where('__name__', 'in', chunk)));
+        uSnap.forEach(d => { window._claseAlumnosMap[d.id] = d.data(); });
+      }
+    }
+
+    const q = fb.query(fb.collection(db, 'partidas_mine_sql'), fb.where('claseId', '==', claseId));
+    const snap = await fb.getDocs(q);
+    const items = [];
+    snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+
+    const partidasByUid = new Map();
+    items.forEach(g => {
+      if (!partidasByUid.has(g.uid)) partidasByUid.set(g.uid, []);
+      partidasByUid.get(g.uid).push(g);
+    });
+
+    const allUids = new Set([
+      ...Object.keys(window._claseAlumnosMap || {}),
+      ...Array.from(partidasByUid.keys())
+    ]);
+
+    _mineByStudentCache = new Map();
+    const catalog = window.MEDALLAS_CATALOGO || [];
+
+    const rows = Array.from(allUids).map(uid => {
+      const uData = window._claseAlumnosMap?.[uid] || {};
+      const games = partidasByUid.get(uid) || [];
+      const mineStats = uData.mineSqlStats || {};
+
+      const doneSet = new Set([
+        ...(Array.isArray(mineStats.bloquesPicados) ? mineStats.bloquesPicados.map(Number) : []),
+        ...games.map(g => Number(g.bloqueId)).filter(Boolean)
+      ]);
+      const completedIds = Array.from(doneSet).filter(n => n >= 1 && n <= MINE_CHALLENGES.length).sort((a, b) => a - b);
+
+      const perBlockLogs = new Map();
+      let totalPistas = 0;
+      let totalErrores = 0;
+      games.forEach(g => {
+        totalPistas += Number(g.pistasUsadas || 0);
+        totalErrores += Number(g.erroresPrevios || 0);
+        const bid = Number(g.bloqueId);
+        if (bid && !perBlockLogs.has(bid)) perBlockLogs.set(bid, g);
+      });
+
+      const distinctBlocks = completedIds.length;
+      const xpEarned = MINE_CHALLENGES.reduce((sum, c) => sum + (doneSet.has(c.id) ? getChallengeXp(c) : 0), 0);
+      const pickLevel = computePickaxeLevel(completedIds, false);
+      const pick = MINE_PICKAXES[pickLevel - 1] || MINE_PICKAXES[0];
+      const hasStarted = distinctBlocks > 0 || Boolean(mineStats.ultimaActividad || mineStats.ultimaFecha);
+
+      const userLogros = Array.isArray(uData.logros) ? uData.logros : [];
+      const mineMedals = userLogros.filter(l => MINE_MEDAL_IDS.includes(l.id));
+
+      const nombre = uData.apellidos
+        ? `${uData.nombre || ''} ${uData.apellidos}`.trim()
+        : (uData.nombre || games[0]?.nombreAlumno || uData.email || 'Alumno');
+      const email = uData.email || games[0]?.email || '';
+
+      const rowObj = {
+        uid, nombre, email, uData, completedIds, doneSet, distinctBlocks,
+        pick, hasStarted, xpEarned, mineMedals, totalPistas, totalErrores, perBlockLogs,
+        deaths: Number(mineStats.muertes || 0)
+      };
+      _mineByStudentCache.set(uid, rowObj);
+      return rowObj;
+    }).sort((a, b) => b.distinctBlocks - a.distinctBlocks || b.xpEarned - a.xpEarned || a.nombre.localeCompare(b.nombre));
+
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setTxt('mine-kpi-bloques', rows.reduce((acc, r) => acc + r.distinctBlocks, 0));
+    setTxt('mine-kpi-alumnos', `${rows.filter(r => r.hasStarted).length} / ${rows.length}`);
+    setTxt('mine-kpi-completas', rows.filter(r => r.distinctBlocks >= MINE_CHALLENGES.length).length);
+    setTxt('mine-kpi-xp', `${rows.reduce((acc, r) => acc + r.xpEarned, 0)} XP`);
+
+    if (rows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No hay alumnos registrados en esta clase todavía.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map(r => {
+      const uObj = { uid: r.uid, ...r.uData, nombre: r.nombre, email: r.email };
+      const pct = Math.round((r.distinctBlocks / MINE_CHALLENGES.length) * 100);
+      const statusHtml = r.distinctBlocks >= MINE_CHALLENGES.length
+        ? `<span class="badge bg-warning text-dark">🟣 Bastión Conquistado (${MINE_CHALLENGES.length}/${MINE_CHALLENGES.length})</span>`
+        : !r.hasStarted
+          ? '<span class="badge bg-secondary">Sin iniciar</span>'
+          : `<span class="badge bg-dark border border-secondary">${r.pick.icon} ${escapeHtmlAdmin(r.pick.name)}</span> <span class="small text-muted ms-1">💀 ${r.deaths}</span>`;
+
+      const medalsHtml = r.mineMedals.length
+        ? r.mineMedals.map(m => {
+            const cat = catalog.find(c => c.id === m.id) || m;
+            return `<span title="${escapeHtmlAdmin(cat.name)}: ${escapeHtmlAdmin(cat.desc || '')}" style="font-size:1.1rem;cursor:help;">${cat.icon || '🏅'}</span>`;
+          }).join(' ')
+        : '<span class="text-muted small">—</span>';
+
+      return `
+      <tr>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            ${getUserAvatarImgHtml(uObj, 32)}
+            <div>
+              <div class="fw-semibold">${escapeHtmlAdmin(r.nombre)}</div>
+              <div class="small text-muted">${escapeHtmlAdmin(r.email)}</div>
+            </div>
+          </div>
+        </td>
+        <td>${statusHtml}</td>
+        <td class="text-center" style="min-width:130px;">
+          <div class="d-flex align-items-center gap-2 justify-content-center">
+            <div class="progress flex-grow-1" style="height:7px;max-width:78px;background:rgba(255,255,255,0.1);">
+              <div class="progress-bar ${r.distinctBlocks >= MINE_CHALLENGES.length ? 'bg-warning' : 'bg-success'}" style="width:${pct}%"></div>
+            </div>
+            <span class="badge ${r.distinctBlocks >= MINE_CHALLENGES.length ? 'bg-warning text-dark' : r.distinctBlocks > 0 ? 'bg-success' : 'bg-secondary'}">${r.distinctBlocks}/${MINE_CHALLENGES.length}</span>
+          </div>
+        </td>
+        <td class="text-center"><span class="fw-bold text-info">${r.xpEarned}</span><span class="text-muted small"> / ${MINE_MAX_XP}</span></td>
+        <td class="text-center">${medalsHtml}</td>
+        <td class="text-center small">
+          <span class="text-warning">💡 ${r.totalPistas}</span>
+          <span class="text-muted mx-1">/</span>
+          <span class="text-danger">⚠️ ${r.totalErrores}</span>
+        </td>
+        <td class="text-end">
+          <button class="btn btn-sm btn-outline-success" onclick="window._verDetalleMineSqlAlumno('${r.uid}')">
+            <i class="fas fa-cubes me-1"></i>Ver detalle
+          </button>
+        </td>
+      </tr>`;
+    }).join('');
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="7" class="text-center text-warning py-4 small">No se pudieron cargar las partidas de MineSQL (${escapeHtmlAdmin(err.message)}). Despliega las reglas actualizadas de <code>firestore.rules</code>.</td></tr>`;
+  }
+}
+
+window._verDetalleMineSqlAlumno = function(uid) {
+  const st = _mineByStudentCache.get(uid);
+  if (!st) return;
+
+  const titleEl = document.getElementById('mine-detalle-alumno-nombre');
+  const bodyEl = document.getElementById('mine-detalle-body');
+  if (titleEl) titleEl.textContent = st.nombre;
+
+  const catalog = (window.MEDALLAS_CATALOGO || []).filter(m => MINE_MEDAL_IDS.includes(m.id));
+  const ownedMedalIds = new Set(st.mineMedals.map(m => m.id));
+
+  const tiersHtml = MINE_TIERS.map(t => {
+    const list = MINE_CHALLENGES.filter(c => c.tier === t.id);
+    const doneInTier = list.filter(c => st.doneSet.has(c.id)).length;
+    const cells = list.map(c => {
+      const done = st.doneSet.has(c.id);
+      const log = st.perBlockLogs.get(c.id);
+      const dt = log?.fecha?.toDate ? log.fecha.toDate().toLocaleDateString('es-ES') : '';
+      return `
+        <div class="col-md-6 col-lg-4">
+          <div class="p-2 rounded border ${done ? 'border-success bg-success bg-opacity-10' : 'border-secondary opacity-50'} h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <strong class="small text-white">${c.isGate ? '🚪 ' : ''}${c.code} · ${escapeHtmlAdmin(c.title)}</strong>
+              <span class="badge ${done ? 'bg-success' : 'bg-secondary'}">${done ? `✓ +${getChallengeXp(c)} XP` : 'Pendiente'}</span>
+            </div>
+            <div class="small text-muted" style="font-size:0.74rem;">
+              ${c.concepts.join(' · ')}
+              ${log ? `<br>💡 ${log.pistasUsadas || 0} pistas · ⚠️ ${log.erroresPrevios || 0} errores ${dt ? `· ${dt}` : ''}` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    return `
+      <div class="mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="mb-0 fw-bold" style="color:${t.color}">${t.icon} ${escapeHtmlAdmin(t.name)} (${escapeHtmlAdmin(t.topic)}) <span class="badge bg-info text-dark ms-1">+${t.xp} XP/bloque</span></h6>
+          <span class="badge ${doneInTier === list.length ? 'bg-success' : 'bg-secondary'}">${doneInTier} / ${list.length}</span>
+        </div>
+        <div class="row g-2">${cells}</div>
+      </div>
+    `;
+  }).join('');
+
+  const medalButtons = catalog.map(m => {
+    const owned = ownedMedalIds.has(m.id);
+    return `
+      <button type="button" class="btn btn-sm ${owned ? 'btn-success' : 'btn-outline-success'}"
+              ${owned ? 'disabled' : `onclick="window._docenteOtorgarMineMedalla('${st.uid}', '${m.id}')"`}
+              title="${escapeHtmlAdmin(m.desc)}">
+        ${m.icon} ${escapeHtmlAdmin(m.name)} ${owned ? '✓' : '+ Dar'}
+      </button>
+    `;
+  }).join('');
+
+  bodyEl.innerHTML = `
+    <div class="row g-3 mb-3">
+      <div class="col-md-4">
+        <div class="p-3 rounded border border-secondary bg-black">
+          <div class="small text-muted">Progreso en MineSQL DCL</div>
+          <div class="fs-5 fw-bold text-success">${st.distinctBlocks} / ${MINE_CHALLENGES.length} bloques · ${st.xpEarned}/${MINE_MAX_XP} XP</div>
+          <div class="small text-info mt-1">${st.pick.icon} ${escapeHtmlAdmin(st.pick.name)} · 💀 ${st.deaths} muertes</div>
+        </div>
+      </div>
+      <div class="col-md-8">
+        <div class="p-3 rounded border border-success bg-black h-100">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <span class="small fw-bold text-success"><i class="fas fa-award me-1"></i>Acciones Docentes: Bonificar XP y Medallas MineSQL</span>
+            <div class="btn-group btn-group-sm">
+              <button type="button" class="btn btn-outline-info" onclick="window._docenteDarXpExtra('${st.uid}', 5)">+5 XP</button>
+              <button type="button" class="btn btn-outline-info" onclick="window._docenteDarXpExtra('${st.uid}', 10)">+10 XP</button>
+              <button type="button" class="btn btn-outline-info" onclick="window._docenteDarXpExtra('${st.uid}', 20)">+20 XP</button>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap gap-1">${medalButtons}</div>
+        </div>
+      </div>
+    </div>
+    ${tiersHtml}
+  `;
+
+  const modalEl = document.getElementById('modal-minesql-detalle');
+  if (modalEl && window.bootstrap) {
+    window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  }
+};
+
+window._docenteOtorgarMineMedalla = async function(uid, medalId) {
+  const st = _mineByStudentCache.get(uid);
+  const cat = (window.MEDALLAS_CATALOGO || []).find(m => m.id === medalId);
+  if (!st || !cat) return;
+  try {
+    const userRef = fb.doc(db, 'usuarios', uid);
+    const snap = await fb.getDoc(userRef);
+    const data = snap.exists() ? snap.data() : {};
+    const logros = Array.isArray(data.logros) ? [...data.logros] : [];
+    if (logros.some(l => l.id === medalId)) {
+      showAdminToast('ℹ️', `${st.nombre} ya tiene esta medalla`);
+      return;
+    }
+    logros.push({ id: cat.id, name: cat.name, desc: cat.desc, icon: cat.icon, ts: new Date().toISOString() });
+    await fb.updateDoc(userRef, { logros });
+    if (window._claseAlumnosMap?.[uid]) window._claseAlumnosMap[uid].logros = logros;
+    showAdminToast(cat.icon, `Medalla "${cat.name}" concedida a ${st.nombre}`);
+    await loadMineSqlClassStats();
+    window._verDetalleMineSqlAlumno(uid);
+  } catch (err) {
+    showAdminToast('❌', 'Error otorgando medalla: ' + err.message, 'error');
+  }
+};
+
+async function loadFifaSqlClassStats() {
+  const tbody = document.getElementById('fifa-stats-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando progreso de FIFASQL 26...</td></tr>';
+
+  try {
+    const regIds = claseActual?.alumnosIds || [];
+    if (regIds.length > 0) {
+      window._claseAlumnosMap = window._claseAlumnosMap || {};
+      for (let i = 0; i < regIds.length; i += 10) {
+        const chunk = regIds.slice(i, i + 10);
+        const uSnap = await fb.getDocs(fb.query(fb.collection(db, 'usuarios'), fb.where('__name__', 'in', chunk)));
+        uSnap.forEach(d => { window._claseAlumnosMap[d.id] = d.data(); });
+      }
+    }
+
+    const q = fb.query(fb.collection(db, 'partidas_fifa_sql'), fb.where('claseId', '==', claseId));
+    const snap = await fb.getDocs(q);
+    const items = [];
+    snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+
+    const logsByUid = new Map();
+    items.forEach(g => {
+      if (!logsByUid.has(g.uid)) logsByUid.set(g.uid, []);
+      logsByUid.get(g.uid).push(g);
+    });
+
+    const allUids = new Set([
+      ...Object.keys(window._claseAlumnosMap || {}),
+      ...Array.from(logsByUid.keys())
+    ]);
+
+    _fifaByStudentCache = new Map();
+    const catalog = window.MEDALLAS_CATALOGO || [];
+
+    const rows = Array.from(allUids).map(uid => {
+      const uData = window._claseAlumnosMap?.[uid] || {};
+      const logs = logsByUid.get(uid) || [];
+      const st = uData.fifaSqlStats || {};
+
+      const solvedSet = new Set([
+        ...(Array.isArray(st.solvedIds) ? st.solvedIds.map(Number) : []),
+        ...logs.filter(l => l.tipoEvento === 'entrenamiento' && l.ejercicioId).map(l => Number(l.ejercicioId))
+      ]);
+      const solvedIds = Array.from(solvedSet).filter(n => n >= 1 && n <= FIFA_EXERCISES.length).sort((a, b) => a - b);
+      const team = st.teamId ? getFifaTeamById(st.teamId) : null;
+      const clubName = st.teamName || team?.name || null;
+      const formation = st.formation || '4-4-2';
+      const ovrMedio = Number(st.ovrMedio || 0);
+      const partidos = Number(st.partidosJugados || 0);
+      const victorias = Number(st.victorias || 0);
+      const empates = Number(st.empates || 0);
+      const derrotas = Number(st.derrotas || 0);
+      const xpEarned = Math.min(FIFA_MAX_TOTAL_XP, Number(st.xpGlobalJuego || st.xpTotal || 0));
+      const hasStarted = Boolean(clubName || solvedIds.length > 0 || partidos > 0);
+
+      const userLogros = Array.isArray(uData.logros) ? uData.logros : [];
+      const fifaMedals = userLogros.filter(l => FIFA_MEDAL_IDS.includes(l.id));
+
+      const nombre = uData.apellidos
+        ? `${uData.nombre || ''} ${uData.apellidos}`.trim()
+        : (uData.nombre || logs[0]?.nombreAlumno || uData.email || 'Alumno');
+      const email = uData.email || logs[0]?.email || '';
+
+      const rowObj = {
+        uid, nombre, email, uData, clubName, formation, ovrMedio,
+        solvedIds, solvedSet, partidos, victorias, empates, derrotas,
+        xpEarned, fifaMedals, hasStarted, logs
+      };
+      _fifaByStudentCache.set(uid, rowObj);
+      return rowObj;
+    }).sort((a, b) => b.solvedIds.length - a.solvedIds.length || b.ovrMedio - a.ovrMedio || a.nombre.localeCompare(b.nombre));
+
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setTxt('fifa-kpi-retos', rows.reduce((acc, r) => acc + r.solvedIds.length, 0));
+    setTxt('fifa-kpi-alumnos', `${rows.filter(r => r.hasStarted).length} / ${rows.length}`);
+    setTxt('fifa-kpi-partidos', rows.reduce((acc, r) => acc + r.partidos, 0));
+    setTxt('fifa-kpi-xp', `${rows.reduce((acc, r) => acc + r.xpEarned, 0)} XP`);
+
+    if (rows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No hay alumnos registrados en esta clase todavía.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map(r => {
+      const uObj = { uid: r.uid, ...r.uData, nombre: r.nombre, email: r.email };
+      const pct = Math.round((r.solvedIds.length / FIFA_EXERCISES.length) * 100);
+      const clubHtml = r.clubName
+        ? `<span class="fw-semibold text-warning">${escapeHtmlAdmin(r.clubName)}</span> <span class="badge bg-dark border border-secondary ms-1">${escapeHtmlAdmin(r.formation)}</span>`
+        : '<span class="badge bg-secondary">Sin club</span>';
+
+      const medalsHtml = r.fifaMedals.length
+        ? r.fifaMedals.map(m => {
+            const cat = catalog.find(c => c.id === m.id) || m;
+            return `<span title="${escapeHtmlAdmin(cat.name)}: ${escapeHtmlAdmin(cat.desc || '')}" style="font-size:1.05rem;cursor:help;">${cat.icon || '🏅'}</span>`;
+          }).join(' ')
+        : '<span class="text-muted small">—</span>';
+
+      return `
+      <tr>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            ${getUserAvatarImgHtml(uObj, 32)}
+            <div>
+              <div class="fw-semibold">${escapeHtmlAdmin(r.nombre)}</div>
+              <div class="small text-muted">${escapeHtmlAdmin(r.email)}</div>
+            </div>
+          </div>
+        </td>
+        <td>${clubHtml}</td>
+        <td class="text-center"><span class="badge ${r.ovrMedio >= 70 ? 'bg-warning text-dark' : r.ovrMedio > 0 ? 'bg-info text-dark' : 'bg-secondary'} fs-6">${r.ovrMedio || '—'}</span></td>
+        <td class="text-center" style="min-width:130px;">
+          <div class="d-flex align-items-center gap-2 justify-content-center">
+            <div class="progress flex-grow-1" style="height:7px;max-width:74px;background:rgba(255,255,255,0.1);">
+              <div class="progress-bar bg-warning" style="width:${pct}%"></div>
+            </div>
+            <span class="badge ${r.solvedIds.length > 0 ? 'bg-success' : 'bg-secondary'}">${r.solvedIds.length}/${FIFA_EXERCISES.length}</span>
+          </div>
+        </td>
+        <td class="text-center small">
+          <span class="text-success fw-bold">${r.victorias}V</span> ·
+          <span class="text-warning">${r.empates}E</span> ·
+          <span class="text-danger">${r.derrotas}D</span>
+        </td>
+        <td class="text-center">
+          <div class="fw-bold text-info small">${r.xpEarned} / ${FIFA_MAX_TOTAL_XP} XP</div>
+          <div>${medalsHtml}</div>
+        </td>
+        <td class="text-end">
+          <button class="btn btn-sm btn-outline-warning" onclick="window._verDetalleFifaSqlAlumno('${r.uid}')">
+            <i class="fas fa-futbol me-1"></i>Ver detalle
+          </button>
+        </td>
+      </tr>`;
+    }).join('');
+    renderFifaTorneoPanel();
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="7" class="text-center text-warning py-4 small">No se pudieron cargar las partidas de FIFASQL 26 (${escapeHtmlAdmin(err.message)}). Despliega las reglas actualizadas de <code>firestore.rules</code>.</td></tr>`;
+    renderFifaTorneoPanel();
+  }
+}
+
+// ─── Copa FIFASQL 26: Torneo de Eliminatorias de Clase (Control Docente) ───
+async function persistFifaTorneo(torneoObj) {
+  await fb.updateDoc(fb.doc(db, 'clases', claseId), { fifaTorneo: torneoObj });
+  claseActual.fifaTorneo = torneoObj;
+}
+
+function getReadyFifaParticipants(includeTeacher = false) {
+  const list = [];
+  const seen = new Set();
+  for (const r of _fifaByStudentCache.values()) {
+    const st = r.uData?.fifaSqlStats;
+    if (!st || !st.teamId) continue;
+    const snap = buildParticipantSnapshot({ uid: r.uid, nombre: r.nombre, fifaSqlStats: st });
+    if (snap && !seen.has(snap.uid)) {
+      seen.add(snap.uid);
+      list.push(snap);
+    }
+  }
+  if (includeTeacher && typeof userDoc !== 'undefined' && userDoc?.fifaSqlStats?.teamId) {
+    const tUid = auth?.currentUser?.uid || userDoc.uid || 'docente';
+    if (!seen.has(tUid)) {
+      const tName = `${userDoc.nombre || 'Docente'} (Profe)`;
+      const snap = buildParticipantSnapshot({ uid: tUid, nombre: tName, fifaSqlStats: userDoc.fifaSqlStats });
+      if (snap) list.push(snap);
+    }
+  }
+  return list;
+}
+
+function buildFifaTorneoControlButtons(torneo) {
+  const nextM = getNextPlayableMatch(torneo);
+  const curRound = torneo.rounds?.[torneo.rondaActual];
+  const btns = [];
+
+  if (nextM) {
+    btns.push(`
+      <button type="button" class="btn btn-sm btn-warning text-dark fw-bold" onclick="window._fifaSimularSiguientePartido()">
+        <i class="fas fa-play me-1"></i>Simular Siguiente Partido
+      </button>
+    `);
+    btns.push(`
+      <button type="button" class="btn btn-sm btn-success fw-bold" onclick="window._fifaSimularRondaCompleta()">
+        <i class="fas fa-forward-fast me-1"></i>Simular Ronda (${escapeHtmlAdmin(curRound?.name || '')})
+      </button>
+    `);
+  }
+
+  if (torneo.estado === 'finalizado' && torneo.campeon) {
+    if (torneo.recompensaOtorgada) {
+      btns.push('<span class="badge bg-success d-inline-flex align-items-center px-2"><i class="fas fa-check me-1"></i>Campeón Premiado (+50 XP y 🏆)</span>');
+    } else {
+      btns.push(`
+        <button type="button" class="btn btn-sm btn-warning text-dark fw-bold" onclick="window._fifaPremiarCampeonTorneo()">
+          <i class="fas fa-crown me-1"></i>Premiar Campeón (+50 XP y 🏆)
+        </button>
+      `);
+    }
+  }
+
+  btns.push(`
+    <button type="button" class="btn btn-sm btn-outline-info" onclick="window._fifaAbrirProyectorTorneo()">
+      <i class="fas fa-tv me-1"></i>Modo Proyector
+    </button>
+  `);
+  btns.push(`
+    <button type="button" class="btn btn-sm btn-outline-danger" onclick="window._fifaReiniciarTorneo()" title="Borrar cuadro actual y sortear uno nuevo">
+      <i class="fas fa-rotate-right me-1"></i>Nuevo Torneo
+    </button>
+  `);
+
+  return btns.join('');
+}
+
+function renderFifaTorneoPanel() {
+  const actionsEl = document.getElementById('fifa-torneo-header-actions');
+  const bodyEl = document.getElementById('fifa-torneo-body');
+  if (!bodyEl || !actionsEl) return;
+
+  const torneo = claseActual?.fifaTorneo || null;
+  if (!torneo) {
+    actionsEl.innerHTML = '';
+    const ready = getReadyFifaParticipants(false);
+    const teacherHasTeam = Boolean(typeof userDoc !== 'undefined' && userDoc?.fifaSqlStats?.teamId);
+    const defaultName = `Copa FIFASQL 26 — ${claseActual?.nombre || 'Clase'}`;
+
+    bodyEl.innerHTML = `
+      <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+          <label class="form-label small text-secondary mb-1">Nombre del torneo</label>
+          <input type="text" class="form-control form-control-sm bg-dark text-light border-secondary" id="fifa-torneo-nombre-input" value="${escapeHtmlAdmin(defaultName)}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small text-secondary mb-1">Tipo de sorteo</label>
+          <select class="form-select form-select-sm bg-dark text-light border-secondary" id="fifa-torneo-seeding">
+            <option value="ovr">🏆 Cabezas de serie por OVR</option>
+            <option value="random">🔀 Sorteo puro aleatorio</option>
+          </select>
+        </div>
+        <div class="col-md-4 d-flex flex-column gap-1">
+          ${teacherHasTeam ? `
+            <label class="small text-info mb-0" style="cursor:pointer;">
+              <input type="checkbox" id="fifa-torneo-include-teacher" class="form-check-input me-1">Incluir también mi equipo (Docente)
+            </label>` : ''}
+          <button type="button" class="btn btn-sm btn-warning text-dark fw-bold w-100" onclick="window._fifaCrearTorneo()" ${ready.length < 2 && !teacherHasTeam ? 'disabled' : ''}>
+            <i class="fas fa-sitemap me-1"></i>Sortear Eliminatorias (${ready.length} equipos listos)
+          </button>
+        </div>
+      </div>
+      <div class="small text-muted mt-2">
+        ${ready.length >= 2
+          ? `<span class="text-success"><i class="fas fa-circle-check me-1"></i>${ready.length} alumnos tienen club configurado y entrenado.</span> Si no es potencia de 2, se asignan pases directos (BYE) automáticamente.`
+          : '<span class="text-warning"><i class="fas fa-circle-info me-1"></i>Se necesitan al menos 2 alumnos con equipo elegido en FIFASQL 26 para sortear la copa.</span>'}
+      </div>
+    `;
+    return;
+  }
+
+  const controlsHtml = buildFifaTorneoControlButtons(torneo);
+  actionsEl.innerHTML = controlsHtml;
+  const bracketHtml = renderBracketHtml(torneo, {
+    isTeacher: true,
+    onSimulateAttr: 'window._fifaSimularPartidoTorneo',
+    onInspectAttr: 'window._fifaVerCronicaTorneo'
+  });
+
+  bodyEl.innerHTML = `
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2 small">
+      <span class="text-info fw-bold"><i class="fas fa-medal me-1"></i>${escapeHtmlAdmin(torneo.nombre)} · ${torneo.totalParticipantes} equipos (Cuadro de ${torneo.bracketSize})</span>
+      <span class="badge ${torneo.estado === 'finalizado' ? 'bg-warning text-dark' : 'bg-success'}">${torneo.estado === 'finalizado' ? 'Torneo Finalizado' : `Ronda actual: ${escapeHtmlAdmin(torneo.rounds?.[torneo.rondaActual]?.name || '')}`}</span>
+    </div>
+    ${bracketHtml}
+  `;
+
+  // Si el Modo Proyector está abierto, sincronizarlo también al instante
+  const proyBody = document.getElementById('fifa-proyector-body');
+  const proyCtrl = document.getElementById('fifa-proyector-controls');
+  const proyTitle = document.getElementById('fifa-proyector-title');
+  const proySub = document.getElementById('fifa-proyector-sub');
+  if (proyBody && proyCtrl) {
+    if (proyTitle) proyTitle.textContent = torneo.nombre;
+    if (proySub) proySub.textContent = `${torneo.totalParticipantes} equipos · ${torneo.estado === 'finalizado' ? '🏆 Campeón: ' + (torneo.campeon?.nombre || '') : 'Ronda actual: ' + (torneo.rounds?.[torneo.rondaActual]?.name || '')}`;
+    proyCtrl.innerHTML = controlsHtml;
+    proyBody.innerHTML = bracketHtml;
+  }
+}
+
+window._fifaCrearTorneo = async function() {
+  const includeTeacher = Boolean(document.getElementById('fifa-torneo-include-teacher')?.checked);
+  const seeding = document.getElementById('fifa-torneo-seeding')?.value || 'ovr';
+  const nombre = (document.getElementById('fifa-torneo-nombre-input')?.value || '').trim() || `Copa FIFASQL 26 — ${claseActual?.nombre || 'Clase'}`;
+
+  const participants = getReadyFifaParticipants(includeTeacher);
+  if (participants.length < 2) {
+    showAdminToast('⚠️', 'Se necesitan al menos 2 equipos con club en FIFASQL 26 para crear la copa.', 'error');
+    return;
+  }
+
+  try {
+    const torneo = createKnockoutTournament({ nombre, participants, seeding });
+    await persistFifaTorneo(torneo);
+    renderFifaTorneoPanel();
+    showAdminToast('🏆', `¡Cuadro sorteado con ${participants.length} equipos! Los alumnos ya pueden verlo en FIFASQL.`);
+  } catch (err) {
+    showAdminToast('❌', 'Error creando torneo: ' + err.message, 'error');
+  }
+};
+
+window._fifaSimularSiguientePartido = function() {
+  const torneo = claseActual?.fifaTorneo;
+  if (!torneo) return;
+  const next = getNextPlayableMatch(torneo);
+  if (!next) {
+    showAdminToast('🏆', 'Todos los partidos del torneo ya se han disputado.');
+    return;
+  }
+  window._fifaSimularPartidoTorneo(next.roundIdx, next.matchIdx);
+};
+
+window._fifaSimularPartidoTorneo = async function(roundIdx, matchIdx) {
+  const torneo = claseActual?.fifaTorneo;
+  if (!torneo) return;
+
+  try {
+    const torneoClone = JSON.parse(JSON.stringify(torneo));
+    const { match, winnerObj } = simulateTournamentMatch(torneoClone, roundIdx, matchIdx);
+    await persistFifaTorneo(torneoClone);
+    renderFifaTorneoPanel();
+
+    const roundName = torneoClone.rounds?.[roundIdx]?.name || 'Eliminatoria';
+    openFifaTorneoMatchModal(match, roundName, true);
+
+    if (torneoClone.estado === 'finalizado' && window.confetti) {
+      setTimeout(() => window.confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } }), 450);
+    }
+    showAdminToast('⚽', `${roundName}: gana ${winnerObj.nombre} (${winnerObj.shortName})`);
+  } catch (err) {
+    showAdminToast('❌', 'Error simulando partido: ' + err.message, 'error');
+  }
+};
+
+window._fifaSimularRondaCompleta = async function() {
+  const torneo = claseActual?.fifaTorneo;
+  if (!torneo || torneo.estado === 'finalizado') return;
+  const roundName = torneo.rounds?.[torneo.rondaActual]?.name || 'Ronda';
+
+  try {
+    const torneoClone = JSON.parse(JSON.stringify(torneo));
+    const played = simulateCurrentRound(torneoClone);
+    if (!played.length) {
+      showAdminToast('ℹ️', 'No quedan partidos pendientes en esta ronda.');
+      return;
+    }
+    await persistFifaTorneo(torneoClone);
+    renderFifaTorneoPanel();
+    _fifaTorneoSfx.playWhistle();
+
+    if (torneoClone.estado === 'finalizado') {
+      if (window.confetti) window.confetti({ particleCount: 120, spread: 85, origin: { y: 0.6 } });
+      showAdminToast('🏆', `¡${torneoClone.campeon.nombre} (${torneoClone.campeon.clubName}) es el CAMPEÓN de la Copa!`);
+    } else {
+      showAdminToast('⏩', `${roundName} simulada (${played.length} partido/s). ¡Lista la siguiente ronda!`);
+    }
+  } catch (err) {
+    showAdminToast('❌', 'Error simulando ronda: ' + err.message, 'error');
+  }
+};
+
+window._fifaVerCronicaTorneo = function(roundIdx, matchIdx) {
+  const torneo = claseActual?.fifaTorneo;
+  const round = torneo?.rounds?.[roundIdx];
+  const match = round?.matches?.[matchIdx];
+  if (!match) return;
+  openFifaTorneoMatchModal(match, round.name, false);
+};
+
+function openFifaTorneoMatchModal(match, roundName, liveAnimate = false) {
+  if (_fifaTorneoMatchTimer) {
+    clearInterval(_fifaTorneoMatchTimer);
+    _fifaTorneoMatchTimer = null;
+  }
+
+  const titleEl = document.getElementById('fifa-torneo-match-title');
+  const bodyEl = document.getElementById('fifa-torneo-match-body');
+  const modalEl = document.getElementById('modal-fifasql-torneo-match');
+  if (!bodyEl || !modalEl) return;
+
+  const hTeam = getFifaTeamById(match.home.teamId);
+  const aTeam = getFifaTeamById(match.away.teamId);
+  if (titleEl) titleEl.textContent = `${roundName}: ${match.home.nombre} vs ${match.away.nombre}`;
+
+  const events = Array.isArray(match.events) ? match.events : [];
+  const penBadge = match.penalties ? `<div class="small text-warning fw-bold mt-1">Penaltis: ${match.penalties.home} - ${match.penalties.away}</div>` : '';
+  const winnerObj = match.winnerSide === 'home' ? match.home : match.away;
+
+  bodyEl.innerHTML = `
+    <div class="p-3 rounded-3 mb-3 text-center" style="background: linear-gradient(135deg, #091224, #172554); border: 1.5px solid rgba(245,158,11,0.45);">
+      <div class="row align-items-center g-2">
+        <div class="col-4">
+          ${renderFifaJerseySvg(hTeam, 52)}
+          <div class="fw-bold text-white mt-1">${escapeHtmlAdmin(match.home.nombre)}</div>
+          <div class="small text-info">${escapeHtmlAdmin(match.home.clubName)} · ${escapeHtmlAdmin(match.home.formation)} (OVR ${match.home.ovr})</div>
+        </div>
+        <div class="col-4">
+          <div class="badge bg-success mb-1" id="ftm-clock">${liveAnimate ? "00'" : "FINAL"}</div>
+          <div class="fs-1 fw-bold font-monospace text-warning lh-1" id="ftm-score">${liveAnimate ? '0 - 0' : `${match.homeGoals} - ${match.awayGoals}`}</div>
+          <div id="ftm-pen-slot">${liveAnimate ? '' : penBadge}</div>
+        </div>
+        <div class="col-4">
+          ${renderFifaJerseySvg(aTeam, 52)}
+          <div class="fw-bold text-white mt-1">${escapeHtmlAdmin(match.away.nombre)}</div>
+          <div class="small text-warning">${escapeHtmlAdmin(match.away.clubName)} · ${escapeHtmlAdmin(match.away.formation)} (OVR ${match.away.ovr})</div>
+        </div>
+      </div>
+    </div>
+
+    ${liveAnimate ? `
+      <div class="position-relative rounded-3 mb-3 overflow-hidden" style="height: 115px; background: linear-gradient(90deg, #0d5e2f 0%, #15803d 50%, #0d5e2f 100%); border: 2px solid rgba(255,255,255,0.35);">
+        <div style="position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,0.35);"></div>
+        <div style="position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,0.35);transform:translate(-50%,-50%);"></div>
+        <div id="ftm-ball" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transition:left 0.4s ease,top 0.4s ease;font-size:1.15rem;">⚽</div>
+      </div>
+      <div class="d-flex justify-content-end gap-2 mb-2">
+        <button type="button" class="btn btn-sm btn-warning text-dark fw-bold" id="ftm-skip-btn">⚡ Saltar al Resultado Final</button>
+      </div>
+    ` : ''}
+
+    <div id="ftm-summary-slot" class="${liveAnimate ? 'd-none' : ''} mb-3 p-3 rounded-3 bg-black border border-secondary">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <span class="badge bg-success fs-6">👑 Clasificado: ${escapeHtmlAdmin(winnerObj.nombre)} (${escapeHtmlAdmin(winnerObj.clubName)})</span>
+        <span class="small text-warning fw-bold"><i class="fas fa-medal me-1"></i>MVP: ${escapeHtmlAdmin(match.mvp || '')}</span>
+      </div>
+      <div class="row g-2 text-center small mb-2">
+        <div class="col-4"><span class="text-muted">Posesión:</span> <strong>${match.possessionHome ?? 50}% - ${100 - (match.possessionHome ?? 50)}%</strong></div>
+        <div class="col-4"><span class="text-muted">Tiros:</span> <strong>${match.shotsHome ?? 0} - ${match.shotsAway ?? 0}</strong></div>
+        <div class="col-4"><span class="text-muted">xG:</span> <strong class="text-info">${match.xgHome ?? 0} - ${match.xgAway ?? 0}</strong></div>
+      </div>
+      <div class="small text-info"><i class="fas fa-chalkboard-user me-1"></i><strong>Análisis Táctico:</strong> ${escapeHtmlAdmin(match.tacticalSummary || '')}</div>
+    </div>
+
+    <div id="ftm-feed" class="d-flex flex-column gap-1" style="max-height: 240px; overflow-y: auto;"></div>
+  `;
+
+  const feedEl = bodyEl.querySelector('#ftm-feed');
+  const renderEventRow = (ev) => {
+    const div = document.createElement('div');
+    const isGoal = ev.kind === 'goal';
+    div.className = 'p-2 rounded small';
+    div.style.background = isGoal ? 'rgba(245,158,11,0.18)' : 'rgba(15,23,42,0.85)';
+    div.style.borderLeft = `3px solid ${isGoal ? '#f59e0b' : ev.kind === 'save' ? '#38bdf8' : '#10b981'}`;
+    div.innerHTML = `<span class="badge bg-dark text-warning me-2">${ev.min}'</span>${escapeHtmlAdmin(ev.text)}`;
+    return div;
+  };
+
+  if (window.bootstrap) {
+    window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  }
+
+  if (!liveAnimate) {
+    [...events].reverse().forEach(ev => feedEl.appendChild(renderEventRow(ev)));
+    return;
+  }
+
+  _fifaTorneoSfx.playWhistle();
+  let idx = 0;
+  let curH = 0;
+  let curA = 0;
+  const clockEl = bodyEl.querySelector('#ftm-clock');
+  const scoreEl = bodyEl.querySelector('#ftm-score');
+  const ballEl = bodyEl.querySelector('#ftm-ball');
+  const penSlot = bodyEl.querySelector('#ftm-pen-slot');
+  const summarySlot = bodyEl.querySelector('#ftm-summary-slot');
+
+  const finishAnim = () => {
+    if (_fifaTorneoMatchTimer) {
+      clearInterval(_fifaTorneoMatchTimer);
+      _fifaTorneoMatchTimer = null;
+    }
+    clockEl.textContent = match.penalties ? "120' PEN" : "90' FINAL";
+    clockEl.className = 'badge bg-warning text-dark mb-1';
+    scoreEl.textContent = `${match.homeGoals} - ${match.awayGoals}`;
+    penSlot.innerHTML = penBadge;
+    summarySlot.classList.remove('d-none');
+    bodyEl.querySelector('#ftm-skip-btn')?.classList.add('d-none');
+    _fifaTorneoSfx.playGoal();
+  };
+
+  const pushEv = (ev) => {
+    clockEl.textContent = `${ev.min}'`;
+    if (ballEl) {
+      ballEl.style.left = `${Math.max(8, Math.min(92, 100 - (ev.zoneY ?? 50)))}%`;
+      ballEl.style.top = `${Math.max(15, Math.min(85, ev.zoneX ?? 50))}%`;
+    }
+    if (ev.kind === 'goal' && ev.min <= 90) {
+      if (ev.side === 'home') curH++; else curA++;
+      scoreEl.textContent = `${curH} - ${curA}`;
+      _fifaTorneoSfx.playGoal();
+    }
+    feedEl.prepend(renderEventRow(ev));
+  };
+
+  bodyEl.querySelector('#ftm-skip-btn')?.addEventListener('click', () => {
+    while (idx < events.length) pushEv(events[idx++]);
+    finishAnim();
+  });
+
+  modalEl.addEventListener('hidden.bs.modal', () => {
+    if (_fifaTorneoMatchTimer) {
+      clearInterval(_fifaTorneoMatchTimer);
+      _fifaTorneoMatchTimer = null;
+    }
+  }, { once: true });
+
+  if (events.length) pushEv(events[idx++]);
+  _fifaTorneoMatchTimer = setInterval(() => {
+    if (idx >= events.length) { finishAnim(); return; }
+    pushEv(events[idx++]);
+    if (idx >= events.length) finishAnim();
+  }, 520);
+}
+
+window._fifaAbrirProyectorTorneo = function() {
+  renderFifaTorneoPanel();
+  const modalEl = document.getElementById('modal-fifasql-torneo-proyector');
+  if (modalEl && window.bootstrap) {
+    window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  }
+};
+
+window._irACopaFifaSql = function() {
+  window._switchJuegoStatsTab('fifa');
+  const el = document.getElementById('fifa-torneo-panel');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
+
+window._fifaPremiarCampeonTorneo = async function() {
+  const torneo = claseActual?.fifaTorneo;
+  if (!torneo || !torneo.campeon || torneo.recompensaOtorgada) return;
+  const champUid = torneo.campeon.uid;
+  const champName = torneo.campeon.nombre;
+
+  try {
+    const userRef = fb.doc(db, 'usuarios', champUid);
+    const snap = await fb.getDoc(userRef);
+    if (snap.exists()) {
+      const data = snap.data();
+      const logros = Array.isArray(data.logros) ? [...data.logros] : [];
+      const cat = (window.MEDALLAS_CATALOGO || []).find(m => m.id === 'fifa_cup_winner');
+      if (cat && !logros.some(l => l.id === cat.id)) {
+        logros.push({ id: cat.id, name: cat.name, desc: cat.desc, icon: cat.icon, ts: new Date().toISOString() });
+      }
+      await fb.updateDoc(userRef, { puntosTotal: fb.increment(50), logros });
+      if (window._claseAlumnosMap?.[champUid]) {
+        window._claseAlumnosMap[champUid].logros = logros;
+      }
+    }
+
+    const torneoClone = JSON.parse(JSON.stringify(torneo));
+    torneoClone.recompensaOtorgada = true;
+    await persistFifaTorneo(torneoClone);
+    renderFifaTorneoPanel();
+    await loadFifaSqlClassStats();
+    showAdminToast('👑', `¡+50 XP y Medalla Copa FIFASQL otorgados a ${champName}!`);
+  } catch (err) {
+    showAdminToast('❌', 'Error premiando al campeón: ' + err.message, 'error');
+  }
+};
+
+window._fifaReiniciarTorneo = async function() {
+  if (!confirm('¿Reiniciar y borrar el cuadro de eliminatorias actual para poder sortear uno nuevo?')) return;
+  try {
+    await persistFifaTorneo(null);
+    renderFifaTorneoPanel();
+    const proyEl = document.getElementById('modal-fifasql-torneo-proyector');
+    if (proyEl && window.bootstrap) window.bootstrap.Modal.getInstance(proyEl)?.hide();
+    showAdminToast('🗑️', 'Cuadro reiniciado. Ya puedes lanzar un nuevo sorteo.');
+  } catch (err) {
+    showAdminToast('❌', 'Error reiniciando torneo: ' + err.message, 'error');
+  }
+};
+
+window._verDetalleFifaSqlAlumno = function(uid) {
+  const st = _fifaByStudentCache.get(uid);
+  if (!st) return;
+
+  const titleEl = document.getElementById('fifa-detalle-alumno-nombre');
+  const bodyEl = document.getElementById('fifa-detalle-body');
+  if (titleEl) titleEl.textContent = st.nombre;
+
+  const catalog = (window.MEDALLAS_CATALOGO || []).filter(m => FIFA_MEDAL_IDS.includes(m.id));
+  const ownedMedalIds = new Set(st.fifaMedals.map(m => m.id));
+
+  const catSummaryHtml = FIFA_CATEGORIES.map(cat => {
+    const list = FIFA_EXERCISES.filter(e => e.category === cat.id);
+    const done = list.filter(e => st.solvedSet.has(e.id)).length;
+    const pct = Math.round((done / list.length) * 100);
+    return `
+      <div class="col-md-6 col-lg-4">
+        <div class="p-3 rounded border ${done === list.length ? 'border-success bg-success bg-opacity-10' : 'border-secondary bg-black'} h-100">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <strong class="small text-white">${cat.icon} ${escapeHtmlAdmin(cat.name)}</strong>
+            <span class="badge ${done > 0 ? 'bg-warning text-dark' : 'bg-secondary'}">${done}/${list.length}</span>
+          </div>
+          <div class="progress mb-1" style="height:6px;background:rgba(255,255,255,0.1);">
+            <div class="progress-bar bg-warning" style="width:${pct}%"></div>
+          </div>
+          <div class="small text-muted" style="font-size:0.74rem;">${escapeHtmlAdmin(cat.desc)}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const matchLogs = st.logs.filter(l => l.tipoEvento === 'partido_pvp' || l.tipoEvento === 'partido_ia').slice(0, 12);
+  const matchesHtml = matchLogs.length
+    ? `<div class="mt-3"><h6 class="text-info fw-bold small text-uppercase mb-2">Últimos partidos simulados</h6><div class="table-responsive"><table class="table table-dark table-sm small mb-0"><thead><tr><th>Modo</th><th>Club Local</th><th>Marcador</th><th>Rival</th></tr></thead><tbody>${matchLogs.map(m => `<tr><td><span class="badge ${m.tipoEvento === 'partido_pvp' ? 'bg-warning text-dark' : 'bg-secondary'}">${m.tipoEvento === 'partido_pvp' ? 'PvP Clase' : 'IA'}</span></td><td>${escapeHtmlAdmin(m.clubNombre || '')} (${escapeHtmlAdmin(m.formacion || '')})</td><td class="fw-bold text-warning">${m.golesLocal ?? 0} - ${m.golesVisitante ?? 0}</td><td>${escapeHtmlAdmin(m.rivalNombre || '')} · ${escapeHtmlAdmin(m.rivalClub || '')}</td></tr>`).join('')}</tbody></table></div></div>`
+    : '';
+
+  const medalButtons = catalog.map(m => {
+    const owned = ownedMedalIds.has(m.id);
+    return `
+      <button type="button" class="btn btn-sm ${owned ? 'btn-warning text-dark' : 'btn-outline-warning'}"
+              ${owned ? 'disabled' : `onclick="window._docenteOtorgarFifaMedalla('${st.uid}', '${m.id}')"`}
+              title="${escapeHtmlAdmin(m.desc)}">
+        ${m.icon} ${escapeHtmlAdmin(m.name)} ${owned ? '✓' : '+ Dar'}
+      </button>
+    `;
+  }).join('');
+
+  bodyEl.innerHTML = `
+    <div class="row g-3 mb-3">
+      <div class="col-md-4">
+        <div class="p-3 rounded border border-secondary bg-black">
+          <div class="small text-muted">Club y Progreso RA5</div>
+          <div class="fs-5 fw-bold text-warning">${escapeHtmlAdmin(st.clubName || 'Sin club')} (${escapeHtmlAdmin(st.formation)})</div>
+          <div class="small text-info mt-1">OVR XI: <strong>${st.ovrMedio || '—'}</strong> · ${st.solvedIds.length}/${FIFA_EXERCISES.length} retos · ${st.xpEarned}/${FIFA_MAX_TOTAL_XP} XP</div>
+          <div class="small text-muted mt-1">Partidos: ${st.victorias}V · ${st.empates}E · ${st.derrotas}D</div>
+        </div>
+      </div>
+      <div class="col-md-8">
+        <div class="p-3 rounded border border-warning bg-black h-100">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <span class="small fw-bold text-warning"><i class="fas fa-award me-1"></i>Acciones Docentes: Bonificar XP y Medallas FIFASQL 26</span>
+            <div class="btn-group btn-group-sm">
+              <button type="button" class="btn btn-outline-info" onclick="window._docenteDarXpExtra('${st.uid}', 5)">+5 XP</button>
+              <button type="button" class="btn btn-outline-info" onclick="window._docenteDarXpExtra('${st.uid}', 10)">+10 XP</button>
+              <button type="button" class="btn btn-outline-info" onclick="window._docenteDarXpExtra('${st.uid}', 20)">+20 XP</button>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap gap-1">${medalButtons}</div>
+        </div>
+      </div>
+    </div>
+    <h6 class="text-warning fw-bold small text-uppercase mb-2">Progreso por Bloque Temático RA5 (120 Ejercicios)</h6>
+    <div class="row g-2">${catSummaryHtml}</div>
+    ${matchesHtml}
+  `;
+
+  const modalEl = document.getElementById('modal-fifasql-detalle');
+  if (modalEl && window.bootstrap) {
+    window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  }
+};
+
+window._docenteOtorgarFifaMedalla = async function(uid, medalId) {
+  const st = _fifaByStudentCache.get(uid);
+  const cat = (window.MEDALLAS_CATALOGO || []).find(m => m.id === medalId);
+  if (!st || !cat) return;
+  try {
+    const userRef = fb.doc(db, 'usuarios', uid);
+    const snap = await fb.getDoc(userRef);
+    const data = snap.exists() ? snap.data() : {};
+    const logros = Array.isArray(data.logros) ? [...data.logros] : [];
+    if (logros.some(l => l.id === medalId)) {
+      showAdminToast('ℹ️', `${st.nombre} ya tiene esta medalla`);
+      return;
+    }
+    logros.push({ id: cat.id, name: cat.name, desc: cat.desc, icon: cat.icon, ts: new Date().toISOString() });
+    await fb.updateDoc(userRef, { logros });
+    if (window._claseAlumnosMap?.[uid]) window._claseAlumnosMap[uid].logros = logros;
+    showAdminToast(cat.icon, `Medalla "${cat.name}" concedida a ${st.nombre}`);
+    await loadFifaSqlClassStats();
+    window._verDetalleFifaSqlAlumno(uid);
   } catch (err) {
     showAdminToast('❌', 'Error otorgando medalla: ' + err.message, 'error');
   }

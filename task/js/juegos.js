@@ -79,6 +79,11 @@ async function loadJuegosHub() {
     const gtaDoneCount = Array.isArray(gtaStats.misionesCompletadas) ? gtaStats.misionesCompletadas.length : 0;
     const pokeStats = userDoc?.pokeSqlStats || {};
     const pokeDoneCount = Array.isArray(pokeStats.misionesCompletadas) ? pokeStats.misionesCompletadas.length : 0;
+    const mineStats = userDoc?.mineSqlStats || {};
+    const mineDoneCount = Array.isArray(mineStats.bloquesPicados) ? mineStats.bloquesPicados.length : 0;
+    const fifaStats = userDoc?.fifaSqlStats || {};
+    const fifaDoneCount = Array.isArray(fifaStats.solvedIds) ? fifaStats.solvedIds.length : 0;
+    const fifaXpTotal = Number(fifaStats.xpGlobalJuego || fifaStats.xpTotal || 0);
 
     const catalog = [
       {
@@ -142,7 +147,7 @@ async function loadJuegosHub() {
         url: `gtasql.html?claseId=${encodedId}&cName=${encodedName}&from=juegos`,
         pills: [
           `<span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25"><i class="fas fa-flag-checkered me-1"></i>Misiones: ${gtaDoneCount}/30</span>`,
-          `<span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25"><i class="fas fa-bolt me-1"></i>XP: ${Number(gtaStats.xpTotal || 0)}/180</span>`
+          `<span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25"><i class="fas fa-bolt me-1"></i>XP: ${Number(gtaStats.xpTotal || 0)}/900</span>`
         ]
       },
       {
@@ -158,7 +163,40 @@ async function loadJuegosHub() {
         url: `pokesql.html?claseId=${encodedId}&cName=${encodedName}&from=juegos`,
         pills: [
           `<span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25"><i class="fas fa-flag-checkered me-1"></i>Misiones: ${pokeDoneCount}/30</span>`,
-          `<span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25"><i class="fas fa-bolt me-1"></i>XP: ${Number(pokeStats.xpTotal || 0)}/180</span>`
+          `<span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25"><i class="fas fa-bolt me-1"></i>XP: ${Number(pokeStats.xpTotal || 0)}/900</span>`
+        ]
+      },
+      {
+        key: 'mine_sql',
+        enabled: activos.mine_sql === true,
+        badge: '75 Menas · 5 Bloques Puerta · RA3',
+        title: 'MineSQL: Bastión DCL',
+        desc: 'Explora una mina voxel con 5 puertas tapiadas por bloques destructibles, enemigos y lava ardiente: resuelve 80 retos de <code>CREATE USER</code>, <code>GRANT</code>, <code>ROLES</code>, Vistas y vulnerabilidades MariaDB.',
+        cover: '../img/juegos/minesql.jpg',
+        icon: 'fa-cubes',
+        accent: 'success',
+        borderColor: '#22c55e',
+        url: `minesql.html?claseId=${encodedId}&cName=${encodedName}&from=juegos`,
+        pills: [
+          `<span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25"><i class="fas fa-cubes me-1"></i>Bloques: ${mineDoneCount}/80</span>`,
+          `<span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25"><i class="fas fa-bolt me-1"></i>XP: ${Number(mineStats.xpTotal || 0)}/1580</span>`
+        ]
+      },
+      {
+        key: 'fifa_sql',
+        enabled: activos.fifa_sql === true,
+        badge: '20 Clubes LaLiga · 120 Retos · RA5',
+        title: 'FIFASQL 26: Mánager RA5',
+        desc: 'Dirige un club real de LaLiga 2026/27, elige formación (<code>4-4-2</code>, <code>4-3-3</code>, <code>5-3-2</code>…), entrena tus cartas resolviendo 120 retos de optimización (<code>INDEX</code>, <code>EXPLAIN</code>, <code>sys</code>, binlogs, Linux) y juega partidos PvP contra tu clase.',
+        cover: '../img/juegos/fifasql.jpg',
+        icon: 'fa-futbol',
+        accent: 'warning',
+        borderColor: '#f59e0b',
+        url: `fifasql.html?claseId=${encodedId}&cName=${encodedName}&from=juegos`,
+        pills: [
+          `<span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25"><i class="fas fa-dumbbell me-1"></i>Retos: ${fifaDoneCount}/120</span>`,
+          `<span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25"><i class="fas fa-trophy me-1"></i>OVR: ${fifaStats.ovrMedio || '--'} · ${Number(fifaStats.victorias || 0)}V</span>`,
+          `<span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25"><i class="fas fa-bolt me-1"></i>XP: ${fifaXpTotal}/1800</span>`
         ]
       }
     ];

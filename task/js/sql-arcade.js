@@ -10,8 +10,8 @@ import { registerCustomFunctions, normalizeCell, rowToKey } from '../../js/sql-e
 import { initDiceBear, getArcadeCrewAvatarHtml } from '../../js/avatar-utils.js';
 import { ARCADE_DB_SQL, ARCADE_WORLDS, getAllArcadeLevels, getArcadeLevelById } from './sql-arcade-data.js';
 
-const MAX_XP_WINS = 10;
-const BASE_XP = 15;
+const MAX_XP_WINS = 12;
+const BASE_XP = 80;
 
 let user, userDoc, db, fb;
 let claseId = null;

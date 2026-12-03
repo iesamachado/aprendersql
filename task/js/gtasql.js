@@ -20,14 +20,14 @@ import {
 
 /**
  * XP progresiva creciente según el Acto de la misión (solo primera vez por misión).
- * Acto I: +2 XP | Acto II: +4 XP | Acto III: +6 XP | Acto IV: +8 XP | Acto V: +10 XP
- * Total campaña completa (30 misiones): 180 XP.
+ * Acto I: +10 XP | Acto II: +20 XP | Acto III: +30 XP | Acto IV: +40 XP | Acto V: +50 XP
+ * Total campaña completa (30 misiones): 900 XP (equivalente a ~2,5 tandas completas).
  */
-export const ACT_XP_REWARDS = { 1: 2, 2: 4, 3: 6, 4: 8, 5: 10 };
-export const MAX_CAMPAIGN_XP = MISSIONS.reduce((acc, m) => acc + (ACT_XP_REWARDS[m.act] || 2), 0);
+export const ACT_XP_REWARDS = { 1: 10, 2: 20, 3: 30, 4: 40, 5: 50 };
+export const MAX_CAMPAIGN_XP = MISSIONS.reduce((acc, m) => acc + (ACT_XP_REWARDS[m.act] || 10), 0);
 
 export function getMissionProgressiveXp(mission) {
-  return ACT_XP_REWARDS[mission?.act] || 2;
+  return ACT_XP_REWARDS[mission?.act] || 10;
 }
 
 function computeTotalXpFromCompleted(completedIds) {

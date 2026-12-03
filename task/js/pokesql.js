@@ -18,14 +18,14 @@ import {
 } from '../../pokesql/js/map.js';
 import { PokedexModal, getPokemonName } from '../../pokesql/js/pokedex.js';
 
-export const POKE_ACT_XP = { 1: 2, 2: 4, 3: 6, 4: 8, 5: 10 };
-export const POKE_MAX_XP = MISSIONS.reduce((acc, m) => acc + (POKE_ACT_XP[m.act] || 2), 0);
+export const POKE_ACT_XP = { 1: 10, 2: 20, 3: 30, 4: 40, 5: 50 };
+export const POKE_MAX_XP = MISSIONS.reduce((acc, m) => acc + (POKE_ACT_XP[m.act] || 10), 0);
 
 const FALLBACK_POKEBALL_SVG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/><path d="M2,16 A14,14 0 0,1 30,16 Z" fill="#dc0a2d"/><line x1="2" y1="16" x2="30" y2="16" stroke="#0f172a" stroke-width="3"/><circle cx="16" cy="16" r="4" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/></svg>'
 );
 
-function getMissionXp(m) { return POKE_ACT_XP[m?.act] || 2; }
+function getMissionXp(m) { return POKE_ACT_XP[m?.act] || 10; }
 function computeXpFromCompleted(ids) {
   const set = new Set((ids || []).map(Number));
   return MISSIONS.reduce((s, m) => s + (set.has(m.id) ? getMissionXp(m) : 0), 0);
