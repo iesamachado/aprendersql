@@ -12,18 +12,125 @@ import {
   isDCLQuery,
   validateDCL,
   DCL_CMD_LABELS
-} from '../../js/sql-engine-utils.js?v=10';
+} from '../../js/sql-engine-utils.js?v=11';
 
 
 let user, userDoc, db, fb;
 let currentClase = null;
 let currentClaseId = null;
 let currentTanda = null;
+let currentTandaKey = null;
 let currentTandaRestarts = 0;
 let currentModo = 'practica'; // o 'examen'
 let currentEjercicios = [];
 let currentDatabaseName = '';
 let currentExId = null;
+let isExamRevisionEnabled = false;
+let submittedExamDoc = null;
+let claseRevisionUnsub = null;
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function resolveCanonicalTandaKey(tandaKeyParam, tandaName) {
+  if (tandaKeyParam) return tandaKeyParam;
+  const m = (tandaName || '').match(/Bloque\s*(\d+)\s*-\s*(.+)/i);
+  if (m) return `${m[1]}:${m[2].trim().toLowerCase()}`;
+  return tandaName || null;
+}
+
+function isTandaRevisionEnabled(claseData, tandaKeyParam, tandaName) {
+  if (!claseData || !claseData.tandasRevision) return false;
+  const revMap = claseData.tandasRevision;
+  if (tandaKeyParam && revMap[tandaKeyParam] === true) return true;
+  if (tandaName && revMap[tandaName] === true) return true;
+  const canonical = resolveCanonicalTandaKey(tandaKeyParam, tandaName);
+  if (canonical && revMap[canonical] === true) return true;
+  return false;
+}
+
+function getExamAnswerForEx(exId) {
+  if (!window.examAnswers) return null;
+  return window.examAnswers[exId] || window.examAnswers[String(exId)] || null;
+}
+
+function getExamExerciseGrade10(ans, ex) {
+  if (!ans) return 0;
+  if (typeof ans.nota10 === 'number') {
+    return Math.max(0, Math.min(10, Math.round(ans.nota10 * 100) / 100));
+  }
+  const origMax = Number(ans.puntosMax || ex?.puntos || 10);
+  if (typeof ans.puntos === 'number') {
+    if (origMax > 0 && origMax !== 10) {
+      return Math.max(0, Math.min(10, Math.round((ans.puntos / origMax) * 10 * 100) / 100));
+    }
+    return Math.max(0, Math.min(10, Math.round(ans.puntos * 100) / 100));
+  }
+  return ans.isCorrect ? 10 : 0;
+}
+
+function updateExamSidebarItemIndicator(exId) {
+  if (currentModo !== 'examen' || isExamSubmitted) return;
+  const btn = document.getElementById(`btn-ex-${exId}`);
+  const ans = getExamAnswerForEx(exId);
+  const hasAnswer = Boolean(ans && (ans.query || ans.sql || '').trim().length > 0);
+  if (btn) {
+    btn.classList.toggle('border-primary', hasAnswer);
+    btn.classList.toggle('border-2', hasAnswer);
+    const icon = btn.querySelector('.exam-status-icon');
+    if (icon) {
+      icon.className = hasAnswer
+        ? 'fas fa-pen-square text-info me-2 exam-status-icon'
+        : 'far fa-circle text-secondary me-2 exam-status-icon';
+    }
+  }
+  const total = currentEjercicios.length;
+  let respondidas = 0;
+  currentEjercicios.forEach(e => {
+    const a = getExamAnswerForEx(e.id);
+    if (a && (a.query || a.sql || '').trim().length > 0) respondidas++;
+  });
+  const counterEl = document.getElementById('tanda-counter');
+  if (counterEl) counterEl.textContent = `${respondidas}/${total}`;
+  const barEl = document.getElementById('tanda-progress-bar');
+  if (barEl) barEl.style.width = `${total > 0 ? (respondidas / total) * 100 : 0}%`;
+}
+
+function saveCurrentEditorDraft() {
+  if (currentModo !== 'examen' || isExamSubmitted || !currentExId || !sqlEditor) return;
+  if (!window.examAnswers) window.examAnswers = {};
+  const rawVal = sqlEditor.value;
+  const trimmed = rawVal.trim();
+  const ex = currentEjercicios.find(e => e.id === currentExId);
+  const maxPts = ex?.puntos || 10;
+
+  if (!trimmed) {
+    if (window.examAnswers[currentExId]) {
+      delete window.examAnswers[currentExId];
+      updateExamSidebarItemIndicator(currentExId);
+    }
+    return;
+  }
+
+  const prev = window.examAnswers[currentExId];
+  if (!prev || (prev.query || '').trim() !== trimmed) {
+    window.examAnswers[currentExId] = {
+      query: rawVal,
+      isCorrect: false,
+      autoIsCorrect: false,
+      puntos: 0,
+      puntosMax: 10,
+      sinEjecutar: true
+    };
+    updateExamSidebarItemIndicator(currentExId);
+  }
+}
 
 function getSafeTandaKey(tandaId) {
   if (!tandaId) return 'default_tanda';
@@ -153,26 +260,32 @@ async function initEditorPage() {
     document.getElementById('btn-submit-tanda').style.display = 'block';
     document.getElementById('btn-submit-tanda').onclick = () => submitExam(false);
     document.getElementById('btn-hint').style.display = 'none';
+    const btnGolf = document.getElementById('btn-golf');
+    if (btnGolf) btnGolf.style.display = 'none';
   }
 
-  // Cargar Ejercicios
+  // Cargar Ejercicios (siempre ordenados canónicamente por ID inicialmente)
   if (bloqueId) {
     // Nuevo sistema: por bloque entero
     const bloque = window.BLOQUES?.find(b => b.id == parseInt(bloqueId));
     if(!bloque) { alert('Bloque no encontrado'); return; }
     currentTanda = bloque.nombre;
+    currentTandaKey = `bloque:${bloqueId}`;
     titleBadge.textContent = bloque.nombre;
     currentEjercicios = window.EJERCICIOS.filter(e => 
       e.bloque_id == parseInt(bloqueId) || 
       e.grupo === bloque.nombre || 
       (bloque.nombre && bloque.nombre.includes(e.grupo))
-    );
+    ).sort((a, b) => Number(a.id) - Number(b.id));
   } else if (tandaId) {
     // Sistema legacy: por bd (ej: "1:nba")
     const [bId, bd] = tandaId.split(':');
     currentTanda = `Bloque ${bId} - ${bd.toUpperCase()}`;
+    currentTandaKey = tandaId;
     titleBadge.textContent = currentTanda;
-    currentEjercicios = window.EJERCICIOS.filter(e => e.bloque_id == parseInt(bId) && (e.bd === bd || e.tanda === bd));
+    currentEjercicios = window.EJERCICIOS
+      .filter(e => e.bloque_id == parseInt(bId) && (e.bd === bd || e.tanda === bd))
+      .sort((a, b) => Number(a.id) - Number(b.id));
   }
 
   if (currentEjercicios.length === 0) {
@@ -189,15 +302,27 @@ async function initEditorPage() {
       const snapEx = await fb.getDocs(qEx);
       const validExams = snapEx.docs.filter(d => !d.id.startsWith('practica_') && d.data().tipoRegistro !== 'practica' && d.data().modo !== 'practica' && (d.data().puntuacion !== undefined || d.data().puntosMaximos !== undefined));
       if (validExams.length > 0) {
-        // Ya lo entregó -> Modo revisión permanente (un examen NUNCA puede repetirse)
+        // Ya lo entregó -> Un examen NUNCA puede repetirse
         isExamSubmitted = true;
-        const lastExam = validExams.sort((a,b) => (b.data().fecha || '').localeCompare(a.data().fecha || ''))[0].data();
-        window.examAnswers = lastExam.respuestas || {};
+        submittedExamDoc = validExams.sort((a,b) => (b.data().fecha || '').localeCompare(a.data().fecha || ''))[0].data();
+        window.examAnswers = submittedExamDoc.respuestas || {};
+        isExamRevisionEnabled = isTandaRevisionEnabled(currentClase, currentTandaKey, currentTanda);
+
         const btnSubmit = document.getElementById('btn-submit-tanda');
         btnSubmit.disabled = true;
         btnSubmit.innerHTML = '<i class="fas fa-lock"></i> Examen Entregado';
         btnSubmit.classList.replace('btn-success', 'btn-secondary');
-        showToast('ℹ️', 'Estás revisando un examen ya entregado.', 'info');
+
+        if (!isExamRevisionEnabled) {
+          // Ocultar puntuación y revisión hasta que el docente pulse el botón de publicar revisión
+          showPendingRevisionOverlay(claseId, false);
+          listenForExamRevisionUnlock(claseId);
+          return;
+        }
+
+        // Revisión habilitada por el docente -> mostrar banner resumen con nota oficial
+        renderExamReviewBanner();
+        showToast('📋', 'Estás viendo la revisión publicada de tu examen.', 'info');
       } else {
         // Examen activo sin entregar -> activar detector anti-trampas
         setupExamAntiCheat(claseId, currentTanda);
@@ -240,7 +365,7 @@ async function initEditorPage() {
     }
   }
 
-  if (currentModo === 'examen') {
+  if (currentModo === 'examen' && !isExamSubmitted) {
     // Si son ejercicios de DDL (bloque 1), el orden es estricto porque unas tablas dependen de otras.
     const isDDL = currentEjercicios.some(e => e.bloque_id == 1 || e.grupo === 'DDL');
     if (!isDDL) {
@@ -252,11 +377,17 @@ async function initEditorPage() {
     }
   }
 
+  // Guardar borrador de texto en memoria automáticamente en modo examen para no perder ninguna respuesta (p.ej. "Hola")
+  if (sqlEditor && !sqlEditor.dataset.draftListenerAttached) {
+    sqlEditor.dataset.draftListenerAttached = '1';
+    sqlEditor.addEventListener('input', saveCurrentEditorDraft);
+  }
+
   // Comprobar estado del usuario en estos ejercicios (si ya superó alguno)
   await updateProgressUI();
   
   // Seleccionar el primero o el primer no superado
-  let firstPending = currentEjercicios.find(e => !e._superado);
+  let firstPending = currentModo === 'practica' ? currentEjercicios.find(e => !e._superado) : null;
   loadExercise(firstPending ? firstPending.id : currentEjercicios[0].id);
 
   btnRun.onclick = runQuery;
@@ -421,19 +552,20 @@ async function reiniciarTandaPractica() {
 }
 
 async function updateProgressUI() {
-  const q = fb.query(fb.collection(db, 'usuarios', user.uid, 'ejercicios'));
-  const snap = await fb.getDocs(q);
   const userExs = {};
-  snap.forEach(d => userExs[d.id] = d.data());
+  if (currentModo !== 'examen') {
+    const q = fb.query(fb.collection(db, 'usuarios', user.uid, 'ejercicios'));
+    const snap = await fb.getDocs(q);
+    snap.forEach(d => userExs[d.id] = d.data());
+  }
 
   let completados = 0;
   exListEl.innerHTML = '';
   
   currentEjercicios.forEach((ex, idx) => {
     const estado = userExs[ex.id];
-    ex._superado = estado?.superado || false;
-    ex._respuesta_sql = estado?.respuesta_sql || '';
-    if (ex._superado) completados++;
+    ex._superado = currentModo === 'examen' ? false : (estado?.superado || false);
+    ex._respuesta_sql = currentModo === 'examen' ? '' : (estado?.respuesta_sql || '');
     
     // Agrupar por BD (útil si vienen varios en modo bloque)
     if (idx === 0 || currentEjercicios[idx-1].bd !== ex.bd) {
@@ -444,22 +576,76 @@ async function updateProgressUI() {
     }
     
     const btn = document.createElement('button');
-    btn.className = `list-group-item list-group-item-action bg-transparent text-white border-bottom border-secondary p-3 ${ex._superado ? 'opacity-75' : ''}`;
     btn.id = `btn-ex-${ex.id}`;
     btn.onclick = () => loadExercise(ex.id);
-    
-    const displayTitle = currentModo === 'examen' ? `Ejercicio ${idx + 1}` : `#${ex.id} - ${ex.titulo}`;
-    const subtitleHtml = currentModo === 'examen' ? '' : `<div class="text-muted" style="font-size:0.7rem">${ex.tema || ''}</div>`;
-    const icon = ex._superado ? '<i class="fas fa-check-circle text-success me-2"></i>' : '<i class="far fa-circle text-secondary me-2"></i>';
-    btn.innerHTML = `
-      <div class="d-flex align-items-center">
-        ${icon}
-        <div>
-          <div class="small fw-bold ${currentModo === 'examen' ? '' : 'mb-1'}">${displayTitle}</div>
-          ${subtitleHtml}
+
+    if (currentModo === 'examen' && isExamSubmitted && isExamRevisionEnabled) {
+      const ans = getExamAnswerForEx(ex.id);
+      const maxPts = 10;
+      const pts = getExamExerciseGrade10(ans, ex);
+      const hasText = Boolean((ans?.query || ans?.sql || '').trim());
+      const isFull = pts >= maxPts;
+      const isPartial = pts > 0 && pts < maxPts;
+      if (isFull) completados++;
+
+      let icon = '<i class="fas fa-minus-circle text-secondary me-2"></i>';
+      let ptsBadgeClass = 'bg-secondary';
+      if (isFull) {
+        icon = '<i class="fas fa-check-circle text-success me-2"></i>';
+        ptsBadgeClass = 'bg-success';
+      } else if (isPartial) {
+        icon = '<i class="fas fa-adjust text-warning me-2"></i>';
+        ptsBadgeClass = 'bg-warning text-dark';
+      } else if (hasText) {
+        icon = '<i class="fas fa-times-circle text-danger me-2"></i>';
+        ptsBadgeClass = 'bg-danger';
+      }
+
+      btn.className = 'list-group-item list-group-item-action bg-transparent text-white border-bottom border-secondary p-3';
+      btn.innerHTML = `
+        <div class="d-flex align-items-center justify-content-between gap-2">
+          <div class="d-flex align-items-center min-w-0">
+            ${icon}
+            <div class="text-truncate">
+              <div class="small fw-bold text-truncate">${idx + 1}. ${escapeHtml(ex.titulo)}</div>
+              ${ans?.evaluacionManual ? '<span class="badge bg-info text-dark" style="font-size:0.65rem">Reevaluado</span>' : ''}
+            </div>
+          </div>
+          <span class="badge ${ptsBadgeClass} text-nowrap">${pts}/${maxPts}</span>
         </div>
-      </div>
-    `;
+      `;
+    } else if (currentModo === 'examen') {
+      const ans = getExamAnswerForEx(ex.id);
+      const hasAnswer = Boolean(ans && (ans.query || ans.sql || '').trim().length > 0);
+      if (hasAnswer) completados++;
+      const icon = hasAnswer
+        ? '<i class="fas fa-pen-square text-info me-2 exam-status-icon"></i>'
+        : '<i class="far fa-circle text-secondary me-2 exam-status-icon"></i>';
+      btn.className = `list-group-item list-group-item-action bg-transparent text-white border-bottom border-secondary p-3 ${hasAnswer ? 'border-primary border-2' : ''}`;
+      btn.innerHTML = `
+        <div class="d-flex align-items-center">
+          ${icon}
+          <div>
+            <div class="small fw-bold">Ejercicio ${idx + 1}</div>
+          </div>
+        </div>
+      `;
+    } else {
+      if (ex._superado) completados++;
+      btn.className = `list-group-item list-group-item-action bg-transparent text-white border-bottom border-secondary p-3 ${ex._superado ? 'opacity-75' : ''}`;
+      const displayTitle = `#${ex.id} - ${ex.titulo}`;
+      const subtitleHtml = `<div class="text-muted" style="font-size:0.7rem">${ex.tema || ''}</div>`;
+      const icon = ex._superado ? '<i class="fas fa-check-circle text-success me-2"></i>' : '<i class="far fa-circle text-secondary me-2"></i>';
+      btn.innerHTML = `
+        <div class="d-flex align-items-center">
+          ${icon}
+          <div>
+            <div class="small fw-bold mb-1">${displayTitle}</div>
+            ${subtitleHtml}
+          </div>
+        </div>
+      `;
+    }
     exListEl.appendChild(btn);
   });
 
@@ -655,7 +841,140 @@ window.showGolfLeaderboard = async function() {
 }
 
 
+function showPendingRevisionOverlay(claseIdParam, forced = false, forcedReason = '') {
+  const overlay = document.getElementById('success-overlay');
+  if (!overlay) return;
+  const volverHref = `tandas.html?claseId=${encodeURIComponent(claseIdParam || currentClaseId || '')}`;
+
+  if (forced) {
+    overlay.innerHTML = `
+      <i class="fas fa-exclamation-triangle text-danger mb-3" style="font-size: 5rem; text-shadow: 0 4px 15px rgba(239, 68, 68, 0.5)"></i>
+      <h2 class="text-white fw-bold">Examen Finalizado</h2>
+      <div class="alert alert-danger mx-auto my-3 text-start px-4 py-3" style="max-width: 540px; background: rgba(220, 38, 38, 0.25); border-color: #ef4444;">
+        <h6 class="fw-bold text-danger mb-2"><i class="fas fa-shield-alt me-2"></i>Examen cerrado por cambio de ventana (2 avisos)</h6>
+        <p class="mb-0 small text-light">${escapeHtml(forcedReason || 'Has salido de la pantalla del examen en dos ocasiones. Se ha cerrado el examen y se han entregado automáticamente tus respuestas registradas hasta este momento.')}</p>
+      </div>
+      <div class="alert alert-secondary mx-auto mb-4 px-4 py-3 text-light" style="max-width: 540px; background: rgba(30, 41, 59, 0.85); border-color: #475569;">
+        <i class="fas fa-lock text-warning me-2"></i>
+        La puntuación y la revisión permanecerán ocultas hasta que tu docente habilite la revisión del examen.
+      </div>
+      <div id="pending-revision-action-row" class="d-flex gap-3 flex-wrap justify-content-center">
+        <button class="btn btn-danger btn-lg fw-bold px-5 rounded-pill shadow" onclick="window.location.href='${volverHref}'">
+          Volver a la clase <i class="fas fa-arrow-right ms-2"></i>
+        </button>
+      </div>
+    `;
+    overlay.style.background = 'rgba(15, 23, 42, 0.98)';
+  } else {
+    overlay.innerHTML = `
+      <i class="fas fa-clipboard-check text-success mb-3" style="font-size: 5rem; text-shadow: 0 4px 15px rgba(16, 185, 129, 0.35)"></i>
+      <h2 class="text-white fw-bold">Examen Entregado</h2>
+      <p class="text-light fs-5 mb-3">Tus respuestas han sido registradas correctamente.</p>
+      <div class="alert alert-info mx-auto mb-4 px-4 py-3 text-light" style="max-width: 540px; background: rgba(14, 165, 233, 0.15); border-color: rgba(56, 189, 248, 0.45);">
+        <i class="fas fa-eye-slash text-info me-2"></i>
+        Podrás ver tu puntuación y la revisión detallada en cuanto tu docente habilite la revisión.
+      </div>
+      <div id="pending-revision-action-row" class="d-flex gap-3 flex-wrap justify-content-center">
+        <button class="btn btn-light btn-lg fw-bold px-5 rounded-pill shadow" onclick="window.location.href='${volverHref}'">
+          Volver a la clase <i class="fas fa-arrow-right ms-2"></i>
+        </button>
+      </div>
+    `;
+    overlay.style.background = 'rgba(15, 23, 42, 0.96)';
+  }
+  overlay.style.position = 'fixed';
+  overlay.style.top = '60px';
+  overlay.style.left = '0';
+  overlay.style.width = '100vw';
+  overlay.style.height = 'calc(100vh - 60px)';
+  overlay.style.zIndex = '1050';
+  overlay.style.setProperty('display', 'flex', 'important');
+}
+
+function listenForExamRevisionUnlock(claseIdParam) {
+  if (!claseIdParam || !fb?.onSnapshot) return;
+  if (claseRevisionUnsub) {
+    try { claseRevisionUnsub(); } catch (_) {}
+  }
+  claseRevisionUnsub = fb.onSnapshot(fb.doc(db, 'clases', claseIdParam), (snap) => {
+    if (!snap.exists()) return;
+    const claseData = snap.data();
+    if (isTandaRevisionEnabled(claseData, currentTandaKey, currentTanda)) {
+      if (claseRevisionUnsub) {
+        try { claseRevisionUnsub(); } catch (_) {}
+        claseRevisionUnsub = null;
+      }
+      const actionRow = document.getElementById('pending-revision-action-row');
+      if (actionRow && !document.getElementById('btn-open-live-revision')) {
+        const btn = document.createElement('button');
+        btn.id = 'btn-open-live-revision';
+        btn.className = 'btn btn-info text-dark btn-lg fw-bold px-5 rounded-pill shadow';
+        btn.innerHTML = '<i class="fas fa-eye me-2"></i>Ver Revisión y Nota';
+        btn.onclick = () => window.location.reload();
+        actionRow.prepend(btn);
+        showToast('🎉', '¡Tu docente acaba de publicar la revisión del examen!', 'success');
+      }
+    }
+  }, () => {});
+}
+
+function renderExamReviewBanner() {
+  const banner = document.getElementById('exam-review-banner');
+  if (!banner) return;
+
+  let ptsObtenidos = 0;
+  let ptsMaximos = 0;
+  let cCorrect = 0;
+  let cPartial = 0;
+  let cWrong = 0;
+  let cBlank = 0;
+  let hasManualReeval = false;
+
+  currentEjercicios.forEach(ex => {
+    const ans = getExamAnswerForEx(ex.id);
+    const maxPts = 10;
+    const pts = getExamExerciseGrade10(ans, ex);
+    const hasText = Boolean((ans?.query || ans?.sql || '').trim());
+    ptsMaximos += maxPts;
+    ptsObtenidos += pts;
+    if (ans?.evaluacionManual) hasManualReeval = true;
+    if (pts >= maxPts) cCorrect++;
+    else if (pts > 0) cPartial++;
+    else if (hasText) cWrong++;
+    else cBlank++;
+  });
+
+  ptsObtenidos = Math.round(ptsObtenidos * 100) / 100;
+  const nota = ptsMaximos > 0 ? (ptsObtenidos / ptsMaximos) * 10 : 0;
+  const gradeBadge = document.getElementById('exam-review-grade-badge');
+  if (gradeBadge) {
+    gradeBadge.className = `badge px-3 py-2 fs-6 ${nota >= 5 ? 'bg-success' : 'bg-danger'}`;
+    gradeBadge.textContent = `Nota: ${nota.toFixed(2)} / 10`;
+  }
+
+  const metaEl = document.getElementById('exam-review-meta');
+  if (metaEl) {
+    const fechaStr = submittedExamDoc?.fecha ? new Date(submittedExamDoc.fecha).toLocaleString('es-ES') : '';
+    metaEl.innerHTML = `${fechaStr ? `Entregado: <strong>${escapeHtml(fechaStr)}</strong>` : ''}${hasManualReeval ? ' <span class="badge bg-info text-dark ms-2"><i class="fas fa-user-edit me-1"></i>Incluye reevaluación docente</span>' : ''}`;
+  }
+
+  const countsEl = document.getElementById('exam-review-counts');
+  if (countsEl) {
+    countsEl.innerHTML = `
+      <span class="badge bg-success me-1">${cCorrect} correctas</span>
+      ${cPartial > 0 ? `<span class="badge bg-warning text-dark me-1">${cPartial} parciales</span>` : ''}
+      <span class="badge bg-danger me-1">${cWrong} fallos</span>
+      <span class="badge bg-secondary">${cBlank} en blanco</span>
+    `;
+  }
+
+  banner.classList.remove('d-none');
+}
+
 async function loadExercise(id) {
+  // Guardar lo que el alumno haya escrito en el ejercicio anterior antes de cambiar
+  saveCurrentEditorDraft();
+
   const ex = currentEjercicios.find(e => e.id === id);
   if (!ex) return;
   currentExId = id;
@@ -667,12 +986,95 @@ async function loadExercise(id) {
 
   // UI
   const idx = currentEjercicios.findIndex(e => e.id === id);
-  exTitleEl.textContent = currentModo === 'examen' ? `Ejercicio ${idx + 1}` : ex.titulo;
-  exBadgeEl.textContent = currentModo === 'examen' ? `Oculto` : `Ejercicio #${ex.id}`;
+  const inReviewMode = currentModo === 'examen' && isExamSubmitted && isExamRevisionEnabled;
+
+  exTitleEl.textContent = inReviewMode
+    ? `${idx + 1}. ${ex.titulo}`
+    : (currentModo === 'examen' ? `Ejercicio ${idx + 1}` : ex.titulo);
+  exBadgeEl.textContent = inReviewMode
+    ? `Ejercicio #${ex.id}`
+    : (currentModo === 'examen' ? `Oculto` : `Ejercicio #${ex.id}`);
   exTextEl.innerHTML = ex.enunciado;
+
+  const editorSection = document.getElementById('sql-editor-section');
+  const reviewCompare = document.getElementById('exam-review-compare');
+  const resultsSection = document.getElementById('results-panel-section');
+
+  if (inReviewMode && reviewCompare && editorSection) {
+    editorSection.classList.add('d-none');
+    if (resultsSection) resultsSection.classList.add('d-none');
+    reviewCompare.classList.remove('d-none');
+
+    const ans = getExamAnswerForEx(ex.id);
+    const maxPts = 10;
+    const pts = getExamExerciseGrade10(ans, ex);
+    const studentQuery = ans?.query ?? ans?.sql ?? '';
+    const hasText = Boolean(studentQuery.trim());
+    const isFull = pts >= maxPts;
+    const isPartial = pts > 0 && pts < maxPts;
+
+    let statusBadge = '<span class="badge bg-secondary fs-6"><i class="fas fa-minus-circle me-1"></i>Sin responder</span>';
+    if (isFull) statusBadge = '<span class="badge bg-success fs-6"><i class="fas fa-check-circle me-1"></i>Correcta</span>';
+    else if (isPartial) statusBadge = '<span class="badge bg-warning text-dark fs-6"><i class="fas fa-adjust me-1"></i>Puntuación parcial</span>';
+    else if (hasText) statusBadge = '<span class="badge bg-danger fs-6"><i class="fas fa-times-circle me-1"></i>Incorrecta</span>';
+
+    const manualBadge = ans?.evaluacionManual
+      ? '<span class="badge bg-info text-dark ms-2"><i class="fas fa-user-edit me-1"></i>Reevaluado por el docente</span>'
+      : '';
+
+    const statusBar = document.getElementById('review-ex-status-bar');
+    if (statusBar) {
+      statusBar.innerHTML = `
+        <div>${statusBadge}${manualBadge}</div>
+        <div class="fw-bold text-light">Nota ejercicio: <span class="badge ${isFull ? 'bg-success' : (isPartial ? 'bg-warning text-dark' : 'bg-danger')} fs-6">${pts} / 10</span></div>
+      `;
+    }
+
+    const studentSqlEl = document.getElementById('review-student-sql');
+    if (studentSqlEl) {
+      if (hasText) {
+        studentSqlEl.textContent = studentQuery;
+        studentSqlEl.classList.remove('text-muted', 'fst-italic');
+      } else {
+        studentSqlEl.textContent = '(No se escribió ninguna respuesta en este ejercicio)';
+        studentSqlEl.classList.add('text-muted', 'fst-italic');
+      }
+    }
+
+    const studentMetaEl = document.getElementById('review-student-meta');
+    if (studentMetaEl) {
+      studentMetaEl.textContent = ans?.errorSql ? `Error SQL: ${ans.errorSql}` : '';
+    }
+
+    const expectedSqlEl = document.getElementById('review-expected-sql');
+    if (expectedSqlEl) {
+      expectedSqlEl.textContent = ex.query_solucion || '(Solución no disponible)';
+    }
+
+    const commentEl = document.getElementById('review-teacher-comment');
+    if (commentEl) {
+      if (ans?.comentarioDocente && ans.comentarioDocente.trim()) {
+        commentEl.innerHTML = `<i class="fas fa-comment-dots me-2"></i><strong>Comentario del docente:</strong> ${escapeHtml(ans.comentarioDocente)}`;
+        commentEl.classList.remove('d-none');
+      } else {
+        commentEl.classList.add('d-none');
+      }
+    }
+
+    document.getElementById('feedback-panel').style.display = 'none';
+    await loadDatabase(ex.bd);
+    currentDatabaseName = ex.bd;
+    return;
+  }
+
+  if (editorSection) editorSection.classList.remove('d-none');
+  if (resultsSection) resultsSection.classList.remove('d-none');
+  if (reviewCompare) reviewCompare.classList.add('d-none');
+
   let previousSql = '';
-  if (currentModo === 'examen' && window.examAnswers && window.examAnswers[ex.id]) {
-    previousSql = window.examAnswers[ex.id].query || window.examAnswers[ex.id].sql || '';
+  const savedAns = getExamAnswerForEx(ex.id);
+  if (currentModo === 'examen' && savedAns) {
+    previousSql = savedAns.query ?? savedAns.sql ?? '';
   } else if (currentModo === 'practica' && ex._respuesta_sql) {
     previousSql = ex._respuesta_sql;
   }
@@ -847,7 +1249,12 @@ async function runQuery() {
       const cmdLabel = DCL_CMD_LABELS[dclRes.commandType] || dclRes.commandType || 'DCL';
       const isCorrect = dclRes.valid;
 
-      if (isCorrect) {
+      if (currentModo === 'examen') {
+        renderResults([{
+          columns: ['Estado', 'Comando detectado', 'Detalle'],
+          values: [['💾 Registrado', cmdLabel, 'Respuesta guardada para corrección.']]
+        }]);
+      } else if (isCorrect) {
         renderResults([{
           columns: ['Estado', 'Comando MariaDB', 'Detalle'],
           values: [['✅ Comando válido', cmdLabel, 'Sintaxis MariaDB y parámetros verificados correctamente.']]
@@ -856,9 +1263,9 @@ async function runQuery() {
         renderResults([{
           columns: ['Estado', 'Comando detectado', 'Diagnóstico'],
           values: [[
-            currentModo === 'examen' ? '💾 Registrado' : '⚠️ Sintaxis correcta, comando incorrecto',
+            '⚠️ Sintaxis correcta, comando incorrecto',
             cmdLabel,
-            currentModo === 'examen' ? 'Respuesta guardada para corrección.' : (dclRes.error || 'El comando no coincide con lo solicitado en el enunciado.')
+            dclRes.error || 'El comando no coincide con lo solicitado en el enunciado.'
           ]]
         }]);
       }
@@ -883,17 +1290,30 @@ async function runQuery() {
         }
       } else if (currentModo === 'examen') {
         if (!window.examAnswers) window.examAnswers = {};
-        window.examAnswers[ex.id] = { query, isCorrect, puntos: isCorrect ? (ex.puntos || 10) : 0 };
+        window.examAnswers[ex.id] = {
+          query,
+          isCorrect,
+          autoIsCorrect: isCorrect,
+          puntos: isCorrect ? 10 : 0,
+          puntosMax: 10,
+          sinEjecutar: false
+        };
         showToast('💾', 'Respuesta guardada temporalmente', 'success');
-        const btnLista = document.getElementById(`btn-ex-${ex.id}`);
-        if (btnLista) btnLista.classList.add('border-primary', 'border-2');
+        updateExamSidebarItemIndicator(ex.id);
       }
       return;
     }
 
-    // 0. Detectar errores tipográficos frecuentes en NOT NULL (nou null, no null, not nul...)
-    if (hasSqlSyntaxTypos(query)) {
-      throw new Error("Error de sintaxis: se ha detectado un error tipográfico en la cláusula 'NOT NULL' (ej. 'nou null').");
+    // 0. Validación estricta de sintaxis MariaDB antes de ejecutar en SQLite (detecta tipos inválidos como varcahr y erratas)
+    if (isDDL || isDML) {
+      const mariaCheckPre = validateMariaDbSyntax(query);
+      if (!mariaCheckPre.valid) {
+        window._lastSqlError = true;
+        throw new Error(mariaCheckPre.error);
+      }
+    } else if (hasSqlSyntaxTypos(query)) {
+      window._lastSqlError = true;
+      throw new Error("Error de sintaxis MariaDB: posible errata en una palabra clave SQL (revisa NOT NULL, VARCHAR, INTEGER).");
     }
 
     // 1. Ejecutar query del alumno
@@ -984,10 +1404,16 @@ async function runQuery() {
       }
     } else if (currentModo === 'examen') {
       if (!window.examAnswers) window.examAnswers = {};
-      window.examAnswers[ex.id] = { query, isCorrect, puntos: isCorrect ? (ex.puntos || 10) : 0 };
+      window.examAnswers[ex.id] = {
+        query,
+        isCorrect,
+        autoIsCorrect: isCorrect,
+        puntos: isCorrect ? 10 : 0,
+        puntosMax: 10,
+        sinEjecutar: false
+      };
       showToast('💾', 'Respuesta guardada temporalmente', 'success');
-      const btnLista = document.getElementById(`btn-ex-${ex.id}`);
-      if(btnLista) btnLista.classList.add('border-primary', 'border-2');
+      updateExamSidebarItemIndicator(ex.id);
     }
     
   } catch (e) {
@@ -997,10 +1423,19 @@ async function runQuery() {
       if (userDoc.rol === 'alumno') await registerAttempt(false);
     } else {
       if (!window.examAnswers) window.examAnswers = {};
-      window.examAnswers[currentExId] = { query, isCorrect: false, puntos: 0 };
+      window.examAnswers[currentExId] = {
+        query,
+        isCorrect: false,
+        autoIsCorrect: false,
+        puntos: 0,
+        puntosMax: 10,
+        errorSql: e.message || 'Error SQL',
+        sinEjecutar: false
+      };
       showToast('💾', 'Respuesta guardada con error sintáctico', 'warning');
+      updateExamSidebarItemIndicator(currentExId);
       const btnLista = document.getElementById(`btn-ex-${currentExId}`);
-      if(btnLista) btnLista.classList.add('border-warning', 'border-2');
+      if (btnLista) btnLista.classList.add('border-warning', 'border-2');
     }
   } finally {
     if (isDDL || isDML) updateSchemaSidebar();
@@ -1201,15 +1636,99 @@ function setupExamAntiCheat(claseId, tandaIdentifier) {
   }, 1500);
 }
 
+function evaluateSingleExerciseSilent(ex, rawQuery) {
+  const query = (rawQuery || '').trim();
+  const maxPts = 10;
+  if (!query) {
+    return { isCorrect: false, puntos: 0, errorSql: null };
+  }
+  try {
+    const isDCL = ex.bloque_id === 7 || ex.grupo === 'DCL' || isDCLQuery(ex.query_solucion) || isDCLQuery(query);
+    if (isDCL) {
+      let tempDb = null;
+      if (SQL_ENGINE && DB_CACHE[ex.bd]) {
+        tempDb = new SQL_ENGINE.Database(DB_CACHE[ex.bd]);
+        registerCustomFunctions(tempDb);
+      }
+      const dclRes = validateDCL(query, ex.query_solucion, tempDb || sqlDb);
+      if (!dclRes.syntaxOk) {
+        return { isCorrect: false, puntos: 0, errorSql: dclRes.error || 'Error de sintaxis DCL' };
+      }
+      return { isCorrect: Boolean(dclRes.valid), puntos: dclRes.valid ? maxPts : 0, errorSql: null };
+    }
+
+    const isDDL = /^\s*(CREATE|ALTER|DROP|RENAME|TRUNCATE)/i.test(query);
+    const isDML = !isDDL && /^\s*(INSERT|UPDATE|DELETE)/i.test(query);
+
+    if (isDDL || isDML) {
+      const mariaCheck = validateMariaDbSyntax(query);
+      if (!mariaCheck.valid) {
+        return { isCorrect: false, puntos: 0, errorSql: mariaCheck.error };
+      }
+    } else if (hasSqlSyntaxTypos(query)) {
+      return { isCorrect: false, puntos: 0, errorSql: 'Error de sintaxis MariaDB: posible errata en una palabra clave SQL.' };
+    }
+
+    if (!SQL_ENGINE || !DB_CACHE[ex.bd]) {
+      return { isCorrect: false, puntos: 0, errorSql: null };
+    }
+
+    const baseDbBytes = DB_CACHE[ex.bd];
+    const evalDb = new SQL_ENGINE.Database(baseDbBytes);
+    registerCustomFunctions(evalDb);
+
+    const adaptedQuery = adaptSqlForSqlite(query);
+    let resAlumno = [];
+
+    if (isDDL || isDML) {
+      try {
+        evalDb.exec(adaptedQuery);
+        resAlumno = [{ columns: ['Resultado'], values: [['Comando ejecutado correctamente']] }];
+      } catch (err) {
+        const isAlterStmt = /^\s*ALTER\s+TABLE\b/i.test(query);
+        if (isAlterStmt || (err.message && err.message.includes('in foreign key definition'))) {
+          const solutions = [ex.query_solucion, ...(ex.variaciones || []).map(v => v.query_solucion)].filter(Boolean);
+          const isAlterValid = solutions.some(sol => compareAlter(query, sol, { enunciado: ex.enunciado }));
+          if (isAlterValid) {
+            return { isCorrect: true, puntos: maxPts, errorSql: null };
+          }
+          return { isCorrect: false, puntos: 0, errorSql: 'Sintaxis ALTER TABLE incorrecta' };
+        }
+        return { isCorrect: false, puntos: 0, errorSql: err.message || 'Error SQL' };
+      }
+    } else {
+      resAlumno = evalDb.exec(adaptedQuery);
+    }
+
+    const dbCopy = new evalDb.constructor(evalDb.export());
+    registerCustomFunctions(dbCopy);
+    let resSolucion = [];
+    if (!isDDL) {
+      try {
+        resSolucion = dbCopy.exec(adaptSqlForSqlite(ex.query_solucion));
+      } catch (_) {}
+    }
+
+    const isCorrect = compareResults(resAlumno, resSolucion, isDML, isDDL, evalDb, ex.query_solucion, query, baseDbBytes, { enunciado: ex.enunciado });
+    return { isCorrect: Boolean(isCorrect), puntos: isCorrect ? maxPts : 0, errorSql: null };
+  } catch (err) {
+    return { isCorrect: false, puntos: 0, errorSql: err?.message || 'Error SQL' };
+  }
+}
+
 async function submitExam(forced = false, forcedReason = '') {
   if (isExamSubmitted) return;
   forced = (forced === true);
+
+  // Asegurar que lo escrito en el ejercicio actual quede capturado antes de confirmar/entregar
+  saveCurrentEditorDraft();
 
   if (!forced) {
     isConfirmingSubmit = true;
     let respondidas = 0;
     currentEjercicios.forEach(ex => {
-      if (window.examAnswers && window.examAnswers[ex.id]) respondidas++;
+      const a = getExamAnswerForEx(ex.id);
+      if (a && (a.query || a.sql || '').trim().length > 0) respondidas++;
     });
     if (respondidas < currentEjercicios.length) {
       const conf = confirm(`Faltan ${currentEjercicios.length - respondidas} preguntas por responder. ¿Seguro que quieres entregar?`);
@@ -1225,21 +1744,66 @@ async function submitExam(forced = false, forcedReason = '') {
   isExamSubmitted = true;
   if (!window.examAnswers) window.examAnswers = {};
 
-  // Si había algo escrito en el editor para el ejercicio actual y no se había guardado, guardarlo
-  if (currentExId && sqlEditor && sqlEditor.value.trim() && !window.examAnswers[currentExId]) {
-    window.examAnswers[currentExId] = { query: sqlEditor.value.trim(), isCorrect: false, puntos: 0 };
-  }
+  // Mapa con el orden en el que el alumno recibió cada pregunta (1..N)
+  const studentOrderMap = {};
+  currentEjercicios.forEach((ex, idx) => {
+    studentOrderMap[ex.id] = idx + 1;
+  });
+
+  // Ordenar ejercicios canónicamente por ID para guardar todas las respuestas ordenadas
+  const canonicalEjercicios = [...currentEjercicios].sort((a, b) => Number(a.id) - Number(b.id));
 
   let totalPuntosPosibles = 0;
   let puntosConseguidos = 0;
-  
-  currentEjercicios.forEach(ex => {
-    totalPuntosPosibles += (ex.puntos || 10);
-    const ans = window.examAnswers[ex.id];
-    if (ans) {
-      if (ans.isCorrect) puntosConseguidos += ans.puntos;
+  const respuestasCompletas = {};
+
+  for (const ex of canonicalEjercicios) {
+    const maxPts = 10;
+    totalPuntosPosibles += maxPts;
+
+    const existing = getExamAnswerForEx(ex.id);
+    const rawQuery = existing ? (existing.query ?? existing.sql ?? '') : '';
+    const trimmed = rawQuery.trim();
+
+    if (!trimmed) {
+      respuestasCompletas[String(ex.id)] = {
+        query: '',
+        isCorrect: false,
+        autoIsCorrect: false,
+        puntos: 0,
+        puntosMax: maxPts,
+        ordenAlumno: studentOrderMap[ex.id] || null
+      };
+    } else if (existing?.sinEjecutar) {
+      // Evaluar silenciosamente lo que el alumno escribió sin pulsar "Ejecutar" (p.ej. "Hola" o una consulta SQL)
+      const evalRes = evaluateSingleExerciseSilent(ex, rawQuery);
+      respuestasCompletas[String(ex.id)] = {
+        query: rawQuery,
+        isCorrect: evalRes.isCorrect,
+        autoIsCorrect: evalRes.isCorrect,
+        puntos: evalRes.isCorrect ? maxPts : 0,
+        puntosMax: maxPts,
+        ordenAlumno: studentOrderMap[ex.id] || null,
+        ...(evalRes.errorSql ? { errorSql: evalRes.errorSql } : {})
+      };
+      if (evalRes.isCorrect) puntosConseguidos += maxPts;
+    } else {
+      const isOk = Boolean(existing.isCorrect);
+      const pts = isOk ? maxPts : 0;
+      respuestasCompletas[String(ex.id)] = {
+        query: rawQuery,
+        isCorrect: isOk,
+        autoIsCorrect: existing.autoIsCorrect !== undefined ? Boolean(existing.autoIsCorrect) : isOk,
+        puntos: pts,
+        puntosMax: maxPts,
+        ordenAlumno: studentOrderMap[ex.id] || null,
+        ...(existing.errorSql ? { errorSql: existing.errorSql } : {})
+      };
+      puntosConseguidos += pts;
     }
-  });
+  }
+
+  window.examAnswers = respuestasCompletas;
 
   const btnSubmit = document.getElementById('btn-submit-tanda');
   if (btnSubmit) {
@@ -1252,62 +1816,37 @@ async function submitExam(forced = false, forcedReason = '') {
 
   const claseIdParam = new URLSearchParams(window.location.search).get('claseId');
 
-  // Guardar en firestore si es alumno
+  // Guardar en firestore si es alumno (SIN revelar ni sumar puntuación hasta que el docente publique la revisión)
   if (userDoc.rol === 'alumno') {
     try {
       const examData = {
         claseId: claseIdParam,
         tandaId: currentTanda,
+        tandaKey: resolveCanonicalTandaKey(currentTandaKey, currentTanda),
+        modo: 'examen',
         fecha: new Date().toISOString(),
-        respuestas: window.examAnswers,
+        ordenMostrado: currentEjercicios.map(e => e.id),
+        respuestas: respuestasCompletas,
         puntuacion: puntosConseguidos,
         puntosMaximos: totalPuntosPosibles,
+        puntosOtorgados: false,
         ...(forced ? { cerradoAutomatico: true, motivoCierre: forcedReason } : {})
       };
       await fb.setDoc(fb.doc(db, 'usuarios', user.uid, 'examenes', `examen_${Date.now()}`), examData);
-      
-      // Actualizar puntos totales
-      await fb.updateDoc(fb.doc(db, 'usuarios', user.uid), {
-        puntosTotal: (userDoc.puntosTotal || 0) + puntosConseguidos
-      });
     } catch(e) {
       console.error(e);
       if (!forced) alert('Error guardando el examen: ' + e.message);
     }
   }
 
-  // Mostrar nota final
-  const nota = totalPuntosPosibles > 0 ? (puntosConseguidos / totalPuntosPosibles) * 10 : 0;
-  const overlay = document.getElementById('success-overlay');
-  
-  if (forced) {
-    overlay.innerHTML = `
-        <i class="fas fa-exclamation-triangle text-danger mb-3" style="font-size: 5rem; text-shadow: 0 4px 15px rgba(239, 68, 68, 0.5)"></i>
-        <h2 class="text-white fw-bold">Examen Finalizado</h2>
-        <div class="alert alert-danger mx-auto my-3 text-start px-4 py-3" style="max-width: 520px; background: rgba(220, 38, 38, 0.25); border-color: #ef4444;">
-          <h6 class="fw-bold text-danger mb-2"><i class="fas fa-shield-alt me-2"></i>Examen cerrado por cambio de ventana (2 avisos)</h6>
-          <p class="mb-0 small text-light">Has salido de la pantalla del examen en dos ocasiones. Se ha cerrado el examen y se han entregado automáticamente tus respuestas registradas hasta este momento.</p>
-        </div>
-        <p class="text-white-50 fs-4 mb-2">Nota: <strong class="text-white">${nota.toFixed(1)} / 10</strong></p>
-        <p class="text-white-50 mb-4">${puntosConseguidos} de ${totalPuntosPosibles} puntos</p>
-        <button class="btn btn-danger btn-lg fw-bold px-5 rounded-pill shadow" onclick="window.close(); window.location.href='tandas.html?claseId=${claseIdParam}'">
-          Volver a la clase <i class="fas fa-arrow-right ms-2"></i>
-        </button>
-    `;
-    overlay.style.background = 'rgba(15, 23, 42, 0.98)';
-  } else {
-    overlay.innerHTML = `
-        <i class="fas fa-clipboard-check text-white mb-3" style="font-size: 5rem; text-shadow: 0 4px 15px rgba(0,0,0,0.2)"></i>
-        <h2 class="text-white fw-bold">Examen Entregado</h2>
-        <p class="text-white-50 fs-4 mb-2">Nota: ${nota.toFixed(1)} / 10</p>
-        <p class="text-white-50 mb-4">${puntosConseguidos} de ${totalPuntosPosibles} puntos</p>
-        <button class="btn btn-light btn-lg fw-bold px-5 rounded-pill shadow" onclick="window.close(); window.location.href='tandas.html?claseId=${claseIdParam}'">
-          Volver a la clase <i class="fas fa-arrow-right ms-2"></i>
-        </button>
-    `;
-    overlay.style.background = 'rgba(15, 23, 42, 0.95)';
+  if (btnSubmit) {
+    btnSubmit.innerHTML = '<i class="fas fa-lock"></i> Examen Entregado';
+    btnSubmit.classList.replace('btn-success', 'btn-secondary');
   }
-  overlay.style.setProperty('display', 'flex', 'important');
+
+  // Ocultar puntuación al entregar hasta que el docente pulse el botón de permitir revisión
+  showPendingRevisionOverlay(claseIdParam, forced, forcedReason);
+  listenForExamRevisionUnlock(claseIdParam);
 }
 async function loadGremioLeaderboard() {
   const container = document.getElementById('gremio-bars');

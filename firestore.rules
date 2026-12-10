@@ -64,7 +64,7 @@ service cloud.firestore {
       // ── Subcolección: examenes (exámenes del alumno) ──
       match /examenes/{examenId} {
         allow read: if isSelf(uid) || isDocente();
-        allow write: if isSelf(uid);
+        allow write: if isSelf(uid) || isDocente();
       }
 
       // ── Subcolección: tandas_historial (historial de tandas de práctica reiniciadas) ──

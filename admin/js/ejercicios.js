@@ -8,7 +8,7 @@ import {
   isDCLQuery,
   validateDCL,
   DCL_CMD_LABELS
-} from '../../js/sql-engine-utils.js?v=7';
+} from '../../js/sql-engine-utils.js?v=11';
 
 
 const { db, user, userDoc, fb } = await initAdminPage();

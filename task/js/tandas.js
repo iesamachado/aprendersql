@@ -6,7 +6,9 @@ window.currentBloquesFull = [];
 window.currentTestExams = [];
 window.userTestSubmissions = new Set();
 window.userSubmittedExams = new Set();
+window.userSubmittedExamDocs = {};
 window.currentClase = null;
+let claseRevisionListenerUnsub = null;
 const urlParams = new URLSearchParams(window.location.search);
 const claseId = urlParams.get('claseId');
 const claseNombre = urlParams.get('cName') || 'Clase';
@@ -21,6 +23,7 @@ document.getElementById('btn-tandas-volver')?.addEventListener('click', () => {
 
 async function fetchUserSubmittedExams() {
   window.userSubmittedExams.clear();
+  window.userSubmittedExamDocs = {};
   try {
     const qExam = fb.query(fb.collection(db, 'usuarios', user.uid, 'examenes'));
     const examSnap = await fb.getDocs(qExam);
@@ -29,19 +32,29 @@ async function fetchUserSubmittedExams() {
       const d = doc.data();
       if (d.tipoRegistro === 'practica' || d.modo === 'practica') return;
       if (d.completados !== undefined && d.total !== undefined && d.puntuacion === undefined) return;
+      if (d.claseId && d.claseId !== claseId) return;
       if (d.tandaId) {
         window.userSubmittedExams.add(d.tandaId);
         window.userSubmittedExams.add(d.tandaId.toLowerCase());
+        let canonicalKey = d.tandaKey || null;
         const match = d.tandaId.match(/Bloque\s*(\d+)\s*-\s*(.+)/i);
         if (match) {
           const bId = match[1];
           const bd = match[2].trim().toLowerCase();
+          canonicalKey = `${bId}:${bd}`;
           window.userSubmittedExams.add(`${bId}:${bd}`);
           window.userSubmittedExams.add(`Bloque ${bId} - ${bd.toUpperCase()}`);
         } else if (d.tandaId.includes(':')) {
           const [bId, bd] = d.tandaId.split(':');
+          canonicalKey = `${bId}:${bd.toLowerCase()}`;
           window.userSubmittedExams.add(`${bId}:${bd.toLowerCase()}`);
           window.userSubmittedExams.add(`Bloque ${bId} - ${bd.toUpperCase()}`);
+        }
+        if (canonicalKey) {
+          const prev = window.userSubmittedExamDocs[canonicalKey];
+          if (!prev || (d.fecha || '').localeCompare(prev.fecha || '') > 0) {
+            window.userSubmittedExamDocs[canonicalKey] = d;
+          }
         }
       }
     });
@@ -156,6 +169,21 @@ async function loadTandas() {
     window.currentClase = clase;
     renderAllTandasUI();
 
+    // Escuchar en vivo si el docente publica u oculta la revisión de algún examen
+    if (!claseRevisionListenerUnsub) {
+      claseRevisionListenerUnsub = onSnapshot(fb.doc(db, 'clases', claseId), async (liveSnap) => {
+        if (!liveSnap.exists() || !window.currentClase) return;
+        const liveData = liveSnap.data();
+        const prevRev = JSON.stringify(window.currentClase.tandasRevision || {});
+        const nextRev = JSON.stringify(liveData.tandasRevision || {});
+        if (prevRev !== nextRev) {
+          window.currentClase.tandasRevision = liveData.tandasRevision || {};
+          await fetchUserSubmittedExams();
+          renderAllTandasUI();
+        }
+      }, () => {});
+    }
+
   } catch (e) {
 
     container.innerHTML = `<div class="col-12"><div class="alert alert-danger">Error: ${e.message}</div></div>`;
@@ -230,6 +258,11 @@ window._showMyGrades = async function() {
         const isExamEnabled = (claseData.examenesActivos || []).includes(`tanda:${bId}:examen`) ||
           (claseData.tandasModo || {})[`${bId}:${bd}`] === 'examen';
         if (!isExamEnabled) return;
+
+        // No mostrar ni contabilizar la puntuación al alumno hasta que el docente habilite la revisión
+        const revMap = claseData.tandasRevision || {};
+        const isRevisionPublished = revMap[`${bId}:${bd}`] === true || revMap[data.tandaId] === true;
+        if (!isRevisionPublished) return;
 
         // Since activeTasks pushes `tanda:{mappedId}` where mappedId is e.g. `tanda:101:arepazo`
         const tId = `tanda:${bId}:${bd}`;
@@ -1213,6 +1246,8 @@ function renderAllTandasUI() {
       let namePrefixHtml = '';
       
       let isSubmittedExam = false;
+      let isExamRevisionPublished = false;
+      let submittedExamScoreBadge = '';
       if (bloque.isLegacyTanda) {
         const isExamen = bloque.modo === 'examen';
         const [bId, bd] = (bloque.tId || '').split(':');
@@ -1223,6 +1258,22 @@ function renderAllTandasUI() {
           window.userSubmittedExams.has((bloque.tId || '').toLowerCase()) ||
           window.userSubmittedExams.has(tandaName.toLowerCase())
         );
+
+        const revMap = clase.tandasRevision || {};
+        isExamRevisionPublished = Boolean(
+          revMap[bloque.tId] === true ||
+          revMap[tandaName] === true ||
+          revMap[(bloque.tId || '').toLowerCase()] === true
+        );
+
+        if (isSubmittedExam && isExamRevisionPublished) {
+          const examDoc = window.userSubmittedExamDocs?.[(bloque.tId || '').toLowerCase()];
+          if (examDoc && examDoc.puntosMaximos > 0 && examDoc.puntuacion !== undefined) {
+            const notaVal = (examDoc.puntuacion / examDoc.puntosMaximos) * 10;
+            const badgeTone = notaVal >= 5 ? 'bg-success' : 'bg-danger';
+            submittedExamScoreBadge = `<span class="badge ${badgeTone} py-2 px-3 fw-bold">Nota: ${notaVal.toFixed(2)} / 10</span>`;
+          }
+        }
 
         if (isSubmittedExam) {
           btnClass = 'btn-outline-success';
@@ -1286,14 +1337,21 @@ function renderAllTandasUI() {
             </div>
             <div class="text-muted small ms-md-4">${bloque.desc || ''}</div>
           </div>
-          <div class="d-flex align-items-center gap-2">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
             ${isSubmittedExam ? `
               <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 py-2 px-3 fw-semibold">
                 <i class="fas fa-check-circle me-1"></i>Examen ya entregado
               </span>
-              <button class="btn btn-sm btn-outline-info text-nowrap" onclick="window.location.href='${linkHref}'" title="Revisar respuestas del examen">
-                <i class="fas fa-eye me-1"></i> Revisar
-              </button>
+              ${isExamRevisionPublished ? `
+                ${submittedExamScoreBadge}
+                <button class="btn btn-sm btn-info text-dark fw-bold text-nowrap" onclick="window.location.href='${linkHref}'" title="Ver puntuación y revisión del examen">
+                  <i class="fas fa-eye me-1"></i> Ver Revisión
+                </button>
+              ` : `
+                <span class="badge bg-secondary bg-opacity-50 text-light border border-secondary py-2 px-3" title="Tu docente aún no ha habilitado la revisión y publicación de notas">
+                  <i class="fas fa-eye-slash me-1"></i> Revisión pendiente
+                </span>
+              `}
             ` : `
               ${isTask && visConfig['bloque:' + bloque.id] === true && window.myStudentNotas && window.myStudentNotas['bloque:' + bloque.id] !== undefined ? `
                 <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 py-2 px-3 fw-bold">

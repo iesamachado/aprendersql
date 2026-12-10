@@ -45,6 +45,11 @@ window._removePendingEmail = removePendingEmail;
 window._saveBloques = saveBloques;
 window._saveTandas = saveTandas;
 window._verResultados = verResultados;
+window._toggleTandaRevision = toggleTandaRevision;
+window._openTeacherExamReview = openTeacherExamReview;
+window._backToExamList = renderTeacherExamStudentList;
+window._reevaluateExamAnswer = reevaluateExamAnswer;
+window._restoreAutoExamAnswer = restoreAutoExamAnswer;
 window._openEditTareaOffline = openEditTareaOffline;
 window._openEditTareaModalSelector = openEditTareaModalSelector;
 window._onTareaSelectChanged = onTareaSelectChanged;
@@ -1601,8 +1606,14 @@ function renderGrid(clase) {
             
             ${isActivo ? `
             <button class="btn btn-sm btn-outline-info w-100 mt-1" onclick="window._verResultados('${tId}')">
-              <i class="fas fa-chart-bar"></i> Ver Notas
+              <i class="fas ${modo === 'examen' ? 'fa-clipboard-check' : 'fa-chart-bar'}"></i> ${modo === 'examen' ? 'Revisar / Notas' : 'Ver Notas'}
             </button>
+            ${modo === 'examen' ? (() => {
+              const revOn = Boolean(claseActual?.tandasRevision?.[tId]);
+              return `<button class="btn btn-sm ${revOn ? 'btn-success' : 'btn-outline-secondary'} w-100 mt-1" style="font-size:0.72rem;" onclick="window._toggleTandaRevision('${tId}')" title="${revOn ? 'Los alumnos pueden ver su puntuación y revisión (clic para ocultar)' : 'Puntuación y revisión ocultas para alumnos (clic para publicar)'}">
+                <i class="fas ${revOn ? 'fa-eye' : 'fa-eye-slash'} me-1"></i>${revOn ? 'Revisión visible' : 'Revisión oculta'}
+              </button>`;
+            })() : ''}
             <div class="d-flex gap-1 w-100 mt-1">
               <button class="btn btn-sm btn-outline-success flex-grow-1 p-1" onclick="window._publishTanda('${tId}', '${bloquesMap[b]}', '${bd}')" title="Publicar Tarea en Classroom">
                 <i class="fab fa-google"></i> Pub.
@@ -1659,22 +1670,647 @@ async function saveTandas() {
   }
 }
 
+let _examReviewState = null;
+
+function renderResultadosModalHeaderActions(tId, modo) {
+  const actionsEl = document.getElementById('resultados-tanda-actions');
+  if (!actionsEl) return;
+  if (modo !== 'examen') {
+    actionsEl.innerHTML = '';
+    return;
+  }
+  const revOn = Boolean(claseActual?.tandasRevision?.[tId]);
+  actionsEl.innerHTML = `
+    <span class="badge ${revOn ? 'bg-success' : 'bg-warning text-dark'} py-2 px-2">
+      <i class="fas ${revOn ? 'fa-eye' : 'fa-lock'} me-1"></i>${revOn ? 'Revisión visible para alumnos' : 'Revisión oculta'}
+    </span>
+    <button class="btn btn-sm ${revOn ? 'btn-outline-warning' : 'btn-success fw-bold'}" id="btn-modal-toggle-revision" onclick="window._toggleTandaRevision('${tId}')">
+      <i class="fas ${revOn ? 'fa-eye-slash' : 'fa-eye'} me-1"></i>${revOn ? 'Ocultar Revisión a Alumnos' : 'Permitir Revisión a Alumnos'}
+    </button>
+  `;
+}
+
+async function toggleTandaRevision(tId) {
+  if (!claseId || !claseActual) return;
+  const currentMap = { ...(claseActual.tandasRevision || {}) };
+  const nuevoVal = !Boolean(currentMap[tId]);
+  currentMap[tId] = nuevoVal;
+
+  const btn = document.getElementById('btn-modal-toggle-revision');
+  if (btn) btn.disabled = true;
+
+  try {
+    await fb.updateDoc(fb.doc(db, 'clases', claseId), {
+      tandasRevision: currentMap
+    });
+    claseActual.tandasRevision = currentMap;
+
+    // Sincronizar también la visibilidad de la tarea en el cuaderno de notas
+    try {
+      const taskVisKey = `tanda:${tId}`;
+      await fb.setDoc(fb.doc(db, 'clases', claseId, 'config', 'visibilidad'), {
+        [taskVisKey]: nuevoVal
+      }, { merge: true });
+      if (window.claseVisibilidad) window.claseVisibilidad[taskVisKey] = nuevoVal;
+    } catch (visErr) {
+      console.warn('No se pudo sincronizar visibilidad del cuaderno:', visErr);
+    }
+
+    // Al publicar la revisión, otorgar los puntos XP pendientes de los exámenes entregados (una sola vez)
+    if (nuevoVal) {
+      const [bId, bd] = tId.split(':');
+      const tandaName = `Bloque ${bId} - ${bd.toUpperCase()}`;
+      const registradosIds = claseActual.alumnosIds || [];
+      let xpRepartidos = 0;
+
+      for (const uid of registradosIds) {
+        try {
+          const qEx = fb.query(fb.collection(db, 'usuarios', uid, 'examenes'), fb.where('tandaId', '==', tandaName));
+          const snapEx = await fb.getDocs(qEx);
+          const validExams = snapEx.docs.filter(d => !d.id.startsWith('practica_') && d.data().tipoRegistro !== 'practica' && d.data().modo !== 'practica');
+          if (validExams.length === 0) continue;
+
+          validExams.sort((a, b) => (b.data().fecha || '').localeCompare(a.data().fecha || ''));
+          const latestDoc = validExams[0];
+          const examData = latestDoc.data();
+          if (examData.puntosOtorgados === true) continue;
+
+          const ptsGanados = Math.max(0, Math.round(Number(examData.puntuacion || 0)));
+          if (ptsGanados > 0) {
+            const uSnap = await fb.getDoc(fb.doc(db, 'usuarios', uid));
+            if (uSnap.exists()) {
+              const prevPts = Number(uSnap.data().puntosTotal || 0);
+              await fb.updateDoc(fb.doc(db, 'usuarios', uid), {
+                puntosTotal: prevPts + ptsGanados
+              });
+            }
+          }
+          await fb.updateDoc(fb.doc(db, 'usuarios', uid, 'examenes', latestDoc.id), {
+            puntosOtorgados: true
+          });
+          // Actualizar caché local si está abierto el modal
+          if (_examReviewState && _examReviewState.tId === tId) {
+            const entry = _examReviewState.students.find(s => s.uid === uid);
+            if (entry && entry.examData) entry.examData.puntosOtorgados = true;
+          }
+          xpRepartidos++;
+        } catch (xpErr) {
+          console.warn(`No se pudo otorgar XP de examen a ${uid}:`, xpErr?.message);
+        }
+      }
+      if (xpRepartidos > 0) {
+        showAdminToast('⭐', `Revisión publicada y XP acreditado a ${xpRepartidos} alumnos.`, 'success');
+      } else {
+        showAdminToast('✅', 'Revisión y puntuaciones publicadas para los alumnos.', 'success');
+      }
+    } else {
+      showAdminToast('🔒', 'Revisión y puntuaciones ocultadas a los alumnos.', 'info');
+    }
+
+    renderGrid(claseActual);
+    if (_examReviewState && _examReviewState.tId === tId) {
+      renderResultadosModalHeaderActions(tId, 'examen');
+    }
+    if (typeof window._refreshGradebookTasks === 'function') {
+      window._refreshGradebookTasks().catch(() => {});
+    }
+  } catch (e) {
+    console.error('Error cambiando estado de revisión:', e);
+    showAdminToast('❌', 'Error al actualizar visibilidad de revisión: ' + e.message, 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function getExerciseGrade10(r, ex) {
+  if (!r) return 0;
+  if (typeof r.nota10 === 'number') {
+    return Math.max(0, Math.min(10, Math.round(r.nota10 * 100) / 100));
+  }
+  const origMax = Number(r.puntosMax || ex?.puntos || 10);
+  if (typeof r.puntos === 'number') {
+    if (origMax > 0 && origMax !== 10) {
+      return Math.max(0, Math.min(10, Math.round((r.puntos / origMax) * 10 * 100) / 100));
+    }
+    return Math.max(0, Math.min(10, Math.round(r.puntos * 100) / 100));
+  }
+  return r.isCorrect ? 10 : 0;
+}
+
+function normalizeRespuestasToBase10(rawRespuestas, ejerciciosTanda) {
+  const out = {};
+  const src = rawRespuestas || {};
+  ejerciciosTanda.forEach(ex => {
+    const key = String(ex.id);
+    const prev = src[key] || src[ex.id];
+    if (!prev) return;
+    const g10 = getExerciseGrade10(prev, ex);
+    out[key] = {
+      ...prev,
+      query: prev.query ?? prev.sql ?? '',
+      nota10: g10,
+      puntos: g10,
+      puntosMax: 10
+    };
+  });
+  return out;
+}
+
+function computeExamStats(examData, ejerciciosTanda) {
+  const respuestas = examData?.respuestas || {};
+  let puntosObtenidos = 0;
+  let puntosMaximos = 0;
+  let correctas = 0;
+  let parciales = 0;
+  let fallos = 0;
+  let blancos = 0;
+  let reevaluadas = 0;
+
+  ejerciciosTanda.forEach(ex => {
+    const r = respuestas[String(ex.id)] || respuestas[ex.id] || null;
+    const maxPts = 10;
+    const queryStr = String(r?.query ?? r?.sql ?? '');
+    const hasText = queryStr.trim().length > 0;
+    const pts = getExerciseGrade10(r, ex);
+
+    puntosMaximos += maxPts;
+    puntosObtenidos += pts;
+    if (r?.evaluacionManual) reevaluadas++;
+
+    if (pts >= maxPts) correctas++;
+    else if (pts > 0) parciales++;
+    else if (hasText) fallos++;
+    else blancos++;
+  });
+
+  puntosObtenidos = Math.round(puntosObtenidos * 100) / 100;
+  const nota10 = puntosMaximos > 0 ? (puntosObtenidos / puntosMaximos) * 10 : 0;
+  return { puntosObtenidos, puntosMaximos, nota10, correctas, parciales, fallos, blancos, reevaluadas };
+}
+
+function renderTeacherExamStudentList() {
+  if (!_examReviewState) return;
+  const { tId, currentTandaName, ejerciciosTanda, students } = _examReviewState;
+  const bodyEl = document.getElementById('resultados-tanda-body');
+  if (!bodyEl) return;
+
+  const entregadosCount = students.filter(s => Boolean(s.examDocId)).length;
+  const revOn = Boolean(claseActual?.tandasRevision?.[tId]);
+
+  let html = `
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 p-3 rounded bg-black border border-secondary gap-2">
+      <div class="small text-light">
+        <i class="fas fa-info-circle text-info me-2"></i>
+        <strong>${entregadosCount}</strong> de <strong>${students.length}</strong> alumnos han entregado <strong>${escapeHtmlAdmin(currentTandaName)}</strong>
+        (${ejerciciosTanda.length} ejercicios ordenados por ID).
+      </div>
+      <div class="small ${revOn ? 'text-success' : 'text-warning'}">
+        <i class="fas ${revOn ? 'fa-unlock' : 'fa-lock'} me-1"></i>
+        ${revOn
+          ? 'Los alumnos ya pueden ver su puntuación y la revisión.'
+          : 'Los alumnos NO ven su puntuación hasta que pulses «Permitir Revisión a Alumnos».'}
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-dark table-sm table-striped table-hover mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>Alumno</th>
+            <th>Entrega</th>
+            <th class="text-center">Resumen (✓ / ~ / ✗ / —)</th>
+            <th class="text-center">Puntuación</th>
+            <th class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+  `;
+
+  students.forEach((st, idx) => {
+    const nombreDisplay = (st.alumno.apellidos && st.alumno.nombre)
+      ? `<span class="fw-bold text-info">${escapeHtmlAdmin(st.alumno.apellidos)}</span>, ${escapeHtmlAdmin(st.alumno.nombre)}`
+      : `<span class="fw-bold text-info">${escapeHtmlAdmin(st.alumno.nombre || '—')}</span>`;
+
+    if (!st.examDocId) {
+      html += `
+        <tr>
+          <td>
+            <div>${nombreDisplay}</div>
+            <div class="text-secondary" style="font-size:0.75rem">${escapeHtmlAdmin(st.alumno.email || '')}</div>
+          </td>
+          <td><span class="badge bg-secondary">Sin entregar</span></td>
+          <td class="text-center text-muted small">—</td>
+          <td class="text-center text-muted small">—</td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-secondary" disabled><i class="fas fa-eye-slash me-1"></i>Sin entrega</button>
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    const stats = computeExamStats(st.examData, ejerciciosTanda);
+    const fechaStr = st.examData.fecha ? new Date(st.examData.fecha).toLocaleString('es-ES') : '—';
+    const notaColor = stats.nota10 >= 5 ? 'text-success' : 'text-danger';
+    const barColor = stats.nota10 >= 5 ? 'bg-success' : (stats.nota10 > 0 ? 'bg-warning' : 'bg-danger');
+    const pct = stats.puntosMaximos > 0 ? (stats.puntosObtenidos / stats.puntosMaximos) * 100 : 0;
+
+    html += `
+      <tr>
+        <td>
+          <div>${nombreDisplay}</div>
+          <div class="text-secondary" style="font-size:0.75rem">${escapeHtmlAdmin(st.alumno.email || '')}</div>
+        </td>
+        <td class="small">
+          <div>${escapeHtmlAdmin(fechaStr)}</div>
+          <div class="d-flex flex-wrap gap-1 mt-1">
+            ${st.examData.cerradoAutomatico ? '<span class="badge bg-danger" title="Auto-cerrado por cambio de ventana"><i class="fas fa-shield-alt me-1"></i>Anti-trampas</span>' : ''}
+            ${stats.reevaluadas > 0 ? `<span class="badge bg-info text-dark"><i class="fas fa-user-edit me-1"></i>${stats.reevaluadas} reeval.</span>` : ''}
+            ${st.totalIntentos > 1 ? `<span class="badge bg-secondary">${st.totalIntentos} intentos</span>` : ''}
+          </div>
+        </td>
+        <td class="text-center small text-nowrap">
+          <span class="badge bg-success" title="Correctas">${stats.correctas}</span>
+          ${stats.parciales > 0 ? `<span class="badge bg-warning text-dark" title="Parciales">${stats.parciales}</span>` : ''}
+          <span class="badge bg-danger" title="Incorrectas">${stats.fallos}</span>
+          <span class="badge bg-secondary" title="En blanco">${stats.blancos}</span>
+        </td>
+        <td class="text-center" style="min-width: 145px;">
+          <div class="fw-bold fs-6 ${notaColor}">${stats.nota10.toFixed(2)} / 10</div>
+          <div class="text-muted" style="font-size:0.72rem">${stats.puntosObtenidos} / ${stats.puntosMaximos} pts</div>
+          <div class="progress mt-1" style="height: 4px; background:#1e293b;">
+            <div class="progress-bar ${barColor}" style="width: ${pct}%"></div>
+          </div>
+        </td>
+        <td class="text-end">
+          <button class="btn btn-sm btn-info text-dark fw-bold text-nowrap" onclick="window._openTeacherExamReview(${idx})">
+            <i class="fas fa-search me-1"></i>Revisar Examen
+          </button>
+        </td>
+      </tr>
+    `;
+  });
+
+  html += '</tbody></table></div>';
+  bodyEl.innerHTML = html;
+}
+
+function openTeacherExamReview(studentIdx) {
+  if (!_examReviewState) return;
+  const { ejerciciosTanda, students } = _examReviewState;
+  const st = students[studentIdx];
+  if (!st || !st.examDocId) return;
+
+  _examReviewState.activeStudentIdx = studentIdx;
+  const bodyEl = document.getElementById('resultados-tanda-body');
+  if (!bodyEl) return;
+
+  // Buscar índice anterior y siguiente con entrega
+  let prevIdx = -1;
+  for (let i = studentIdx - 1; i >= 0; i--) {
+    if (students[i].examDocId) { prevIdx = i; break; }
+  }
+  let nextIdx = -1;
+  for (let i = studentIdx + 1; i < students.length; i++) {
+    if (students[i].examDocId) { nextIdx = i; break; }
+  }
+
+  const stats = computeExamStats(st.examData, ejerciciosTanda);
+  const fullName = (st.alumno.apellidos && st.alumno.nombre)
+    ? `${st.alumno.apellidos}, ${st.alumno.nombre}`
+    : (st.alumno.nombre || st.alumno.email || 'Alumno');
+  const fechaStr = st.examData.fecha ? new Date(st.examData.fecha).toLocaleString('es-ES') : '—';
+  const notaColor = stats.nota10 >= 5 ? 'bg-success' : 'bg-danger';
+
+  let html = `
+    <div class="sticky-top bg-dark pb-3 pt-1 border-bottom border-secondary mb-3" style="z-index: 10;">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-sm btn-outline-secondary" onclick="window._backToExamList()">
+            <i class="fas fa-arrow-left me-1"></i>Volver al listado
+          </button>
+          <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-info" ${prevIdx === -1 ? 'disabled' : `onclick="window._openTeacherExamReview(${prevIdx})"`} title="Alumno anterior">
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            <button class="btn btn-outline-info" ${nextIdx === -1 ? 'disabled' : `onclick="window._openTeacherExamReview(${nextIdx})"`} title="Siguiente alumno">
+              <i class="fas fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="badge bg-success">${stats.correctas} correctas</span>
+          ${stats.parciales > 0 ? `<span class="badge bg-warning text-dark">${stats.parciales} parciales</span>` : ''}
+          <span class="badge bg-danger">${stats.fallos} fallos</span>
+          <span class="badge bg-secondary">${stats.blancos} en blanco</span>
+          <span class="badge ${notaColor} fs-6 px-3 py-2" id="teacher-review-grade-pill">
+            Nota: ${stats.nota10.toFixed(2)} / 10 (${stats.puntosObtenidos}/${stats.puntosMaximos} pts)
+          </span>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <h6 class="mb-0 text-white fw-bold"><i class="fas fa-user-graduate text-info me-2"></i>${escapeHtmlAdmin(fullName)}</h6>
+          <div class="small text-muted">${escapeHtmlAdmin(st.alumno.email || '')} &middot; Entregado: ${escapeHtmlAdmin(fechaStr)}</div>
+        </div>
+        <div class="small text-info">
+          <i class="fas fa-sort-numeric-down me-1"></i>Preguntas ordenadas canónicamente (1 a ${ejerciciosTanda.length})
+        </div>
+      </div>
+      ${st.examData.cerradoAutomatico ? `<div class="alert alert-danger py-2 px-3 small mt-2 mb-0"><i class="fas fa-shield-alt me-2"></i><strong>Cierre automático anti-trampas:</strong> ${escapeHtmlAdmin(st.examData.motivoCierre || 'Cambio de ventana reiterado.')}</div>` : ''}
+    </div>
+  `;
+
+  const respuestas = st.examData.respuestas || {};
+
+  // Recorrer TODOS los ejercicios de la tanda en orden canónico (ascendente por ID)
+  ejerciciosTanda.forEach((ex, orderIdx) => {
+    const r = respuestas[String(ex.id)] || respuestas[ex.id] || null;
+    const maxPts = 10;
+    const pts = getExerciseGrade10(r, ex);
+    const studentQuery = String(r?.query ?? r?.sql ?? '');
+    const hasText = studentQuery.trim().length > 0;
+    const isFull = pts >= maxPts;
+    const isPartial = pts > 0 && pts < maxPts;
+    const isManual = Boolean(r?.evaluacionManual);
+    const autoOrig = r?.autoIsCorrect !== undefined ? Boolean(r.autoIsCorrect) : Boolean(r?.isCorrect);
+    const ordenAlumnoBadge = r?.ordenAlumno
+      ? `<span class="badge bg-dark border border-secondary text-secondary ms-1" title="Posición en la que apareció al alumno al barajar">Orden alumno: #${r.ordenAlumno}</span>`
+      : '';
+
+    let borderClass = 'border-secondary';
+    let statusBadge = '<span class="badge bg-secondary"><i class="fas fa-minus-circle me-1"></i>Sin responder</span>';
+    if (isFull) {
+      borderClass = 'border-success';
+      statusBadge = '<span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Correcta</span>';
+    } else if (isPartial) {
+      borderClass = 'border-warning';
+      statusBadge = '<span class="badge bg-warning text-dark"><i class="fas fa-adjust me-1"></i>Parcial</span>';
+    } else if (hasText) {
+      borderClass = 'border-danger';
+      statusBadge = '<span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i>Incorrecta</span>';
+    }
+
+    const manualBadge = isManual
+      ? `<span class="badge bg-info text-dark ms-1" title="Evaluación automática original: ${autoOrig ? 'Correcta' : 'Incorrecta'}"><i class="fas fa-user-edit me-1"></i>Reevaluado (auto: ${autoOrig ? '✓' : '✗'})</span>`
+      : '';
+
+    const ptsInputId = `reeval-pts-${studentIdx}-${ex.id}`;
+    const commentInputId = `reeval-comment-${studentIdx}-${ex.id}`;
+
+    html += `
+      <div class="card bg-dark ${borderClass} mb-3 shadow-sm" id="review-card-${ex.id}">
+        <div class="card-header bg-black border-secondary d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
+          <div class="d-flex align-items-center flex-wrap gap-1">
+            <span class="badge bg-primary me-1">Pregunta ${orderIdx + 1}</span>
+            <span class="text-secondary small me-1">#${ex.id}</span>
+            <strong class="text-light">${escapeHtmlAdmin(ex.titulo || '')}</strong>
+            ${ordenAlumnoBadge}
+          </div>
+          <div class="d-flex align-items-center flex-wrap gap-1">
+            ${statusBadge}
+            ${manualBadge}
+            <span class="badge ${isFull ? 'bg-success' : (isPartial ? 'bg-warning text-dark' : 'bg-danger')} ms-1">${pts} / 10</span>
+          </div>
+        </div>
+        <div class="card-body p-3">
+          <div class="small text-light bg-secondary bg-opacity-10 border border-secondary border-opacity-25 rounded p-2 mb-3">
+            ${ex.enunciado || ''}
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="h-100 d-flex flex-column rounded border ${hasText ? (isFull ? 'border-success' : 'border-warning') : 'border-secondary'} bg-black">
+                <div class="px-3 py-2 border-bottom border-secondary d-flex justify-content-between align-items-center">
+                  <span class="small fw-bold text-warning"><i class="fas fa-user-pen me-1"></i>Respuesta del alumno</span>
+                  ${r?.errorSql ? `<span class="badge bg-danger bg-opacity-75 text-truncate" style="max-width: 240px;" title="${escapeHtmlAdmin(r.errorSql)}"><i class="fas fa-bug me-1"></i>Error SQL</span>` : ''}
+                </div>
+                <div class="p-3 flex-grow-1">
+                  ${hasText
+                    ? `<pre class="mb-0 text-light" style="font-family: 'Fira Code', monospace; font-size: 0.85rem; white-space: pre-wrap; word-break: break-word;">${escapeHtmlAdmin(studentQuery)}</pre>`
+                    : '<div class="text-muted fst-italic small">El alumno no escribió ninguna respuesta.</div>'}
+                  ${r?.errorSql ? `<div class="mt-2 pt-2 border-top border-secondary text-danger small" style="font-family: monospace; font-size: 0.75rem;">${escapeHtmlAdmin(r.errorSql)}</div>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="h-100 d-flex flex-column rounded border border-success border-opacity-50 bg-black">
+                <div class="px-3 py-2 border-bottom border-secondary">
+                  <span class="small fw-bold text-success"><i class="fas fa-check-double me-1"></i>Respuesta esperada (Solución)</span>
+                </div>
+                <div class="p-3 flex-grow-1">
+                  <pre class="mb-0 text-success" style="font-family: 'Fira Code', monospace; font-size: 0.85rem; white-space: pre-wrap; word-break: break-word;">${escapeHtmlAdmin(ex.query_solucion || 'Solución no disponible')}</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-3 border-top border-secondary d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <button class="btn btn-sm ${isFull ? 'btn-success' : 'btn-outline-success'}" onclick="window._reevaluateExamAnswer(${studentIdx}, ${ex.id}, 10, true)">
+                <i class="fas fa-check me-1"></i>Dar por Correcta (10)
+              </button>
+              <button class="btn btn-sm ${(!isFull && !isPartial) ? 'btn-danger' : 'btn-outline-danger'}" onclick="window._reevaluateExamAnswer(${studentIdx}, ${ex.id}, 0, false)">
+                <i class="fas fa-times me-1"></i>Dar por Incorrecta (0)
+              </button>
+              <div class="input-group input-group-sm" style="width: 195px;">
+                <span class="input-group-text bg-black border-secondary text-secondary">Nota</span>
+                <input type="number" id="${ptsInputId}" class="form-control bg-black text-light border-secondary text-center" min="0" max="10" step="0.5" value="${pts}">
+                <span class="input-group-text bg-black border-secondary text-secondary">/ 10</span>
+                <button class="btn btn-outline-info" type="button" onclick="window._reevaluateExamAnswer(${studentIdx}, ${ex.id}, parseFloat(document.getElementById('${ptsInputId}').value), null)" title="Aplicar nota sobre 10">
+                  OK
+                </button>
+              </div>
+              ${isManual ? `<button class="btn btn-sm btn-outline-secondary" onclick="window._restoreAutoExamAnswer(${studentIdx}, ${ex.id})" title="Restaurar evaluación automática del sistema"><i class="fas fa-undo me-1"></i>Restaurar auto</button>` : ''}
+            </div>
+            <div class="flex-grow-1" style="min-width: 220px; max-width: 420px;">
+              <div class="input-group input-group-sm">
+                <span class="input-group-text bg-black border-secondary text-secondary"><i class="fas fa-comment-dots"></i></span>
+                <input type="text" id="${commentInputId}" class="form-control bg-black text-light border-secondary" placeholder="Comentario opcional para el alumno..." value="${escapeHtmlAdmin(r?.comentarioDocente || '')}">
+                <button class="btn btn-outline-secondary" type="button" onclick="window._reevaluateExamAnswer(${studentIdx}, ${ex.id}, parseFloat(document.getElementById('${ptsInputId}').value), null)" title="Guardar comentario y puntuación"><i class="fas fa-save"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  bodyEl.innerHTML = html;
+}
+
+async function reevaluateExamAnswer(studentIdx, exId, newPtsRaw, explicitIsCorrect) {
+  if (!_examReviewState) return;
+  const { ejerciciosTanda, students } = _examReviewState;
+  const st = students[studentIdx];
+  if (!st || !st.examDocId) return;
+
+  const ex = ejerciciosTanda.find(e => e.id == exId);
+  if (!ex) return;
+
+  const key = String(ex.id);
+  const respuestas = normalizeRespuestasToBase10(st.examData.respuestas, ejerciciosTanda);
+  const prev = respuestas[key] || (st.examData.respuestas || {})[key] || (st.examData.respuestas || {})[ex.id] || {};
+  const maxPts = 10;
+
+  let newPts = Number(newPtsRaw);
+  if (isNaN(newPts)) newPts = 0;
+  newPts = Math.max(0, Math.min(10, Math.round(newPts * 100) / 100));
+
+  const isCorrect = explicitIsCorrect !== null && explicitIsCorrect !== undefined
+    ? Boolean(explicitIsCorrect)
+    : (newPts >= 10);
+
+  const commentInput = document.getElementById(`reeval-comment-${studentIdx}-${ex.id}`);
+  const comentarioDocente = commentInput ? commentInput.value.trim() : (prev.comentarioDocente || '');
+
+  const autoIsCorrect = prev.autoIsCorrect !== undefined
+    ? Boolean(prev.autoIsCorrect)
+    : Boolean(prev.isCorrect);
+
+  const oldTotal = Number(st.examData.puntuacion || 0);
+
+  respuestas[key] = {
+    ...prev,
+    query: prev.query ?? prev.sql ?? '',
+    isCorrect,
+    autoIsCorrect,
+    nota10: newPts,
+    puntos: newPts,
+    puntosMax: 10,
+    evaluacionManual: true,
+    comentarioDocente,
+    reevaluadoEn: new Date().toISOString()
+  };
+
+  const updatedExamPreview = { ...st.examData, respuestas };
+  const newStats = computeExamStats(updatedExamPreview, ejerciciosTanda);
+
+  try {
+    await fb.updateDoc(fb.doc(db, 'usuarios', st.uid, 'examenes', st.examDocId), {
+      respuestas,
+      puntuacion: newStats.puntosObtenidos,
+      puntosMaximos: newStats.puntosMaximos,
+      reevaluadoEn: new Date().toISOString()
+    });
+
+    // Si los puntos XP ya habían sido acreditados al alumno, ajustar la diferencia
+    if (st.examData.puntosOtorgados === true) {
+      const deltaPts = Math.round(newStats.puntosObtenidos - oldTotal);
+      if (deltaPts !== 0) {
+        try {
+          const uSnap = await fb.getDoc(fb.doc(db, 'usuarios', st.uid));
+          if (uSnap.exists()) {
+            const nextTotal = Math.max(0, Number(uSnap.data().puntosTotal || 0) + deltaPts);
+            await fb.updateDoc(fb.doc(db, 'usuarios', st.uid), { puntosTotal: nextTotal });
+          }
+        } catch (xpErr) {
+          console.warn('No se pudo ajustar XP tras reevaluación:', xpErr?.message);
+        }
+      }
+    }
+
+    st.examData.respuestas = respuestas;
+    st.examData.puntuacion = newStats.puntosObtenidos;
+    st.examData.puntosMaximos = newStats.puntosMaximos;
+
+    openTeacherExamReview(studentIdx);
+    showAdminToast('✅', `Pregunta #${ex.id} reevaluada (${newPts}/10). Nueva nota: ${newStats.nota10.toFixed(2)} / 10`, 'success');
+
+    if (typeof window._refreshGradebookTasks === 'function') {
+      window._refreshGradebookTasks().catch(() => {});
+    }
+  } catch (e) {
+    console.error('Error guardando reevaluación:', e);
+    showAdminToast('❌', `Error al guardar reevaluación: ${e.message}. Asegúrate de desplegar firestore.rules.`, 'error');
+  }
+}
+
+async function restoreAutoExamAnswer(studentIdx, exId) {
+  if (!_examReviewState) return;
+  const { ejerciciosTanda, students } = _examReviewState;
+  const st = students[studentIdx];
+  if (!st || !st.examDocId) return;
+
+  const ex = ejerciciosTanda.find(e => e.id == exId);
+  if (!ex) return;
+
+  const key = String(ex.id);
+  const respuestas = normalizeRespuestasToBase10(st.examData.respuestas, ejerciciosTanda);
+  const prev = respuestas[key] || (st.examData.respuestas || {})[key] || (st.examData.respuestas || {})[ex.id] || {};
+  const autoIsCorrect = prev.autoIsCorrect !== undefined ? Boolean(prev.autoIsCorrect) : false;
+  const restoredPts = autoIsCorrect ? 10 : 0;
+  const oldTotal = Number(st.examData.puntuacion || 0);
+
+  respuestas[key] = {
+    ...prev,
+    query: prev.query ?? prev.sql ?? '',
+    isCorrect: autoIsCorrect,
+    autoIsCorrect,
+    nota10: restoredPts,
+    puntos: restoredPts,
+    puntosMax: 10,
+    evaluacionManual: false,
+    comentarioDocente: ''
+  };
+
+  const updatedExamPreview = { ...st.examData, respuestas };
+  const newStats = computeExamStats(updatedExamPreview, ejerciciosTanda);
+
+  try {
+    await fb.updateDoc(fb.doc(db, 'usuarios', st.uid, 'examenes', st.examDocId), {
+      respuestas,
+      puntuacion: newStats.puntosObtenidos,
+      puntosMaximos: newStats.puntosMaximos,
+      reevaluadoEn: new Date().toISOString()
+    });
+
+    if (st.examData.puntosOtorgados === true) {
+      const deltaPts = Math.round(newStats.puntosObtenidos - oldTotal);
+      if (deltaPts !== 0) {
+        try {
+          const uSnap = await fb.getDoc(fb.doc(db, 'usuarios', st.uid));
+          if (uSnap.exists()) {
+            const nextTotal = Math.max(0, Number(uSnap.data().puntosTotal || 0) + deltaPts);
+            await fb.updateDoc(fb.doc(db, 'usuarios', st.uid), { puntosTotal: nextTotal });
+          }
+        } catch (_) {}
+      }
+    }
+
+    st.examData.respuestas = respuestas;
+    st.examData.puntuacion = newStats.puntosObtenidos;
+    st.examData.puntosMaximos = newStats.puntosMaximos;
+
+    openTeacherExamReview(studentIdx);
+    showAdminToast('↩️', `Evaluación automática restaurada para #${ex.id}. Nota: ${newStats.nota10.toFixed(2)} / 10`, 'info');
+
+    if (typeof window._refreshGradebookTasks === 'function') {
+      window._refreshGradebookTasks().catch(() => {});
+    }
+  } catch (e) {
+    console.error('Error restaurando evaluación automática:', e);
+    showAdminToast('❌', 'Error al restaurar evaluación: ' + e.message, 'error');
+  }
+}
+
 async function verResultados(tId) {
-  document.getElementById('resultados-tanda-title').textContent = `Resultados: ${tId}`;
-  document.getElementById('resultados-tanda-body').innerHTML = '<div class="text-center py-4"><i class="fas fa-spinner fa-spin fa-2x text-primary"></i></div>';
+  const modo = currentTandasModo[tId] || 'practica';
+  const [bId, bd] = tId.split(':');
+  const currentTandaName = `Bloque ${bId} - ${bd.toUpperCase()}`;
+
+  document.getElementById('resultados-tanda-title').textContent =
+    modo === 'examen' ? `Revisión Examen: ${currentTandaName}` : `Resultados Práctica: ${currentTandaName}`;
+  renderResultadosModalHeaderActions(tId, modo);
+  document.getElementById('resultados-tanda-body').innerHTML = '<div class="text-center py-5"><i class="fas fa-spinner fa-spin fa-2x text-primary"></i><div class="small text-muted mt-2">Cargando entregas...</div></div>';
   
   const modalEl = document.getElementById('modal-resultados');
   const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
   modal.show();
 
   try {
-    const modo = currentTandasModo[tId] || 'practica';
-    const [bId, bd] = tId.split(':');
-    const currentTandaName = `Bloque ${bId} - ${bd.toUpperCase()}`;
-    
-    // Obtener los ejercicios que componen esta tanda
-    const ejerciciosTanda = window.EJERCICIOS.filter(e => e.bloque_id == parseInt(bId) && (e.bd === bd || e.tanda === bd));
-    const ptsTotales = ejerciciosTanda.reduce((acc, e) => acc + (e.puntos || 10), 0);
+    // Obtener los ejercicios que componen esta tanda, SIEMPRE ordenados canónicamente por ID
+    const ejerciciosTanda = window.EJERCICIOS
+      .filter(e => e.bloque_id == parseInt(bId) && (e.bd === bd || e.tanda === bd))
+      .sort((a, b) => Number(a.id) - Number(b.id));
     
     const registradosIds = claseActual.alumnosIds || [];
     if (registradosIds.length === 0) {
@@ -1682,6 +2318,60 @@ async function verResultados(tId) {
       return;
     }
 
+    if (modo === 'examen') {
+      // Cargar todos los alumnos y sus entregas de examen en paralelo
+      const studentsRaw = await Promise.all(registradosIds.map(async uid => {
+        const [snapUser, snapEx] = await Promise.all([
+          fb.getDoc(fb.doc(db, 'usuarios', uid)),
+          fb.getDocs(fb.query(fb.collection(db, 'usuarios', uid, 'examenes'), fb.where('tandaId', '==', currentTandaName)))
+        ]);
+        if (!snapUser.exists()) return null;
+        const alumno = snapUser.data();
+
+        const validExams = snapEx.docs.filter(d =>
+          !d.id.startsWith('practica_') &&
+          d.data().tipoRegistro !== 'practica' &&
+          d.data().modo !== 'practica' &&
+          (!d.data().claseId || d.data().claseId === claseId)
+        );
+
+        let examDocId = null;
+        let examData = null;
+        if (validExams.length > 0) {
+          validExams.sort((a, b) => (b.data().fecha || '').localeCompare(a.data().fecha || ''));
+          examDocId = validExams[0].id;
+          examData = validExams[0].data();
+        }
+
+        return {
+          uid,
+          alumno,
+          examDocId,
+          examData,
+          totalIntentos: validExams.length
+        };
+      }));
+
+      const studentsList = studentsRaw.filter(Boolean).sort((a, b) => {
+        const keyA = a.alumno.apellidos ? `${a.alumno.apellidos} ${a.alumno.nombre || ''}` : (a.alumno.nombre || a.alumno.email || '');
+        const keyB = b.alumno.apellidos ? `${b.alumno.apellidos} ${b.alumno.nombre || ''}` : (b.alumno.nombre || b.alumno.email || '');
+        return keyA.trim().localeCompare(keyB.trim(), 'es', { sensitivity: 'base' });
+      });
+
+      _examReviewState = {
+        tId,
+        currentTandaName,
+        ejerciciosTanda,
+        students: studentsList,
+        activeStudentIdx: null
+      };
+
+      renderTeacherExamStudentList();
+      return;
+    }
+
+    // Modo práctica
+    _examReviewState = null;
     let html = `
       <div class="table-responsive">
         <table class="table table-dark table-sm table-striped table-hover mb-0" style="vertical-align: middle;">
@@ -1703,49 +2393,28 @@ async function verResultados(tId) {
       let nota = 0;
       let completados = 0;
       let queries = {};
-      
-      let totalIntentos = 0;
-      if (modo === 'examen') {
-        const qEx = fb.query(fb.collection(db, 'usuarios', uid, 'examenes'), fb.where('tandaId', '==', currentTandaName));
-        const snapEx = await fb.getDocs(qEx);
-        const validExams = snapEx.docs.filter(d => !d.id.startsWith('practica_') && d.data().tipoRegistro !== 'practica' && d.data().modo !== 'practica');
-        totalIntentos = validExams.length;
-        if (validExams.length > 0) {
-          const sortedExams = validExams.map(d => d.data()).sort((a,b) => (b.fecha || '').localeCompare(a.fecha || ''));
-          const lastExam = sortedExams[0];
-          nota = lastExam.puntuacion || 0;
-          Object.keys(lastExam.respuestas || {}).forEach(k => {
-             queries[k] = lastExam.respuestas[k].query || lastExam.respuestas[k].sql;
-             if(lastExam.respuestas[k].isCorrect) completados++;
-          });
+
+      const snapExs = await fb.getDocs(fb.collection(db, 'usuarios', uid, 'ejercicios'));
+      snapExs.forEach(d => {
+        const exData = d.data();
+        if (exData.superado && ejerciciosTanda.find(e => e.id == d.id)) {
+          completados++;
+          nota += (exData.puntosObtenidos || 10);
+          queries[d.id] = exData.respuesta_sql || '(Consulta no guardada)';
         }
-      } else {
-        const snapExs = await fb.getDocs(fb.collection(db, 'usuarios', uid, 'ejercicios'));
-        snapExs.forEach(d => {
-          const exData = d.data();
-          if (exData.superado && ejerciciosTanda.find(e => e.id == d.id)) {
-            completados++;
-            nota += (exData.puntosObtenidos || 10);
-            queries[d.id] = exData.respuesta_sql || '(Consulta no guardada)';
-          }
-        });
-      }
+      });
 
       const totalEj = ejerciciosTanda.length;
       const progressPct = totalEj === 0 ? 0 : (completados / totalEj) * 100;
       const progressColor = progressPct === 100 ? 'bg-success' : (progressPct > 0 ? 'bg-warning' : 'bg-secondary');
       
-      // Construir listado de SQL (oculto en un modal colapsable o simple string)
       let queriesHtml = '';
       if (completados > 0) {
-        if (totalIntentos > 1) {
-          queriesHtml += `<div class="badge bg-info text-dark mb-2"><i class="fas fa-history me-1"></i>Mostrando último intento (${totalIntentos} intentos registrados)</div>`;
-        }
-        ejerciciosTanda.forEach(e => {
+        ejerciciosTanda.forEach((e, idx) => {
           if (queries[e.id]) {
              queriesHtml += `<div class="mb-2 pb-2 border-bottom border-secondary">
-               <div class="small text-info fw-bold mb-1">Ej #${e.id}: ${e.titulo}</div>
-               <pre class="mb-0 bg-black p-2 rounded text-light" style="font-size:0.75rem; white-space: pre-wrap;">${queries[e.id]}</pre>
+               <div class="small text-info fw-bold mb-1">${idx + 1}. Ej #${e.id}: ${escapeHtmlAdmin(e.titulo)}</div>
+               <pre class="mb-0 bg-black p-2 rounded text-light" style="font-size:0.75rem; white-space: pre-wrap;">${escapeHtmlAdmin(queries[e.id])}</pre>
              </div>`;
           }
         });
@@ -1756,14 +2425,13 @@ async function verResultados(tId) {
       html += `
         <tr>
           <td style="min-width: 150px;">
-            <div class="fw-bold">${alumno.nombre || '—'}</div>
-            <div class="text-secondary" style="font-size:0.7rem">${alumno.email}</div>
+            <div class="fw-bold">${escapeHtmlAdmin(alumno.nombre || '—')}</div>
+            <div class="text-secondary" style="font-size:0.7rem">${escapeHtmlAdmin(alumno.email || '')}</div>
           </td>
           <td style="min-width: 150px;">
             <div class="d-flex align-items-center gap-2 mb-1">
               <span class="badge ${progressColor}">${completados}/${totalEj} ej.</span>
               <span class="badge bg-primary">${nota} pts</span>
-              ${totalIntentos > 1 ? `<span class="badge bg-info text-dark" title="${totalIntentos} intentos realizados">${totalIntentos} intentos</span>` : ''}
             </div>
             <div class="progress" style="height: 4px;">
               <div class="progress-bar ${progressColor}" role="progressbar" style="width: ${progressPct}%"></div>
@@ -1786,7 +2454,7 @@ async function verResultados(tId) {
     html += '</tbody></table></div>';
     document.getElementById('resultados-tanda-body').innerHTML = html;
   } catch (e) {
-    document.getElementById('resultados-tanda-body').innerHTML = `<div class="alert alert-danger">Error: ${e.message}</div>`;
+    document.getElementById('resultados-tanda-body').innerHTML = `<div class="alert alert-danger">Error: ${escapeHtmlAdmin(e.message)}</div>`;
   }
 }
 

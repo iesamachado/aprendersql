@@ -3,6 +3,351 @@ let userDoc = null;
 const urlParams = new URLSearchParams(window.location.search);
 const uid = urlParams.get('uid');
 const claseId = urlParams.get('claseId');
+const _alumnoExamCache = {};
+
+function escapeHtmlAlumno(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getOrderedExercisesForExam(tanda) {
+  const allEx = window.EJERCICIOS || [];
+  let bId = null, bd = null;
+  if (tanda.tandaKey && tanda.tandaKey.includes(':')) {
+    const parts = tanda.tandaKey.split(':');
+    if (parts[0] !== 'bloque') {
+      bId = parseInt(parts[0]);
+      bd = parts[1].toLowerCase();
+    }
+  }
+  if (bId === null && tanda.tandaId) {
+    const m = tanda.tandaId.match(/Bloque\s*(\d+)\s*-\s*(.+)/i);
+    if (m) {
+      bId = parseInt(m[1]);
+      bd = m[2].trim().toLowerCase();
+    }
+  }
+  if (bId !== null && bd) {
+    const list = allEx
+      .filter(e => e.bloque_id == bId && (e.bd === bd || e.tanda === bd))
+      .sort((a, b) => Number(a.id) - Number(b.id));
+    if (list.length > 0) return list;
+  }
+  // Fallback: ordenar las claves guardadas numéricamente
+  const keys = Object.keys(tanda.respuestas || {}).sort((a, b) => {
+    const na = Number(a), nb = Number(b);
+    if (!isNaN(na) && !isNaN(nb)) return na - nb;
+    return String(a).localeCompare(String(b));
+  });
+  return keys.map(k => allEx.find(e => e.id == k) || { id: k, titulo: `Ejercicio #${k}`, enunciado: tanda.respuestas[k]?.enunciado || '', query_solucion: '', puntos: tanda.respuestas[k]?.puntosMax || 10 });
+}
+
+function getExerciseGrade10Alumno(r, ex) {
+  if (!r) return 0;
+  if (typeof r.nota10 === 'number') {
+    return Math.max(0, Math.min(10, Math.round(r.nota10 * 100) / 100));
+  }
+  const origMax = Number(r.puntosMax || ex?.puntos || 10);
+  if (typeof r.puntos === 'number') {
+    if (origMax > 0 && origMax !== 10) {
+      return Math.max(0, Math.min(10, Math.round((r.puntos / origMax) * 10 * 100) / 100));
+    }
+    return Math.max(0, Math.min(10, Math.round(r.puntos * 100) / 100));
+  }
+  return r.isCorrect ? 10 : 0;
+}
+
+function normalizeRespuestasToBase10Alumno(rawRespuestas, orderedExercises) {
+  const out = {};
+  const src = rawRespuestas || {};
+  orderedExercises.forEach(ex => {
+    const key = String(ex.id);
+    const prev = src[key] || src[ex.id];
+    if (!prev) return;
+    const g10 = getExerciseGrade10Alumno(prev, ex);
+    out[key] = {
+      ...prev,
+      query: prev.query ?? prev.sql ?? '',
+      nota10: g10,
+      puntos: g10,
+      puntosMax: 10
+    };
+  });
+  return out;
+}
+
+function buildExamDetailHtmlAlumno(tanda) {
+  const orderedExercises = getOrderedExercisesForExam(tanda);
+  if (orderedExercises.length === 0) {
+    return '<div class="text-muted small mt-2">No hay respuestas registradas (tanda vacía o antigua).</div>';
+  }
+  const respuestas = tanda.respuestas || {};
+  const examIdEsc = escapeHtmlAlumno(tanda.id);
+
+  return `
+    <div class="d-flex justify-content-between align-items-center mb-3 small text-info">
+      <span><i class="fas fa-sort-numeric-down me-1"></i>Respuestas ordenadas canónicamente (1 a ${orderedExercises.length})</span>
+      <span class="text-muted">Puedes reevaluar cualquier ejercicio sobre 10 directamente aquí</span>
+    </div>
+    ${orderedExercises.map((ex, orderIdx) => {
+      const r = respuestas[String(ex.id)] || respuestas[ex.id] || null;
+      const maxPts = 10;
+      const pts = getExerciseGrade10Alumno(r, ex);
+      const studentQuery = String(r?.query ?? r?.sql ?? '');
+      const hasText = studentQuery.trim().length > 0;
+      const isFull = pts >= maxPts;
+      const isPartial = pts > 0 && pts < maxPts;
+      const isManual = Boolean(r?.evaluacionManual);
+      const autoOrig = r?.autoIsCorrect !== undefined ? Boolean(r.autoIsCorrect) : Boolean(r?.isCorrect);
+
+      let borderClass = 'border-secondary';
+      let statusBadge = '<span class="badge bg-secondary"><i class="fas fa-minus-circle me-1"></i>Sin responder</span>';
+      if (isFull) {
+        borderClass = 'border-success';
+        statusBadge = '<span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Correcta</span>';
+      } else if (isPartial) {
+        borderClass = 'border-warning';
+        statusBadge = '<span class="badge bg-warning text-dark"><i class="fas fa-adjust me-1"></i>Parcial</span>';
+      } else if (hasText) {
+        borderClass = 'border-danger';
+        statusBadge = '<span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i>Incorrecta</span>';
+      }
+
+      const ptsInputId = `alumno-reeval-pts-${tanda.id}-${ex.id}`;
+      const commentInputId = `alumno-reeval-comment-${tanda.id}-${ex.id}`;
+
+      return `
+        <div class="card bg-black ${borderClass} mb-3">
+          <div class="card-header bg-dark border-secondary d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
+            <div>
+              <span class="badge bg-primary me-1">Pregunta ${orderIdx + 1}</span>
+              <span class="text-secondary small me-1">#${ex.id}</span>
+              <strong class="text-light">${escapeHtmlAlumno(ex.titulo || '')}</strong>
+              ${r?.ordenAlumno ? `<span class="badge bg-black border border-secondary text-secondary ms-1">Orden alumno: #${r.ordenAlumno}</span>` : ''}
+            </div>
+            <div class="d-flex align-items-center gap-1 flex-wrap">
+              ${statusBadge}
+              ${isManual ? `<span class="badge bg-info text-dark">Reevaluado (auto: ${autoOrig ? '✓' : '✗'})</span>` : ''}
+              <span class="badge ${isFull ? 'bg-success' : (isPartial ? 'bg-warning text-dark' : 'bg-danger')}">${pts} / 10</span>
+            </div>
+          </div>
+          <div class="card-body p-3">
+            ${ex.enunciado ? `<div class="small text-light bg-secondary bg-opacity-10 border border-secondary border-opacity-25 rounded p-2 mb-3">${ex.enunciado}</div>` : ''}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="h-100 rounded border ${hasText ? (isFull ? 'border-success' : 'border-warning') : 'border-secondary'} bg-dark">
+                  <div class="px-3 py-1 border-bottom border-secondary small fw-bold text-warning">
+                    <i class="fas fa-user-pen me-1"></i>Respuesta del alumno
+                  </div>
+                  <div class="p-2">
+                    ${hasText
+                      ? `<pre class="mb-0 text-light" style="font-family:monospace; font-size:0.82rem; white-space:pre-wrap; word-break:break-word;">${escapeHtmlAlumno(studentQuery)}</pre>`
+                      : '<span class="text-muted fst-italic small">Sin respuesta.</span>'}
+                    ${r?.errorSql ? `<div class="mt-2 pt-1 border-top border-secondary text-danger small" style="font-family:monospace; font-size:0.75rem;">${escapeHtmlAlumno(r.errorSql)}</div>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="h-100 rounded border border-success border-opacity-50 bg-dark">
+                  <div class="px-3 py-1 border-bottom border-secondary small fw-bold text-success">
+                    <i class="fas fa-check-double me-1"></i>Respuesta esperada (Solución)
+                  </div>
+                  <div class="p-2">
+                    <pre class="mb-0 text-success" style="font-family:monospace; font-size:0.82rem; white-space:pre-wrap; word-break:break-word;">${escapeHtmlAlumno(ex.query_solucion || 'Solución no disponible')}</pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2 border-top border-secondary d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <button class="btn btn-sm ${isFull ? 'btn-success' : 'btn-outline-success'}" onclick="window._reevaluateAlumnoExam('${examIdEsc}', '${escapeHtmlAlumno(String(ex.id))}', 10, true)">
+                  <i class="fas fa-check me-1"></i>Correcta (10)
+                </button>
+                <button class="btn btn-sm ${(!isFull && !isPartial) ? 'btn-danger' : 'btn-outline-danger'}" onclick="window._reevaluateAlumnoExam('${examIdEsc}', '${escapeHtmlAlumno(String(ex.id))}', 0, false)">
+                  <i class="fas fa-times me-1"></i>Incorrecta (0)
+                </button>
+                <div class="input-group input-group-sm" style="width:185px;">
+                  <span class="input-group-text bg-dark border-secondary text-secondary">Nota</span>
+                  <input type="number" id="${ptsInputId}" class="form-control bg-dark text-light border-secondary text-center" min="0" max="10" step="0.5" value="${pts}">
+                  <span class="input-group-text bg-dark border-secondary text-secondary">/ 10</span>
+                  <button class="btn btn-outline-info" type="button" onclick="window._reevaluateAlumnoExam('${examIdEsc}', '${escapeHtmlAlumno(String(ex.id))}', parseFloat(document.getElementById('${ptsInputId}').value), null)">OK</button>
+                </div>
+                ${isManual ? `<button class="btn btn-sm btn-outline-secondary" onclick="window._restoreAlumnoExamAuto('${examIdEsc}', '${escapeHtmlAlumno(String(ex.id))}')"><i class="fas fa-undo me-1"></i>Auto</button>` : ''}
+              </div>
+              <div class="flex-grow-1" style="min-width:200px; max-width:380px;">
+                <div class="input-group input-group-sm">
+                  <input type="text" id="${commentInputId}" class="form-control bg-dark text-light border-secondary" placeholder="Comentario opcional..." value="${escapeHtmlAlumno(r?.comentarioDocente || '')}">
+                  <button class="btn btn-outline-secondary" type="button" onclick="window._reevaluateAlumnoExam('${examIdEsc}', '${escapeHtmlAlumno(String(ex.id))}', parseFloat(document.getElementById('${ptsInputId}').value), null)" title="Guardar comentario y nota"><i class="fas fa-save"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+window._reevaluateAlumnoExam = async function(examDocId, exId, newPtsRaw, explicitIsCorrect) {
+  const tanda = _alumnoExamCache[examDocId];
+  if (!tanda) return;
+  const orderedExercises = getOrderedExercisesForExam(tanda);
+  const ex = orderedExercises.find(e => e.id == exId);
+  if (!ex) return;
+
+  const key = String(ex.id);
+  const respuestas = normalizeRespuestasToBase10Alumno(tanda.respuestas, orderedExercises);
+  const prev = respuestas[key] || (tanda.respuestas || {})[key] || (tanda.respuestas || {})[ex.id] || {};
+
+  let newPts = Number(newPtsRaw);
+  if (isNaN(newPts)) newPts = 0;
+  newPts = Math.max(0, Math.min(10, Math.round(newPts * 100) / 100));
+
+  const isCorrect = explicitIsCorrect !== null && explicitIsCorrect !== undefined
+    ? Boolean(explicitIsCorrect)
+    : (newPts >= 10);
+
+  const commentInput = document.getElementById(`alumno-reeval-comment-${examDocId}-${ex.id}`);
+  const comentarioDocente = commentInput ? commentInput.value.trim() : (prev.comentarioDocente || '');
+  const autoIsCorrect = prev.autoIsCorrect !== undefined ? Boolean(prev.autoIsCorrect) : Boolean(prev.isCorrect);
+  const oldTotal = Number(tanda.puntuacion || 0);
+
+  respuestas[key] = {
+    ...prev,
+    query: prev.query ?? prev.sql ?? '',
+    isCorrect,
+    autoIsCorrect,
+    nota10: newPts,
+    puntos: newPts,
+    puntosMax: 10,
+    evaluacionManual: true,
+    comentarioDocente,
+    reevaluadoEn: new Date().toISOString()
+  };
+
+  let totalPts = 0, totalMax = 0;
+  orderedExercises.forEach(item => {
+    const r = respuestas[String(item.id)] || respuestas[item.id];
+    totalMax += 10;
+    totalPts += getExerciseGrade10Alumno(r, item);
+  });
+  totalPts = Math.round(totalPts * 100) / 100;
+
+  try {
+    const { db, doc, getDoc, updateDoc } = window._fb;
+    await updateDoc(doc(db, 'usuarios', uid, 'examenes', examDocId), {
+      respuestas,
+      puntuacion: totalPts,
+      puntosMaximos: totalMax,
+      reevaluadoEn: new Date().toISOString()
+    });
+
+    if (tanda.puntosOtorgados === true) {
+      const deltaPts = Math.round(totalPts - oldTotal);
+      if (deltaPts !== 0) {
+        const uSnap = await getDoc(doc(db, 'usuarios', uid));
+        if (uSnap.exists()) {
+          const nextTotal = Math.max(0, Number(uSnap.data().puntosTotal || 0) + deltaPts);
+          await updateDoc(doc(db, 'usuarios', uid), { puntosTotal: nextTotal });
+        }
+      }
+    }
+
+    tanda.respuestas = respuestas;
+    tanda.puntuacion = totalPts;
+    tanda.puntosMaximos = totalMax;
+
+    const detailBox = document.getElementById(`exam-detail-container-${examDocId}`);
+    if (detailBox) detailBox.innerHTML = buildExamDetailHtmlAlumno(tanda);
+
+    const notaBadge = document.getElementById(`exam-nota-badge-${examDocId}`);
+    if (notaBadge) {
+      const notaVal = totalMax > 0 ? (totalPts / totalMax) * 10 : 0;
+      notaBadge.className = `badge bg-${notaVal >= 5 ? 'success' : 'danger'} fs-6`;
+      notaBadge.textContent = `Nota: ${notaVal.toFixed(2)}`;
+    }
+  } catch (e) {
+    console.error('Error guardando reevaluación:', e);
+    alert('Error guardando reevaluación: ' + e.message);
+  }
+};
+
+window._restoreAlumnoExamAuto = async function(examDocId, exId) {
+  const tanda = _alumnoExamCache[examDocId];
+  if (!tanda) return;
+  const orderedExercises = getOrderedExercisesForExam(tanda);
+  const ex = orderedExercises.find(e => e.id == exId);
+  if (!ex) return;
+
+  const key = String(ex.id);
+  const respuestas = normalizeRespuestasToBase10Alumno(tanda.respuestas, orderedExercises);
+  const prev = respuestas[key] || (tanda.respuestas || {})[key] || (tanda.respuestas || {})[ex.id] || {};
+  const autoIsCorrect = prev.autoIsCorrect !== undefined ? Boolean(prev.autoIsCorrect) : false;
+  const restoredPts = autoIsCorrect ? 10 : 0;
+  const oldTotal = Number(tanda.puntuacion || 0);
+
+  respuestas[key] = {
+    ...prev,
+    query: prev.query ?? prev.sql ?? '',
+    isCorrect: autoIsCorrect,
+    autoIsCorrect,
+    nota10: restoredPts,
+    puntos: restoredPts,
+    puntosMax: 10,
+    evaluacionManual: false,
+    comentarioDocente: ''
+  };
+
+  let totalPts = 0, totalMax = 0;
+  orderedExercises.forEach(item => {
+    const r = respuestas[String(item.id)] || respuestas[item.id];
+    totalMax += 10;
+    totalPts += getExerciseGrade10Alumno(r, item);
+  });
+  totalPts = Math.round(totalPts * 100) / 100;
+
+  try {
+    const { db, doc, getDoc, updateDoc } = window._fb;
+    await updateDoc(doc(db, 'usuarios', uid, 'examenes', examDocId), {
+      respuestas,
+      puntuacion: totalPts,
+      puntosMaximos: totalMax,
+      reevaluadoEn: new Date().toISOString()
+    });
+
+    if (tanda.puntosOtorgados === true) {
+      const deltaPts = Math.round(totalPts - oldTotal);
+      if (deltaPts !== 0) {
+        const uSnap = await getDoc(doc(db, 'usuarios', uid));
+        if (uSnap.exists()) {
+          const nextTotal = Math.max(0, Number(uSnap.data().puntosTotal || 0) + deltaPts);
+          await updateDoc(doc(db, 'usuarios', uid), { puntosTotal: nextTotal });
+        }
+      }
+    }
+
+    tanda.respuestas = respuestas;
+    tanda.puntuacion = totalPts;
+    tanda.puntosMaximos = totalMax;
+
+    const detailBox = document.getElementById(`exam-detail-container-${examDocId}`);
+    if (detailBox) detailBox.innerHTML = buildExamDetailHtmlAlumno(tanda);
+
+    const notaBadge = document.getElementById(`exam-nota-badge-${examDocId}`);
+    if (notaBadge) {
+      const notaVal = totalMax > 0 ? (totalPts / totalMax) * 10 : 0;
+      notaBadge.className = `badge bg-${notaVal >= 5 ? 'success' : 'danger'} fs-6`;
+      notaBadge.textContent = `Nota: ${notaVal.toFixed(2)}`;
+    }
+  } catch (e) {
+    console.error('Error restaurando evaluación automática:', e);
+    alert('Error restaurando evaluación automática: ' + e.message);
+  }
+};
 
 document.addEventListener('DOMContentLoaded', async () => {
   if (!uid) {
@@ -266,42 +611,17 @@ async function loadAlumno() {
 
         let badgeNota = '';
         if (isExam) {
-          const notaStr = tanda.puntosMaximos > 0 ? ((tanda.puntuacion / tanda.puntosMaximos) * 10).toFixed(1) : (tanda.puntuacion || 0);
-          const color = notaStr >= 5 ? 'success' : 'danger';
-          badgeNota = `<span class="badge bg-${color} fs-6">Nota: ${notaStr}</span>`;
+          _alumnoExamCache[tanda.id] = tanda;
+          const notaVal = tanda.puntosMaximos > 0 ? ((tanda.puntuacion / tanda.puntosMaximos) * 10) : (Number(tanda.puntuacion) || 0);
+          const color = notaVal >= 5 ? 'success' : 'danger';
+          badgeNota = `<span class="badge bg-${color} fs-6" id="exam-nota-badge-${escapeHtmlAlumno(tanda.id)}">Nota: ${notaVal.toFixed(2)}</span>`;
         } else {
           badgeNota = `<span class="badge bg-info text-dark fs-6">${tanda.completados || 0}/${tanda.total || 0} completados</span>`;
         }
 
         let detalleHtml = '';
         if (isExam) {
-          if (tanda.respuestas && Object.keys(tanda.respuestas).length > 0) {
-            detalleHtml = `<table class="table table-dark table-sm mt-3">
-              <thead><tr><th>Ejercicio</th><th>Estado</th><th>Ptos</th><th>Query</th></tr></thead>
-              <tbody>
-                ${Object.keys(tanda.respuestas).map(k => {
-                  const r = tanda.respuestas[k];
-                  const exData = window.EJERCICIOS ? window.EJERCICIOS.find(e => e.id == k) : null;
-                  const questionText = r.enunciado || (exData ? exData.pregunta : null);
-                  
-                  let idCol = `#${k}`;
-                  if (questionText) {
-                    idCol = `<details><summary style="cursor:pointer" class="text-info">Pregunta</summary><div class="small mt-1 text-light bg-secondary p-1 rounded">${questionText}</div><div class="text-muted" style="font-size:0.6rem">ID: ${k}</div></details>`;
-                  }
-
-                  return `
-                  <tr>
-                    <td style="max-width:200px">${idCol}</td>
-                    <td>${r.isCorrect ? '<span class="text-success"><i class="fas fa-check"></i> Correcto</span>' : '<span class="text-danger"><i class="fas fa-times"></i> Fallo</span>'}</td>
-                    <td>${r.puntos || 0}</td>
-                    <td><code class="text-muted small">${r.query ? r.query.substring(0,80) + (r.query.length>80?'...':'') : ''}</code></td>
-                  </tr>
-                `}).join('')}
-              </tbody>
-            </table>`;
-          } else {
-            detalleHtml = '<div class="text-muted small mt-2">No hay respuestas registradas (tanda vacía o antigua).</div>';
-          }
+          detalleHtml = `<div id="exam-detail-container-${escapeHtmlAlumno(tanda.id)}">${buildExamDetailHtmlAlumno(tanda)}</div>`;
         } else {
           // Práctica historial
           if (tanda.ejercicios && tanda.ejercicios.length > 0) {

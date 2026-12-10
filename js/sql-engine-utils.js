@@ -341,8 +341,163 @@ export function hasSqlSyntaxTypos(sql) {
   return /\b(?:nou|no|non)\s+null\b/i.test(sql)
     || /\bnot\s+nul\b/i.test(sql)
     || /\bnot\s+null{2,}\b/i.test(sql)
-    || /\bvachar\b/i.test(sql)
+    || /\b(?:vachar|varcahr|varchr|vachr|vrchar|varchra)\b/i.test(sql)
     || /\binterger\b/i.test(sql);
+}
+
+// Tipos de dato válidos en MariaDB / MySQL (incluyendo alias estándar SQL)
+const VALID_MARIADB_TYPES = new Set([
+  // Enteros / bits / booleanos
+  'TINYINT', 'SMALLINT', 'MEDIUMINT', 'INT', 'INTEGER', 'BIGINT',
+  'INT1', 'INT2', 'INT3', 'INT4', 'INT8',
+  'BIT', 'BOOL', 'BOOLEAN', 'SERIAL',
+  // Decimales / coma flotante
+  'DECIMAL', 'DEC', 'NUMERIC', 'FIXED', 'NUMBER',
+  'FLOAT', 'DOUBLE', 'DOUBLE PRECISION', 'REAL',
+  // Cadenas / binarios / JSON / UUID / ENUM / SET
+  'CHAR', 'CHARACTER', 'NCHAR', 'VARCHAR', 'NVARCHAR',
+  'CHARACTER VARYING', 'CHAR VARYING', 'NATIONAL CHAR', 'NATIONAL VARCHAR',
+  'BINARY', 'VARBINARY',
+  'TINYBLOB', 'BLOB', 'MEDIUMBLOB', 'LONGBLOB',
+  'TINYTEXT', 'TEXT', 'MEDIUMTEXT', 'LONGTEXT',
+  'ENUM', 'SET', 'JSON', 'UUID',
+  // Fecha y hora
+  'DATE', 'TIME', 'DATETIME', 'TIMESTAMP', 'YEAR',
+  // Espaciales
+  'GEOMETRY', 'POINT', 'LINESTRING', 'POLYGON',
+  'MULTIPOINT', 'MULTILINESTRING', 'MULTIPOLYGON', 'GEOMETRYCOLLECTION'
+]);
+
+const COMMON_SUGGESTION_TYPES = [
+  'VARCHAR', 'CHAR', 'TEXT', 'INT', 'INTEGER', 'BIGINT', 'TINYINT', 'SMALLINT',
+  'DECIMAL', 'NUMERIC', 'FLOAT', 'DOUBLE', 'BOOLEAN', 'BOOL',
+  'DATE', 'DATETIME', 'TIMESTAMP', 'TIME', 'YEAR', 'ENUM', 'BLOB', 'JSON'
+];
+
+function levenshteinDist(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+    }
+  }
+  return dp[m][n];
+}
+
+function suggestMariaDbType(rawType) {
+  const upper = String(rawType || '').toUpperCase().trim();
+  if (!upper) return null;
+  let best = null;
+  let bestDist = Infinity;
+  for (const candidate of COMMON_SUGGESTION_TYPES) {
+    const d = levenshteinDist(upper, candidate);
+    if (d < bestDist) {
+      bestDist = d;
+      best = candidate;
+    }
+  }
+  return bestDist <= 3 ? best : null;
+}
+
+/**
+ * Divide múltiples sentencias SQL separadas por ';' fuera de cadenas de texto.
+ */
+function splitSqlStatements(sql) {
+  const stmts = [];
+  let cur = '';
+  let inSingle = false;
+  let inDouble = false;
+  let inBacktick = false;
+  for (let i = 0; i < sql.length; i++) {
+    const ch = sql[i];
+    if (ch === "'" && !inDouble && !inBacktick && sql[i - 1] !== '\\') inSingle = !inSingle;
+    else if (ch === '"' && !inSingle && !inBacktick && sql[i - 1] !== '\\') inDouble = !inDouble;
+    else if (ch === '`' && !inSingle && !inDouble) inBacktick = !inBacktick;
+
+    if (ch === ';' && !inSingle && !inDouble && !inBacktick) {
+      if (cur.trim()) stmts.push(cur.trim());
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.trim()) stmts.push(cur.trim());
+  return stmts;
+}
+
+/**
+ * Valida que la definición de tipo de una columna comience por un tipo de dato válido en MariaDB.
+ */
+function validateColumnDataType(colName, typeSpecRaw) {
+  const spec = String(typeSpecRaw || '').trim();
+  if (!spec) {
+    return {
+      valid: false,
+      error: `Error de sintaxis MariaDB: falta el tipo de dato para la columna "${colName}".`
+    };
+  }
+
+  // Comprobar tipos compuestos de dos palabras (ej. DOUBLE PRECISION, CHARACTER VARYING)
+  const twoWordM = spec.match(/^([A-Za-z_][A-Za-z0-9_]*)\s+([A-Za-z_][A-Za-z0-9_]*)/);
+  if (twoWordM) {
+    const pair = `${twoWordM[1].toUpperCase()} ${twoWordM[2].toUpperCase()}`;
+    if (VALID_MARIADB_TYPES.has(pair)) {
+      return { valid: true };
+    }
+  }
+
+  const oneWordM = spec.match(/^([A-Za-z_][A-Za-z0-9_]*)/);
+  if (!oneWordM) {
+    return {
+      valid: false,
+      error: `Error de sintaxis MariaDB: tipo de dato no válido en la columna "${colName}".`
+    };
+  }
+
+  const baseType = oneWordM[1].toUpperCase();
+  if (!VALID_MARIADB_TYPES.has(baseType)) {
+    const suggestion = suggestMariaDbType(baseType);
+    const hint = suggestion ? ` ¿Quisiste escribir ${suggestion}?` : '';
+    return {
+      valid: false,
+      error: `Error de sintaxis MariaDB: tipo de dato desconocido "${oneWordM[1]}" en la columna "${colName}".${hint}`
+    };
+  }
+
+  return { valid: true };
+}
+
+/**
+ * Extrae el bloque entre paréntesis de un CREATE TABLE (...) respetando comillas y paréntesis anidados.
+ */
+function extractCreateTableBody(stmt) {
+  const headerM = stmt.match(/^\s*CREATE\s+(?:TEMPORARY\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:[`"']?[\w\u00C0-\u024F$]+[`"']?\.)?[`"']?[\w\u00C0-\u024F$]+[`"']?\s*\(/i);
+  if (!headerM) return null;
+  const openIdx = headerM[0].length - 1;
+  let depth = 1;
+  let inSingle = false;
+  let inDouble = false;
+  let inBacktick = false;
+  for (let i = openIdx + 1; i < stmt.length; i++) {
+    const ch = stmt[i];
+    if (ch === "'" && !inDouble && !inBacktick && stmt[i - 1] !== '\\') inSingle = !inSingle;
+    else if (ch === '"' && !inSingle && !inBacktick && stmt[i - 1] !== '\\') inDouble = !inDouble;
+    else if (ch === '`' && !inSingle && !inDouble) inBacktick = !inBacktick;
+    else if (!inSingle && !inDouble && !inBacktick) {
+      if (ch === '(') depth++;
+      else if (ch === ')') {
+        depth--;
+        if (depth === 0) {
+          return stmt.slice(openIdx + 1, i);
+        }
+      }
+    }
+  }
+  return null;
 }
 
 // Identificador SQL compatible con Unicode (ñ, tildes) y comillas/backticks
@@ -409,96 +564,141 @@ function parseColumnSpec(typeRestRaw) {
  */
 export function validateMariaDbSyntax(sql) {
   if (!sql || !String(sql).trim()) return { valid: true };
-  const clean = String(sql).trim().replace(/;+$/, '').trim();
+  const stripped = stripSqlComments(String(sql));
+  const statements = splitSqlStatements(stripped);
 
-  if (hasSqlSyntaxTypos(clean)) {
-    return {
-      valid: false,
-      error: 'Error de sintaxis MariaDB: posible errata en una palabra clave (revisa NOT NULL, VARCHAR, INTEGER).'
-    };
-  }
+  for (const stmtRaw of statements) {
+    const clean = stmtRaw.trim().replace(/;+$/, '').trim();
+    if (!clean) continue;
 
-  // Validación de CONSTRAINT sin nombre en CREATE TABLE o ALTER TABLE
-  if (/\bCONSTRAINT\s+(CHECK|FOREIGN\s+KEY|PRIMARY\s+KEY|UNIQUE(?:\s+KEY|\s+INDEX)?)\b/i.test(clean)) {
-    return {
-      valid: false,
-      error: 'Error de sintaxis MariaDB: después de CONSTRAINT es obligatorio especificar un nombre para la restricción (ej. ADD CONSTRAINT uq_nombre UNIQUE (columna)), o bien omitir la palabra CONSTRAINT.'
-    };
-  }
-
-  // Validación específica de acciones ALTER TABLE según sintaxis oficial de MariaDB
-  const alterMatch = clean.match(new RegExp(`^\\s*ALTER\\s+TABLE\\s+${SQL_IDENT_CAPTURE}\\s+(.+)$`, 'is'));
-  if (alterMatch) {
-    const actions = splitTopLevelCommas(alterMatch[2].trim());
-    for (const act of actions) {
-      const a = act.trim();
-      if (!a) {
-        return { valid: false, error: 'Error de sintaxis MariaDB: cláusula vacía tras coma en ALTER TABLE.' };
+    // 0. Validación de tipos de dato en CREATE TABLE (...)
+    const createBody = extractCreateTableBody(clean);
+    if (createBody !== null) {
+      const items = splitTopLevelCommas(createBody);
+      for (const itemRaw of items) {
+        const item = itemRaw.trim();
+        if (!item) continue;
+        // Saltar restricciones / índices a nivel de tabla
+        if (/^(?:CONSTRAINT|PRIMARY\s+KEY|FOREIGN\s+KEY|UNIQUE(?:\s+(?:KEY|INDEX))?|CHECK|INDEX|KEY|FULLTEXT|SPATIAL)\b/i.test(item)) {
+          continue;
+        }
+        const colM = item.match(new RegExp(`^${SQL_IDENT_CAPTURE}\\s+(.+)$`, 'is'));
+        if (!colM) {
+          return {
+            valid: false,
+            error: `Error de sintaxis MariaDB: definición de columna incompleta "${item}".`
+          };
+        }
+        const colName = colM[1].replace(/[`"']/g, '');
+        const typeCheck = validateColumnDataType(colName, colM[2]);
+        if (!typeCheck.valid) return typeCheck;
       }
+    }
 
-      // 1. ADD CONSTRAINT sin tipo o sin nombre
-      if (/^ADD\s+CONSTRAINT\b/i.test(a)) {
-        const mNamed = a.match(new RegExp(`^ADD\\s+CONSTRAINT\\s+${SQL_IDENT_CAPTURE}\\s+(CHECK|FOREIGN\\s+KEY|PRIMARY\\s+KEY|UNIQUE(?:\\s+KEY|\\s+INDEX)?)\\b`, 'i'));
-        if (!mNamed) {
-          return {
-            valid: false,
-            error: 'Error de sintaxis MariaDB: ADD CONSTRAINT requiere un nombre de restricción seguido de PRIMARY KEY, FOREIGN KEY, UNIQUE o CHECK (ej. ADD CONSTRAINT fk_nombre FOREIGN KEY (...) REFERENCES ...).'
-          };
+    // Validación de CONSTRAINT sin nombre en CREATE TABLE o ALTER TABLE
+    if (/\bCONSTRAINT\s+(CHECK|FOREIGN\s+KEY|PRIMARY\s+KEY|UNIQUE(?:\s+KEY|\s+INDEX)?)\b/i.test(clean)) {
+      return {
+        valid: false,
+        error: 'Error de sintaxis MariaDB: después de CONSTRAINT es obligatorio especificar un nombre para la restricción (ej. ADD CONSTRAINT uq_nombre UNIQUE (columna)), o bien omitir la palabra CONSTRAINT.'
+      };
+    }
+
+    // Validación específica de acciones ALTER TABLE según sintaxis oficial de MariaDB
+    const alterMatch = clean.match(new RegExp(`^\\s*ALTER\\s+TABLE\\s+${SQL_IDENT_CAPTURE}\\s+(.+)$`, 'is'));
+    if (alterMatch) {
+      const actions = splitTopLevelCommas(alterMatch[2].trim());
+      for (const act of actions) {
+        const a = act.trim();
+        if (!a) {
+          return { valid: false, error: 'Error de sintaxis MariaDB: cláusula vacía tras coma en ALTER TABLE.' };
         }
-        const rawName = cleanIdent(mNamed[1]).toUpperCase();
-        if (RESERVED_CONSTRAINT_KW.has(rawName)) {
-          return {
-            valid: false,
-            error: `Error de sintaxis MariaDB: "${mNamed[1]}" es una palabra reservada; debes indicar un nombre válido tras ADD CONSTRAINT.`
-          };
+
+        // 1. ADD CONSTRAINT sin tipo o sin nombre
+        if (/^ADD\s+CONSTRAINT\b/i.test(a)) {
+          const mNamed = a.match(new RegExp(`^ADD\\s+CONSTRAINT\\s+${SQL_IDENT_CAPTURE}\\s+(CHECK|FOREIGN\\s+KEY|PRIMARY\\s+KEY|UNIQUE(?:\\s+KEY|\\s+INDEX)?)\\b`, 'i'));
+          if (!mNamed) {
+            return {
+              valid: false,
+              error: 'Error de sintaxis MariaDB: ADD CONSTRAINT requiere un nombre de restricción seguido de PRIMARY KEY, FOREIGN KEY, UNIQUE o CHECK (ej. ADD CONSTRAINT fk_nombre FOREIGN KEY (...) REFERENCES ...).'
+            };
+          }
+          const rawName = cleanIdent(mNamed[1]).toUpperCase();
+          if (RESERVED_CONSTRAINT_KW.has(rawName)) {
+            return {
+              valid: false,
+              error: `Error de sintaxis MariaDB: "${mNamed[1]}" es una palabra reservada; debes indicar un nombre válido tras ADD CONSTRAINT.`
+            };
+          }
+        } else if (/^ADD\b/i.test(a) && !/^ADD\s+(?:PRIMARY\s+KEY|FOREIGN\s+KEY|UNIQUE(?:\s+(?:KEY|INDEX))?|CHECK|INDEX|KEY|FULLTEXT|SPATIAL|PARTITION)\b/i.test(a)) {
+          // 1b. ADD [COLUMN] col tipo ... (validar tipo de dato MariaDB)
+          const addColM = a.match(new RegExp(`^ADD(?:\\s+COLUMN)?\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?${SQL_IDENT_CAPTURE}\\s+(.+)$`, 'is'));
+          if (addColM) {
+            const colName = addColM[1].replace(/[`"']/g, '');
+            const typeCheck = validateColumnDataType(colName, addColM[2]);
+            if (!typeCheck.valid) return typeCheck;
+          }
+        }
+
+        // 2. ALTER [COLUMN] en MariaDB SOLO permite SET DEFAULT o DROP DEFAULT (no cambiar tipo ni NOT NULL)
+        if (/^ALTER(?:\s+COLUMN)?\b/i.test(a)) {
+          const okMariaAlterCol = new RegExp(`^ALTER(?:\\s+COLUMN)?\\s+${SQL_IDENT}\\s+(SET\\s+DEFAULT\\s+.+|DROP\\s+DEFAULT)$`, 'i').test(a);
+          if (!okMariaAlterCol) {
+            return {
+              valid: false,
+              error: 'Error de sintaxis MariaDB: ALTER COLUMN en MariaDB solo permite SET DEFAULT <valor> o DROP DEFAULT. Para cambiar el tipo de dato o NOT NULL usa MODIFY COLUMN (ej. MODIFY COLUMN col VARCHAR(100) NOT NULL).'
+            };
+          }
+        }
+
+        // 3. MODIFY [COLUMN] en MariaDB exige tipo de dato válido (no acepta SET DEFAULT ni omitir tipo)
+        if (/^MODIFY(?:\s+COLUMN)?\b/i.test(a)) {
+          if (/^MODIFY(?:\s+COLUMN)?\s+[^\s]+\s+(SET\s+DEFAULT|DROP\s+DEFAULT)\b/i.test(a)) {
+            return {
+              valid: false,
+              error: 'Error de sintaxis MariaDB: MODIFY COLUMN no usa SET DEFAULT; escribe el tipo de dato seguido de DEFAULT (ej. MODIFY COLUMN nivel INT DEFAULT 5).'
+            };
+          }
+          const modM = a.match(new RegExp(`^MODIFY(?:\\s+COLUMN)?\\s+${SQL_IDENT_CAPTURE}\\s+(.+)$`, 'i'));
+          if (!modM) {
+            return {
+              valid: false,
+              error: 'Error de sintaxis MariaDB: MODIFY COLUMN requiere nombre de columna y tipo de dato (ej. MODIFY COLUMN col VARCHAR(100)).'
+            };
+          }
+          const colName = modM[1].replace(/[`"']/g, '');
+          const spec = parseColumnSpec(modM[2]);
+          if (!spec.colType) {
+            return {
+              valid: false,
+              error: 'Error de sintaxis MariaDB: MODIFY COLUMN requiere especificar el tipo de dato de la columna (ej. INT, VARCHAR(100), DECIMAL(10,2)).'
+            };
+          }
+          const typeCheck = validateColumnDataType(colName, modM[2]);
+          if (!typeCheck.valid) return typeCheck;
+        }
+
+        // 4. CHANGE [COLUMN] exige nombre antiguo, nombre nuevo y tipo de dato válido
+        if (/^CHANGE(?:\s+COLUMN)?\b/i.test(a)) {
+          const chM = a.match(new RegExp(`^CHANGE(?:\\s+COLUMN)?\\s+${SQL_IDENT_CAPTURE}\\s+${SQL_IDENT_CAPTURE}\\s+(.+)$`, 'i'));
+          if (!chM || !parseColumnSpec(chM[3]).colType) {
+            return {
+              valid: false,
+              error: 'Error de sintaxis MariaDB: CHANGE COLUMN requiere nombre_antiguo, nombre_nuevo y tipo de dato (ej. CHANGE COLUMN viejo nuevo VARCHAR(100)).'
+            };
+          }
+          const newColName = chM[2].replace(/[`"']/g, '');
+          const typeCheck = validateColumnDataType(newColName, chM[3]);
+          if (!typeCheck.valid) return typeCheck;
         }
       }
+    }
 
-      // 2. ALTER [COLUMN] en MariaDB SOLO permite SET DEFAULT o DROP DEFAULT (no cambiar tipo ni NOT NULL)
-      if (/^ALTER(?:\s+COLUMN)?\b/i.test(a)) {
-        const okMariaAlterCol = new RegExp(`^ALTER(?:\\s+COLUMN)?\\s+${SQL_IDENT}\\s+(SET\\s+DEFAULT\\s+.+|DROP\\s+DEFAULT)$`, 'i').test(a);
-        if (!okMariaAlterCol) {
-          return {
-            valid: false,
-            error: 'Error de sintaxis MariaDB: ALTER COLUMN en MariaDB solo permite SET DEFAULT <valor> o DROP DEFAULT. Para cambiar el tipo de dato o NOT NULL usa MODIFY COLUMN (ej. MODIFY COLUMN col VARCHAR(100) NOT NULL).'
-          };
-        }
-      }
-
-      // 3. MODIFY [COLUMN] en MariaDB exige tipo de dato (no acepta SET DEFAULT ni omitir tipo)
-      if (/^MODIFY(?:\s+COLUMN)?\b/i.test(a)) {
-        if (/^MODIFY(?:\s+COLUMN)?\s+[^\s]+\s+(SET\s+DEFAULT|DROP\s+DEFAULT)\b/i.test(a)) {
-          return {
-            valid: false,
-            error: 'Error de sintaxis MariaDB: MODIFY COLUMN no usa SET DEFAULT; escribe el tipo de dato seguido de DEFAULT (ej. MODIFY COLUMN nivel INT DEFAULT 5).'
-          };
-        }
-        const modM = a.match(new RegExp(`^MODIFY(?:\\s+COLUMN)?\\s+${SQL_IDENT_CAPTURE}\\s+(.+)$`, 'i'));
-        if (!modM) {
-          return {
-            valid: false,
-            error: 'Error de sintaxis MariaDB: MODIFY COLUMN requiere nombre de columna y tipo de dato (ej. MODIFY COLUMN col VARCHAR(100)).'
-          };
-        }
-        const spec = parseColumnSpec(modM[2]);
-        if (!spec.colType) {
-          return {
-            valid: false,
-            error: 'Error de sintaxis MariaDB: MODIFY COLUMN requiere especificar el tipo de dato de la columna (ej. INT, VARCHAR(100), DECIMAL(10,2)).'
-          };
-        }
-      }
-
-      // 4. CHANGE [COLUMN] exige nombre antiguo, nombre nuevo y tipo de dato
-      if (/^CHANGE(?:\s+COLUMN)?\b/i.test(a)) {
-        const chM = a.match(new RegExp(`^CHANGE(?:\\s+COLUMN)?\\s+${SQL_IDENT_CAPTURE}\\s+${SQL_IDENT_CAPTURE}\\s+(.+)$`, 'i'));
-        if (!chM || !parseColumnSpec(chM[3]).colType) {
-          return {
-            valid: false,
-            error: 'Error de sintaxis MariaDB: CHANGE COLUMN requiere nombre_antiguo, nombre_nuevo y tipo de dato (ej. CHANGE COLUMN viejo nuevo VARCHAR(100)).'
-          };
-        }
-      }
+    // Errores tipográficos frecuentes en palabras clave (ej. 'nou null', 'not nul', etc.)
+    if (hasSqlSyntaxTypos(clean)) {
+      return {
+        valid: false,
+        error: 'Error de sintaxis MariaDB: posible errata en una palabra clave (revisa NOT NULL, VARCHAR, INTEGER).'
+      };
     }
   }
 

@@ -1228,14 +1228,15 @@
 
 <!-- Modal Resultados Tanda -->
 <div class="modal fade" id="modal-resultados" tabindex="-1">
-  <div class="modal-dialog modal-lg">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
     <div class="modal-content">
-      <div class="modal-header border-bottom border-primary">
-        <h5 class="modal-title text-primary"><i class="fas fa-chart-bar me-2"></i><span id="resultados-tanda-title">Resultados</span></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      <div class="modal-header border-bottom border-primary flex-wrap gap-2">
+        <h5 class="modal-title text-primary mb-0"><i class="fas fa-chart-bar me-2"></i><span id="resultados-tanda-title">Resultados</span></h5>
+        <div class="d-flex align-items-center gap-2 ms-auto" id="resultados-tanda-actions"></div>
+        <button type="button" class="btn-close ms-2" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
-        <div class="table-responsive" id="resultados-tanda-body">
+        <div id="resultados-tanda-body">
         </div>
       </div>
       <div class="modal-footer">
@@ -1366,7 +1367,7 @@
 <script src="../js/firebase-config.js"></script>
 <script src="../js/ejercicios-data.js?v=15"></script>
 <script>window.FIREBASE_CONFIG = FIREBASE_CONFIG; window.APP_CONFIG = APP_CONFIG;</script>
-<script type="module" src="js/clase.js?v=24"></script>
+<script type="module" src="js/clase.js?v=26"></script>
 <script src="../js/load-footer.js"></script>
   <!-- Modal Generador de Examen Test -->
   <div class="modal fade" id="modalExamenTest" tabindex="-1">
