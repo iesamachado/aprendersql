@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modo En Vivo (Proyector) — ¿Quién es Quién SQL?</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/task-shared.css">
+  <link rel="stylesheet" href="css/whoiswho.css">
+  <link rel="stylesheet" href="css/whoiswho-live.css">
+  <script src="../js/theme-switcher.js"></script>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+</head>
+<body class="task-body">
+
+<!-- Navbar Proyector Docente -->
+<nav class="task-navbar">
+  <div class="brand cursor-pointer" id="btn-host-back">
+    <i class="fas fa-arrow-left me-2 text-secondary"></i>
+    <div class="icon" style="background:linear-gradient(135deg,#ef4444,#f59e0b);"><i class="fas fa-broadcast-tower text-white"></i></div>
+    <div class="d-flex flex-column lh-1">
+      <span class="fw-bold">¿Quién es Quién SQL? <span class="badge bg-danger ms-1" style="font-size:0.65rem;">EN VIVO</span></span>
+      <small class="text-secondary" style="font-size:0.72rem;" id="host-navbar-subtitle">Panel de Proyección Docente</small>
+    </div>
+  </div>
+
+  <div class="d-flex align-items-center gap-2 gap-md-3">
+    <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#modal-scoring-rules" title="Ver cómo se pondera la puntuación">
+      <i class="fas fa-scale-balanced me-1"></i><span class="d-none d-md-inline">Ponderación</span>
+    </button>
+    <button class="btn btn-sm btn-outline-secondary" id="btn-toggle-fullscreen" title="Pantalla completa para proyector">
+      <i class="fas fa-expand me-1"></i><span class="d-none d-sm-inline">Proyector</span>
+    </button>
+    <div class="user-profile dropdown">
+      <div class="d-flex align-items-center gap-2 cursor-pointer" data-bs-toggle="dropdown">
+        <span class="text-sm fw-medium d-none d-lg-block text-secondary" id="user-name">Docente</span>
+        <img src="" alt="avatar" id="user-avatar" style="width:32px;height:32px;border-radius:50%;background:#1e293b">
+      </div>
+      <ul class="dropdown-menu dropdown-menu-end shadow">
+        <li><a class="dropdown-item" href="../admin/dashboard.html"><i class="fas fa-chalkboard-teacher me-2"></i>Panel Docente</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="#" id="btn-logout"><i class="fas fa-sign-out-alt me-2"></i>Cerrar sesión</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="wiw-container">
+
+  <!-- Pantalla de carga -->
+  <div id="host-loading" class="text-center py-5">
+    <div class="spinner"></div>
+    <p class="text-secondary mt-3 mb-0">Preparando sala En Vivo y motor de personajes...</p>
+  </div>
+
+  <!-- FASE 0: Lanzador y Salas Recientes -->
+  <section id="host-setup-view" class="d-none">
+    <div class="row g-4 align-items-stretch">
+      <div class="col-lg-7">
+        <div class="wiw-panel h-100">
+          <div class="wiw-panel-header">
+            <span class="fw-bold"><i class="fas fa-rocket text-danger me-2"></i>Nueva Partida En Vivo</span>
+            <span class="badge bg-info text-dark" id="host-setup-class-badge">Nivel 1 · WHERE</span>
+          </div>
+          <div class="wiw-panel-body p-4">
+            <h3 class="fw-bold mb-2">Compite con toda tu clase en tiempo real</h3>
+            <p class="text-secondary mb-4">
+              Genera un <strong>PIN proyectable</strong> para que tus alumnos se unan desde sus ordenadores.
+              Cuando pulses <strong>Iniciar</strong>, todos buscarán al <strong>mismo personaje secreto</strong> en <code>Personajes</code> y verás su avance en directo hasta el podio final.
+            </p>
+
+            <div class="form-check form-switch mb-4">
+              <input class="form-check-input" type="checkbox" id="opt-allow-late-join" checked>
+              <label class="form-check-label small" for="opt-allow-late-join">
+                Permitir que alumnos rezagados entren con el PIN aunque la partida ya haya empezado
+              </label>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-danger btn-lg fw-bold px-4 rounded-pill shadow" id="btn-create-live-room">
+                <i class="fas fa-broadcast-tower me-2"></i>Crear Sala y Generar PIN
+              </button>
+              <a href="whoiswho.html" id="btn-go-individual-preview" class="btn btn-outline-info btn-lg rounded-pill">
+                <i class="fas fa-user-secret me-2"></i>Modo Individual
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="wiw-panel h-100">
+          <div class="wiw-panel-header">
+            <span class="fw-bold"><i class="fas fa-scale-balanced text-warning me-2"></i>Ponderación y Premios</span>
+          </div>
+          <div class="wiw-panel-body small">
+            <ul class="list-unstyled mb-3 d-flex flex-column gap-2">
+              <li><i class="fas fa-check-circle text-success me-2"></i><strong>Resolver al personaje:</strong> <code>+1000 pts</code> base.</li>
+              <li><i class="fas fa-bullseye text-info me-2"></i><strong>Pocas consultas (eficiencia):</strong> hasta <code>+500 pts</code> (&le;5 consultas válidas, <code>-45 pts</code> por consulta extra).</li>
+              <li><i class="fas fa-shield-alt text-warning me-2"></i><strong>Sin errores rojos:</strong> <code>+150 pts</code> extra. Cada consulta roja penaliza <code>-120 pts</code>.</li>
+              <li><i class="fas fa-stopwatch text-primary me-2"></i><strong>Velocidad:</strong> hasta <code>+150 pts</code> (premia agilidad y desempata, pero <em>nunca</em> compensa errores rojos ni exceso de consultas).</li>
+            </ul>
+            <hr class="border-secondary opacity-25">
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge bg-warning text-dark">🥇 1º: +80 XP</span>
+              <span class="badge bg-secondary">🥈 2º: +55 XP</span>
+              <span class="badge" style="background:#b45309;">🥉 3º: +35 XP</span>
+              <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25">4º+ (Resuelto): +20 XP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Salas recientes del docente -->
+    <div class="wiw-panel mt-4">
+      <div class="wiw-panel-header">
+        <span class="fw-bold"><i class="fas fa-clock-rotate-left text-info me-2"></i>Tus Partidas En Vivo Recientes</span>
+        <button class="btn btn-sm btn-outline-secondary" id="btn-refresh-rooms">
+          <i class="fas fa-sync-alt me-1"></i>Actualizar
+        </button>
+      </div>
+      <div class="wiw-panel-body" id="host-recent-rooms-body">
+        <div class="text-center text-secondary py-3 small"><i class="fas fa-spinner fa-spin me-2"></i>Cargando salas...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FASE 1: LOBBY (Sala de espera con PIN gigante) -->
+  <section id="host-lobby-view" class="d-none">
+    <div class="wiw-host-pin-hero mb-4">
+      <div class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50 px-3 py-2 mb-2 fs-6">
+        <span class="wiw-live-dot"></span>SALA ABIERTA · ESPERANDO ALUMNOS
+      </div>
+      <div class="text-secondary small text-uppercase fw-bold mt-1">Introduce este PIN en ¿Quién es Quién SQL? → Modo En Vivo</div>
+      <div class="wiw-host-pin-code my-2" id="lobby-pin-display">000 000</div>
+      <div class="wiw-host-join-url mb-3" id="lobby-class-label">Nivel 1 · Tabla Personajes (24 sospechosos)</div>
+
+      <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+        <button class="btn btn-outline-info btn-sm rounded-pill px-3" id="btn-copy-pin">
+          <i class="fas fa-copy me-1"></i>Copiar PIN
+        </button>
+        <button class="btn btn-outline-primary btn-sm rounded-pill px-3" id="btn-copy-link">
+          <i class="fas fa-link me-1"></i>Copiar enlace directo
+        </button>
+        <button class="btn btn-outline-danger btn-sm rounded-pill px-3" id="btn-cancel-lobby">
+          <i class="fas fa-trash me-1"></i>Cancelar sala
+        </button>
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-center align-items-center gap-3">
+        <span class="wiw-kpi-pill remaining fs-5 px-4 py-2">
+          <i class="fas fa-users"></i>
+          <strong id="lobby-players-count">0</strong> alumnos conectados
+        </span>
+        <button class="btn btn-success btn-lg fw-bold px-5 py-2 rounded-pill shadow" id="btn-start-live-game" disabled>
+          <i class="fas fa-play me-2"></i>¡Iniciar Partida!
+        </button>
+      </div>
+    </div>
+
+    <div class="wiw-panel">
+      <div class="wiw-panel-header">
+        <span class="fw-bold"><i class="fas fa-user-check text-success me-2"></i>Alumnos en la sala</span>
+        <small class="text-secondary">Se actualizarán automáticamente al introducir el PIN</small>
+      </div>
+      <div class="wiw-panel-body">
+        <div id="lobby-players-grid" class="wiw-lobby-players-grid">
+          <div class="text-center text-secondary py-4 w-100" style="grid-column: 1 / -1;">
+            <i class="fas fa-hourglass-half fa-2x mb-2 opacity-50 d-block"></i>
+            Esperando al primer alumno...
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FASE 2: CARRERA EN DIRECTO -->
+  <section id="host-playing-view" class="d-none">
+    <!-- Banner auto-cierre cuando todos acaban -->
+    <div id="host-all-finished-alert" class="alert alert-success d-none align-items-center justify-content-between flex-wrap gap-2 mb-3">
+      <div>
+        <i class="fas fa-flag-checkered me-2"></i>
+        <strong>¡Todos los alumnos han descubierto al personaje!</strong> Mostrando podio en <strong id="all-finished-countdown">5</strong>s...
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-sm btn-success fw-bold" id="btn-finish-now-banner">Mostrar Podio ya</button>
+        <button class="btn btn-sm btn-outline-secondary" id="btn-cancel-autofinish">Esperar</button>
+      </div>
+    </div>
+
+    <!-- Barra de control proyectada -->
+    <section class="wiw-stats-bar">
+      <div class="wiw-kpi-group">
+        <span class="wiw-kpi-pill" style="border-color:rgba(239,68,68,0.5);">
+          <span class="wiw-live-dot"></span>
+          PIN: <strong class="font-monospace fs-6" id="playing-pin-display">000 000</strong>
+        </span>
+        <span class="wiw-kpi-pill remaining">
+          <i class="fas fa-stopwatch"></i>
+          Tiempo: <strong class="font-monospace" id="playing-timer">00:00</strong>
+        </span>
+        <span class="wiw-kpi-pill">
+          <i class="fas fa-flag-checkered text-success"></i>
+          Resueltos: <strong id="playing-solved-count">0</strong> / <strong id="playing-total-count">0</strong>
+        </span>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <button class="btn btn-sm btn-outline-warning" id="btn-peek-secret" title="Solo visible si haces clic (cuidado si estás proyectando)">
+          <i class="fas fa-eye me-1"></i>Ver secreto
+        </button>
+        <button class="btn btn-danger fw-bold px-4 rounded-pill shadow-sm" id="btn-finish-live-game">
+          <i class="fas fa-trophy me-2"></i>Finalizar y Mostrar Podio
+        </button>
+      </div>
+    </section>
+
+    <!-- Lista en tiempo real -->
+    <div class="wiw-panel">
+      <div class="wiw-panel-header">
+        <span class="fw-bold"><i class="fas fa-ranking-star text-info me-2"></i>Progreso de la Clase en Tiempo Real</span>
+        <div class="small text-secondary">
+          <span class="text-success me-2">🟢 Acierto</span>
+          <span class="text-warning me-2">🟡 Descartado (SQL válido)</span>
+          <span class="text-danger fw-bold">🔴 Error SQL (-120 pts)</span>
+        </div>
+      </div>
+      <div class="wiw-panel-body">
+        <div id="host-race-list" class="wiw-race-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FASE 3: PODIO FINAL -->
+  <section id="host-podium-view" class="d-none">
+    <div class="text-center mb-3">
+      <span class="badge bg-warning text-dark px-3 py-2 fs-6 mb-2">
+        <i class="fas fa-trophy me-1"></i>PARTIDA FINALIZADA · PODIO OFICIAL
+      </span>
+      <h2 class="fw-bold mb-1" id="podium-title">¡Resultados de la Partida En Vivo!</h2>
+      <div class="text-secondary small" id="podium-subtitle">PIN 000 000</div>
+    </div>
+
+    <!-- Revelación del personaje secreto -->
+    <div class="wiw-secret-reveal-box mb-4" id="podium-secret-box"></div>
+
+    <!-- Podio + Tabla completa -->
+    <div id="host-podium-container"></div>
+
+    <!-- Acciones finales -->
+    <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+      <button class="btn btn-danger btn-lg fw-bold px-4 rounded-pill shadow" id="btn-play-new-live">
+        <i class="fas fa-redo me-2"></i>Nueva Partida En Vivo (Nuevo PIN)
+      </button>
+      <button class="btn btn-outline-info btn-lg rounded-pill px-4" id="btn-back-to-launcher">
+        <i class="fas fa-list me-2"></i>Ver Salas Recientes
+      </button>
+      <button class="btn btn-outline-secondary btn-lg rounded-pill px-4" id="btn-podium-back-class">
+        <i class="fas fa-arrow-left me-2"></i>Volver a la Clase
+      </button>
+    </div>
+  </section>
+
+</main>
+
+<!-- Modal: Reglas de Ponderación -->
+<div class="modal fade" id="modal-scoring-rules" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-info">
+      <div class="modal-header border-bottom border-secondary">
+        <h5 class="modal-title text-info"><i class="fas fa-scale-balanced me-2"></i>Sistema de Puntuación Ponderada (En Vivo)</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body small">
+        <p class="text-secondary">
+          El algoritmo está diseñado para premiar la <strong>calidad SQL</strong> y la <strong>estrategia con pocas consultas</strong> por encima de teclear rápido con errores:
+        </p>
+        <div class="table-responsive mb-3">
+          <table class="table table-sm table-bordered align-middle">
+            <thead>
+              <tr><th>Factor</th><th>Puntos</th><th>Objetivo pedagógico</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>1. Resolver el personaje</strong></td><td class="text-success fw-bold">+1.000 pts</td><td>Quien aísla al personaje secreto siempre queda por delante de quien no lo logra.</td></tr>
+              <tr><td><strong>2. Eficiencia (pocas consultas)</strong></td><td class="text-info fw-bold">hasta +500 pts</td><td>Máximo con &le;5 consultas válidas (búsqueda binaria). Cada consulta válida extra resta <strong>-45 pts</strong>.</td></tr>
+              <tr><td><strong>3. Limpieza SQL (sin rojas)</strong></td><td class="text-warning fw-bold">+150 pts</td><td>Bono por terminar con <strong>0 errores de sintaxis</strong>.</td></tr>
+              <tr><td><strong>4. Penalización Roja</strong></td><td class="text-danger fw-bold">-120 pts / roja</td><td>Cada consulta con error SQL o cláusula prohibida resta 120 pts (más perder el bono de +150 = <strong>270 pts de impacto</strong>).</td></tr>
+              <tr><td><strong>5. Velocidad</strong></td><td class="text-primary fw-bold">hasta +150 pts</td><td>Decae suavemente en 6 minutos. Desempata y premia agilidad, pero nunca supera a un alumno preciso y eficiente.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="alert alert-warning py-2 px-3 mb-0">
+          <strong>Recompensas del Podio:</strong> 🥇 <strong>1º (+80 XP + Medalla Oro)</strong> · 🥈 <strong>2º (+55 XP + Medalla Plata)</strong> · 🥉 <strong>3º (+35 XP + Medalla Bronce)</strong> · 4º+ resuelto (+20 XP) · Participación (+5 XP). Acumular 3, 5 o 10 podios (o 3 Oros) desbloquea medallas exclusivas en el medallero.
+        </div>
+      </div>
+      <div class="modal-footer border-top border-secondary">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Entendido</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Espiar personaje secreto (solo docente) -->
+<div class="modal fade" id="modal-peek-secret" tabindex="-1">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <div class="modal-content border-warning">
+      <div class="modal-header border-bottom border-secondary">
+        <h6 class="modal-title text-warning"><i class="fas fa-user-secret me-2"></i>Personaje Secreto</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center" id="peek-secret-body"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/ejercicios-data.js?v=9"></script>
+<script>window.FIREBASE_CONFIG = FIREBASE_CONFIG; window.APP_CONFIG = APP_CONFIG;</script>
+<script type="module" src="js/whoiswho-live-host.js?v=1"></script>
+<script src="../js/load-footer.js"></script>
+</body>
+</html>

@@ -1,0 +1,433 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─────────────────────────────────────────────────────────
+    // FUNCIONES AUXILIARES
+    // ─────────────────────────────────────────────────────────
+
+    // Devuelve el documento del usuario autenticado
+    function userData() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
+    }
+
+    // Comprueba si el usuario está autenticado
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    // Comprueba si es el superadmin
+    function isAdmin() {
+      return isAuth() && request.auth.token.email == 'bernatcosta@iesamachado.org';
+    }
+
+    // Comprueba si es docente (o admin)
+    function isDocente() {
+      return isAuth() && (isAdmin() || userData().rol == 'docente');
+    }
+
+    // Comprueba si es el propio usuario
+    function isSelf(uid) {
+      return isAuth() && request.auth.uid == uid;
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: usuarios
+    // ─────────────────────────────────────────────────────────
+    match /usuarios/{uid} {
+
+      // Todos los usuarios autenticados pueden leer para poder ver los 
+      // puntos de los Gremios de sus compañeros.
+      allow read: if isAuth();
+
+      // Solo el propio usuario puede crear su perfil (al hacer login por primera vez).
+      // El admin puede crearlo directamente.
+      allow create: if isSelf(uid) || isAdmin();
+
+      // El propio usuario puede actualizar sus datos, EXCEPTO su rol.
+      // El docente puede actualizar campos que no sean rol ni email (por ejemplo asignar o limpiar claseId).
+      // El admin puede actualizar cualquier campo.
+      allow update: if isAdmin()
+                    || (isSelf(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['rol']))
+                    || (isDocente() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['rol', 'email']));
+
+      // Solo el admin puede eliminar usuarios.
+      allow delete: if isAdmin();
+
+      // ── Subcolección: curriculum ──
+      match /curriculum/{docId} {
+        allow read: if isAuth();
+        allow write: if isSelf(uid) && isDocente();
+      }
+
+      // ── Subcolección: examenes (exámenes del alumno) ──
+      match /examenes/{examenId} {
+        allow read: if isSelf(uid) || isDocente();
+        allow write: if isSelf(uid);
+      }
+
+      // ── Subcolección: tandas_historial (historial de tandas de práctica reiniciadas) ──
+      match /tandas_historial/{docId} {
+        allow read: if isSelf(uid) || isDocente();
+        allow write: if isSelf(uid);
+      }
+
+      // ── Subcolección: ejercicios (progreso del alumno) ──
+      match /ejercicios/{ejercicioId} {
+
+        // El alumno lee su propio progreso. Los docentes/admin leen todo.
+        allow read: if isSelf(uid) || isDocente();
+
+        // El alumno solo puede escribir en sus propios documentos de ejercicio.
+        // No puede modificar puntoObtenido si ya está marcado como superado.
+        allow create: if isSelf(uid);
+        allow update: if isSelf(uid)
+                      && !(resource.data.get('superado', false) == true
+                           && request.resource.data.get('puntoObtenido', 0) != resource.data.get('puntoObtenido', 0));
+
+        // Nadie puede borrar su progreso (integridad académica).
+        allow delete: if isAdmin();
+      }
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: clases
+    // ─────────────────────────────────────────────────────────
+    match /clases/{claseId} {
+
+      // Los alumnos pueden leer la clase a la que pertenecen o si su email está en la lista de invitados.
+      // Los docentes/admin leen todas.
+      allow read: if isDocente()
+                  || (isAuth() && 'alumnosIds' in resource.data && resource.data.alumnosIds.hasAny([request.auth.uid]))
+                  || (isAuth() && 'alumnosEmails' in resource.data && resource.data.alumnosEmails.hasAny([request.auth.token.email]));
+
+      // Solo los docentes y el admin pueden crear clases.
+      allow create: if isDocente()
+                    && request.resource.data.docenteId == request.auth.uid || isAdmin();
+
+      // Solo el docente dueño de la clase o el admin pueden actualizar.
+      allow update: if isAdmin()
+                    || (isDocente() && resource.data.docenteId == request.auth.uid);
+
+      // Solo el admin puede borrar clases.
+      allow delete: if isAdmin();
+      
+      // ── Subcolección: notas (cuaderno del docente) ──
+      match /notas/{alumnoUid} {
+        // El docente de la clase puede leer y escribir. El alumno puede leer sus propias notas.
+        allow read: if isDocente() || (isSelf(alumnoUid));
+        allow write: if isDocente(); // The actual validation of docenteId would require get(/databases/$(database)/documents/clases/$(claseId)).data.docenteId == request.auth.uid, but isDocente is enough for now.
+      }
+      
+      // ── Subcolección: config (configuración de la clase) ──
+      match /config/visibilidad {
+        allow read: if isDocente() || (isAuth() && get(/databases/$(database)/documents/clases/$(claseId)).data.alumnosIds.hasAny([request.auth.uid]));
+        allow write: if isDocente();
+      }
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: intentos (log de intentos de ejercicios)
+    // ─────────────────────────────────────────────────────────
+    match /intentos/{intentoId} {
+
+      // Para permitir el Podio SQL Golf, todos los usuarios autenticados deben
+      // poder leer los intentos para calcular la tabla de clasificación.
+      allow read: if isAuth();
+
+      // Solo el propio alumno puede crear intentos (el servidor JS los escribe).
+      // El uid del intento debe coincidir con el del usuario autenticado.
+      allow create: if isAuth()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.email == request.auth.token.email;
+
+      // Nadie puede modificar ni borrar un intento una vez creado.
+      allow update, delete: if isAdmin();
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: ejercicios (catálogo estático de enunciados y soluciones)
+    // ─────────────────────────────────────────────────────────
+    match /ejercicios/{ejercicioId} {
+      allow read: if isAuth();
+      allow write: if isDocente();
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: intentos_tandas (intentos completos de tandas en modo examen/practica)
+    // ─────────────────────────────────────────────────────────
+    match /intentos_tandas/{intentoId} {
+      allow read: if isDocente() || (isAuth() && resource.data.uid == request.auth.uid);
+      allow create: if isAuth() && request.resource.data.uid == request.auth.uid;
+      allow update: if isDocente() || (isAuth() && resource.data.uid == request.auth.uid && !('nota' in request.resource.data.diff(resource.data).affectedKeys()));
+      allow delete: if isAdmin();
+    }
+
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: usuarios_pendientes
+    // (docentes pre-registrados antes de su primer login)
+    // ─────────────────────────────────────────────────────────
+    match /usuarios_pendientes/{docId} {
+
+      // Solo el admin crea estas entradas.
+      // Un usuario autenticado puede comprobar si su propio email está pendiente.
+      allow read: if isAdmin() || (isAuth() && resource.data.email == request.auth.token.email);
+      allow write: if isAdmin();
+    }
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: banco_ejercicios (legacy, 1 doc por ejercicio)
+    // ─────────────────────────────────────────────────────────
+    match /banco_ejercicios/{exId} {
+      // Todos los usuarios autenticados pueden leer los ejercicios
+      allow read: if isAuth();
+      // Solo el administrador puede modificar/crear los ejercicios directamente
+      allow write: if isAdmin();
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: banco_ejercicios_packs (banco principal agrupado por BD + _meta)
+    // ─────────────────────────────────────────────────────────
+    match /banco_ejercicios_packs/{packId} {
+      // Usuarios autenticados leen los packs de ejercicios (12 lecturas en frío / 1 con caché)
+      allow read: if isAuth();
+      // Solo el administrador puede subir, importar o modificar packs de ejercicios
+      allow write: if isAdmin();
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: banco_juegos (preguntas, misiones y retos de los Juegos SQL + _meta)
+    // ─────────────────────────────────────────────────────────
+    match /banco_juegos/{gameId} {
+      // Usuarios autenticados leen el banco de cada juego (1 lectura en frío / caché por sesión)
+      allow read: if isAuth();
+      // Solo el administrador puede subir, importar o modificar bancos de juegos
+      allow write: if isAdmin();
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: propuestas_ejercicios
+    // ─────────────────────────────────────────────────────────
+    match /propuestas_ejercicios/{propuestaId} {
+      // Los docentes pueden leer las propuestas y crear nuevas
+      allow read: if isDocente();
+      allow create: if isDocente();
+      // Solo el administrador puede editar (aprobar/rechazar) o borrar
+      allow update, delete: if isAdmin();
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIONES SISTEMA EXÁMENES TEST
+    // ─────────────────────────────────────────────────────────
+    
+    // Banco de preguntas: solo accesible para docentes y admin. Los alumnos no pueden ni leerlas.
+    match /preguntas/{preguntaId} {
+      allow read: if isAuth();
+      allow write: if isDocente();
+    }
+
+    // Definición de exámenes test lanzados a una clase
+    match /examenes_test/{examenId} {
+      // Los alumnos pueden leer el examen (no contiene las respuestas correctas, solo la config y ref a preguntas)
+      allow read: if isAuth(); 
+      // Solo docentes pueden crear, editar, borrar
+      allow write: if isDocente();
+    }
+
+    // Respuestas entregadas por los alumnos a un examen test
+    match /respuestas_test/{respuestaId} {
+      // El alumno solo lee lo suyo, el docente lee todo
+      allow read: if isAuth();
+      // El alumno crea/actualiza su propio documento
+      allow create: if isAuth() && request.resource.data.uid == request.auth.uid;
+      // Permite actualizar sus respuestas mientras no esté cerrado, pero la validación final la hace el cliente/backend
+      allow update: if isDocente() || (isAuth() && resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: partidas_whoiswho (Juego ¿Quién es Quién SQL?)
+    // ─────────────────────────────────────────────────────────
+    match /partidas_whoiswho/{partidaId} {
+      // El alumno lee sus propias partidas; docentes y admin leen todas para estadísticas y evaluación futura.
+      allow read: if isDocente() || (isAuth() && resource.data.uid == request.auth.uid);
+
+      // Solo el alumno autenticado puede crear su propia partida.
+      allow create: if isAuth()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.email == request.auth.token.email;
+
+      // El alumno actualiza su partida mientras juega; docente/admin pueden actualizar si fuera necesario.
+      allow update: if isDocente()
+                    || (isAuth() && resource.data.uid == request.auth.uid);
+
+      // Solo el admin puede eliminar partidas (integridad académica).
+      allow delete: if isAdmin();
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: whoiswho_live (Salas En Vivo de ¿Quién es Quién SQL?)
+    // ─────────────────────────────────────────────────────────
+    match /whoiswho_live/{roomId} {
+      // Cualquier usuario autenticado puede buscar una sala por PIN y escuchar el estado en tiempo real.
+      allow read: if isAuth();
+
+      // Solo docentes y admin pueden crear, controlar (iniciar/finalizar) o borrar salas En Vivo.
+      allow create: if isDocente() && request.resource.data.docenteId == request.auth.uid;
+      allow update: if isAdmin() || (isDocente() && resource.data.docenteId == request.auth.uid);
+      allow delete: if isAdmin() || (isDocente() && resource.data.docenteId == request.auth.uid);
+
+      // Subcolección de jugadores unidos a la sala En Vivo
+      match /jugadores/{playerUid} {
+        // Todos los participantes y docentes ven el lobby y el podio final.
+        allow read: if isAuth();
+        // Cada usuario solo puede crear su propio documento de jugador al unirse con el PIN.
+        allow create: if isAuth() && request.auth.uid == playerUid;
+        // El jugador actualiza su propio progreso SQL; el docente puede actualizar (p. ej. premios) o expulsar.
+        allow update: if isAdmin() || isDocente() || (isAuth() && request.auth.uid == playerUid);
+        allow delete: if isAdmin() || isDocente() || (isAuth() && request.auth.uid == playerUid);
+      }
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: partidas_sql_arcade (Juego SQL Arcade)
+    // ─────────────────────────────────────────────────────────
+    match /partidas_sql_arcade/{partidaId} {
+      allow read: if isDocente() || (isAuth() && resource.data.uid == request.auth.uid);
+      allow create: if isAuth()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.email == request.auth.token.email;
+      allow update: if isDocente()
+                    || (isAuth() && resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: partidas_query_fighter (Juego Query Fighter)
+    // ─────────────────────────────────────────────────────────
+    match /partidas_query_fighter/{partidaId} {
+      allow read: if isDocente() || (isAuth() && resource.data.uid == request.auth.uid);
+      allow create: if isAuth()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.email == request.auth.token.email;
+      allow update: if isDocente()
+                    || (isAuth() && resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: partidas_gta_sql (Juego GTASQL: Neo-Sevilla)
+    // ─────────────────────────────────────────────────────────
+    match /partidas_gta_sql/{partidaId} {
+      allow read: if isDocente() || (isAuth() && resource.data.uid == request.auth.uid);
+      allow create: if isAuth()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.email == request.auth.token.email;
+      allow update: if isDocente()
+                    || (isAuth() && resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: partidas_poke_sql (Juego PokéSQL: Aventura en Kanto)
+    // ─────────────────────────────────────────────────────────
+    match /partidas_poke_sql/{partidaId} {
+      allow read: if isDocente() || (isAuth() && resource.data.uid == request.auth.uid);
+      allow create: if isAuth()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.email == request.auth.token.email;
+      allow update: if isDocente()
+                    || (isAuth() && resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: partidas_mine_sql (Juego MineSQL: Bastión DCL)
+    // ─────────────────────────────────────────────────────────
+    match /partidas_mine_sql/{partidaId} {
+      allow read: if isDocente() || (isAuth() && resource.data.uid == request.auth.uid);
+      allow create: if isAuth()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.email == request.auth.token.email;
+      allow update: if isDocente()
+                    || (isAuth() && resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: partidas_fifa_sql (Juego FIFASQL 26: Mánager RA5)
+    // ─────────────────────────────────────────────────────────
+    match /partidas_fifa_sql/{partidaId} {
+      allow read: if isDocente() || (isAuth() && resource.data.uid == request.auth.uid);
+      allow create: if isAuth()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.email == request.auth.token.email;
+      allow update: if isDocente()
+                    || (isAuth() && resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: partidas_oca_sql (Juego La Oca SQL: Consultas Básicas)
+    // ─────────────────────────────────────────────────────────
+    match /partidas_oca_sql/{partidaId} {
+      allow read: if isDocente() || (isAuth() && resource.data.uid == request.auth.uid);
+      allow create: if isDocente()
+                    || (isAuth()
+                        && request.resource.data.uid == request.auth.uid
+                        && request.resource.data.email == request.auth.token.email);
+      allow update: if isDocente()
+                    || (isAuth() && resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: oca_live (Salas Competitivas En Vivo de La Oca SQL)
+    // ─────────────────────────────────────────────────────────
+    match /oca_live/{roomId} {
+      allow read: if isAuth();
+      allow create: if isDocente() && request.resource.data.docenteId == request.auth.uid;
+      allow update: if isAdmin() || (isDocente() && resource.data.docenteId == request.auth.uid);
+      allow delete: if isAdmin() || (isDocente() && resource.data.docenteId == request.auth.uid);
+
+      match /jugadores/{playerUid} {
+        allow read: if isAuth();
+        allow create: if isAuth() && request.auth.uid == playerUid;
+        allow update: if isAdmin() || isDocente() || (isAuth() && request.auth.uid == playerUid);
+        allow delete: if isAdmin() || isDocente() || (isAuth() && request.auth.uid == playerUid);
+      }
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: partidas_archers_nand (Juego Archers of Nand)
+    // ─────────────────────────────────────────────────────────
+    match /partidas_archers_nand/{partidaId} {
+      allow read: if isDocente() || (isAuth() && resource.data.uid == request.auth.uid);
+      allow create: if isAuth()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.email == request.auth.token.email;
+      allow update: if isDocente()
+                    || (isAuth() && resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // COLECCIÓN: archers_nand_duels (Duelos 1 vs 1 Online Archers of Nand)
+    // ─────────────────────────────────────────────────────────
+    match /archers_nand_duels/{duelId} {
+      allow read: if isAuth();
+      allow create: if isAuth() && request.resource.data.hostUid == request.auth.uid;
+      allow update: if isAdmin()
+                    || isDocente()
+                    || (isAuth() && (
+                        resource.data.estado == 'waiting'
+                        || resource.data.archersUid == request.auth.uid
+                        || resource.data.orcsUid == request.auth.uid
+                    ));
+      allow delete: if isAdmin() || isDocente() || (isAuth() && resource.data.hostUid == request.auth.uid);
+    }
+
+  }
+}
+

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Temario de Clase — AprenderSQL</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/task-shared.css">
+<script src="../js/theme-switcher.js"></script>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+</head>
+<body class="task-body">
+
+<nav class="task-navbar">
+  <div class="brand cursor-pointer" id="btn-tandas-volver">
+    <i class="fas fa-arrow-left me-2 text-secondary hover-white"></i>
+    <div class="icon"><i class="fas fa-database"></i></div>
+    <span class="fw-bold d-none d-sm-inline">AprenderSQL</span>
+  </div>
+  <div class="d-flex align-items-center gap-2 gap-md-3">
+    <a href="#" class="btn btn-sm btn-outline-warning d-none" id="btn-nav-juegos" title="Juegos SQL habilitados en tu clase">
+      <i class="fas fa-gamepad me-1"></i>Juegos <span class="badge bg-warning text-dark ms-1" id="nav-juegos-count">0</span>
+    </a>
+    <button class="btn btn-sm btn-outline-info" onclick="window._showMyGrades()" id="btn-my-grades"><i class="fas fa-graduation-cap me-1"></i>Mis Notas</button>
+    <div class="points-badge">
+      <i class="fas fa-star text-warning"></i> <span id="user-points">0</span> pts
+    </div>
+    <div class="user-profile dropdown">
+      <div class="d-flex align-items-center gap-2 cursor-pointer" data-bs-toggle="dropdown">
+        <span class="text-sm fw-medium d-none d-sm-block text-secondary" id="user-name">Usuario</span>
+        <img src="" alt="avatar" id="user-avatar" style="width:32px;height:32px;border-radius:50%;background:#1e293b">
+      </div>
+      <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark shadow">
+        <li><a class="dropdown-item" href="medallero.html"><i class="fas fa-medal me-2"></i>Logros</a></li>
+        <li><a class="dropdown-item" href="clases.html"><i class="fas fa-chalkboard-teacher me-2"></i>Mis Clases</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="#" id="btn-logout"><i class="fas fa-sign-out-alt me-2"></i>Cerrar sesión</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-end mb-4">
+    <div>
+      <div class="text-secondary small mb-1">Temario de la clase</div>
+      <h4 class="text-white fw-bold mb-0" id="tanda-clase-nombre">Cargando...</h4>
+    </div>
+  </div>
+
+  <!-- Exámenes Test Activos -->
+  
+
+  <div class="row g-4" id="tandas-container">
+    <div class="col-12 text-center py-5">
+      <i class="fas fa-spinner fa-spin fa-2x text-primary"></i>
+    </div>
+  </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/ejercicios-data.js?v=15"></script>
+<script src="../admin/js/boja-data.js"></script>
+<script>window.FIREBASE_CONFIG = FIREBASE_CONFIG; window.APP_CONFIG = APP_CONFIG;</script>
+<script type="module" src="js/tandas.js?v=22"></script>
+<script src="../js/load-footer.js"></script>
+<!-- Modal Mis Notas -->
+<div class="modal fade" id="modal-my-grades" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content" style="background:#1e293b; border-color:#334155;">
+      <div class="modal-header border-bottom border-secondary">
+        <h5 class="modal-title text-info"><i class="fas fa-graduation-cap me-2"></i>Mis Notas</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0">
+        <div class="list-group list-group-flush" id="my-grades-list">
+          <div class="p-4 text-center text-muted"><i class="fas fa-spinner fa-spin"></i> Cargando tus notas...</div>
+        </div>
+      </div>
+      <div class="modal-footer border-top border-secondary">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Rúbrica Alumno -->
+<div class="modal fade" id="modal-student-rubrica" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content" style="background:#0f172a; border-color:#334155;">
+      <div class="modal-header border-bottom border-secondary">
+        <div>
+          <h5 class="modal-title text-info mb-1"><i class="fas fa-clipboard-check me-2"></i>Rúbrica de Evaluación</h5>
+          <div class="text-secondary small" id="student-rubrica-tarea-nombre">Tarea</div>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-3" id="student-rubrica-body">
+        <div class="p-4 text-center text-muted"><i class="fas fa-spinner fa-spin"></i> Cargando rúbrica...</div>
+      </div>
+      <div class="modal-footer border-top border-secondary d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+          <span class="text-secondary small">Calificación obtenida:</span>
+          <span class="badge fs-5 bg-primary px-3 py-2" id="student-rubrica-total-badge">-- / 10 pts</span>
+        </div>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

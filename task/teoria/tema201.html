@@ -1,0 +1,358 @@
+<div class="tema-content p-4">
+  <div class="text-center mb-5">
+    <h1 class="display-5 text-primary"><i class="fas fa-database me-3"></i>Tema 1: Instalación de SGBD</h1>
+    <p class="lead">Módulo: Administración de Bases de Datos (2º ASIR) | <span class="badge bg-danger">RA1</span></p>
+    <p class="text-secondary">Tipos de SGBD · Arquitectura ANSI/SPARC · Docker, MariaDB, Oracle y SQL Server</p>
+  </div>
+
+
+  <!-- Índice -->
+  <div class="card border-info mb-5">
+    <div class="card-header bg-info bg-opacity-10 text-info fw-bold">
+      <i class="fas fa-list me-2"></i>Índice del Tema
+    </div>
+    <div class="card-body">
+      <ul class="list-unstyled mb-0" style="line-height: 2.2;">
+        <li><a href="#tipos-sgbd" class="text-decoration-none text-body"><i class="fas fa-angle-right text-info me-2"></i>1. Tipos de SGBD (Sistemas Gestores de Bases de Datos)</a></li>
+        <li><a href="#arquitectura-ansi" class="text-decoration-none text-body"><i class="fas fa-angle-right text-info me-2"></i>2. Arquitectura ANSI/SPARC</a></li>
+        <li><a href="#diccionario-datos" class="text-decoration-none text-body"><i class="fas fa-angle-right text-info me-2"></i>3. El Diccionario de Datos (information_schema)</a></li>
+        <li><a href="#instalacion-docker" class="text-decoration-none text-body"><i class="fas fa-angle-right text-info me-2"></i>4. Instalación usando Docker</a></li>
+        <li><a href="#instalacion-oracle" class="text-decoration-none text-body"><i class="fas fa-angle-right text-info me-2"></i>5. Oracle en Oracle Cloud / Linux</a></li>
+        <li><a href="#instalacion-sqlserver" class="text-decoration-none text-body"><i class="fas fa-angle-right text-info me-2"></i>6. SQL Server en VirtualBox con Windows</a></li>
+        <li><a href="#config-post-instalacion" class="text-decoration-none text-body"><i class="fas fa-angle-right text-info me-2"></i>7. Configuración Post-Instalación, Parámetros del Motor y CHANGELOG</a></li>
+      </ul>
+    </div>
+  </div>
+  
+
+<section id="tipos-sgbd" class="mb-5">
+        <h2><i class="fas fa-server section-icon"></i>1. Tipos de SGBD (Sistemas Gestores de Bases de Datos)</h2>
+        <p>Los SGBD se pueden clasificar principalmente en dos grandes categorías, dependiendo de su modelo de datos y características relacionales:</p>
+        <div class="accordion" id="accordionSGBD">
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="headingRelacional">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-toggle="collapse" data-bs-target="#collapseRelacional" aria-expanded="false" aria-controls="collapseRelacional">
+                        SGBD Relacionales (SQL)
+                    </button>
+                </h2>
+                <div id="collapseRelacional" class="accordion-collapse collapse" aria-labelledby="headingRelacional" data-bs-parent="#accordionSGBD">
+                    <div class="accordion-body border-top">
+                        Utilizan el modelo relacional donde los datos se almacenan en tablas (filas y columnas) vinculadas mediante claves. Ejemplos: MySQL, MariaDB, PostgreSQL, Oracle, SQL Server.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="headingNoRelacional">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseNoRelacional" aria-expanded="false" aria-controls="collapseNoRelacional">
+                        SGBD No Relacionales (NoSQL)
+                    </button>
+                </h2>
+                <div id="collapseNoRelacional" class="accordion-collapse collapse" aria-labelledby="headingNoRelacional" data-bs-parent="#accordionSGBD">
+                    <div class="accordion-body border-top">
+                        No utilizan el modelo tabular clásico, diseñados para grandes volúmenes de datos distribuidos. Tipos: Documentales (MongoDB), Clave-Valor (Redis), Grafos (Neo4j), Columnas (Cassandra).
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="arquitectura-ansi" class="mb-5">
+        <h2><i class="fas fa-layer-group section-icon"></i>2. Arquitectura ANSI/SPARC</h2>
+        <p>La arquitectura ANSI/SPARC de tres niveles es un estándar para el diseño de SGBD, que separa la visión del usuario de la estructura física de la base de datos:</p>
+        <ul class="list-group list-group-flush mb-3">
+            <li class="list-group-item"><i class="fas fa-eye text-primary"></i> <strong>Nivel Externo (Vistas):</strong> Es la forma en que los usuarios o aplicaciones ven los datos. Permite múltiples vistas personalizadas.</li>
+            <li class="list-group-item"><i class="fas fa-sitemap text-warning"></i> <strong>Nivel Conceptual (Lógico):</strong> Describe qué datos se almacenan en la base de datos y las relaciones entre ellos (tablas, restricciones), ocultando los detalles físicos.</li>
+            <li class="list-group-item"><i class="fas fa-hdd text-danger"></i> <strong>Nivel Interno (Físico):</strong> Describe cómo se almacenan físicamente los datos en los dispositivos de almacenamiento (índices, archivos, asignación de espacio).</li>
+        </ul>
+        <p><strong>Ventaja principal:</strong> Independencia de datos (lógica y física).</p>
+    </section>
+
+    <section id="diccionario-datos" class="mb-5">
+      <h2><i class="fas fa-book section-icon"></i>3. El Diccionario de Datos (<code>information_schema</code>)</h2>
+      <p>El <strong>Diccionario de Datos</strong> (o Catálogo del Sistema) es una base de datos especial que el propio SGBD mantiene de forma automática. Contiene <em>metadatos</em>: datos sobre los propios datos. Saber leerlo es una habilidad esencial de cualquier administrador.</p>
+
+      <div class="alert alert-info">
+        <i class="fas fa-lightbulb me-2"></i><strong>Analogía:</strong> Si tu base de datos es una biblioteca, el diccionario de datos es el catálogo del bibliotecario: sabe exactamente qué libros hay, en qué estantería están, cuánto pesan y quién tiene permiso para leerlos.
+      </div>
+
+      <p>En MariaDB, el diccionario de datos se accede a través de la base de datos virtual <code>information_schema</code>. No ocupa espacio en disco: se genera en memoria en el momento de la consulta.</p>
+
+      <h3 class="mt-4">Vistas más importantes de <code>information_schema</code></h3>
+      <div class="table-responsive">
+        <table class="table table-dark table-striped table-bordered">
+          <thead class="table-primary">
+            <tr><th>Vista</th><th>¿Qué contiene?</th><th>Ejemplo de uso</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>TABLES</code></td><td>Todas las tablas de todas las BDs: nombre, motor, número de filas, tamaño...</td><td>Ver qué tablas tiene una BD</td></tr>
+            <tr><td><code>COLUMNS</code></td><td>Todas las columnas de todas las tablas: nombre, tipo de dato, nulabilidad, valor por defecto...</td><td>Auditar si una columna existe en producción</td></tr>
+            <tr><td><code>ROUTINES</code></td><td>Funciones y procedimientos almacenados: nombre, parámetros, cuerpo del código...</td><td>Listar todos los procedimientos de una BD</td></tr>
+            <tr><td><code>TRIGGERS</code></td><td>Todos los triggers: evento (INSERT/UPDATE), tabla asociada, cuerpo...</td><td>Ver qué triggers pueden estar disparándose</td></tr>
+            <tr><td><code>VIEWS</code></td><td>Todas las vistas: definición de la consulta SQL que las genera</td><td>Revisar si una vista está bien definida</td></tr>
+            <tr><td><code>USER_PRIVILEGES</code></td><td>Privilegios globales de los usuarios</td><td>Auditoría de seguridad</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="mt-4">Consultas útiles de administración</h3>
+      <div class="accordion" id="accordionInfoSchema">
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#infoTables">
+              <i class="fas fa-table me-2"></i>Ver todas las tablas de una base de datos con su tamaño
+            </button>
+          </h2>
+          <div id="infoTables" class="accordion-collapse collapse" data-bs-parent="#accordionInfoSchema">
+            <div class="accordion-body">
+              <pre><code class="language-sql bg-black p-3 rounded d-block text-success">SELECT
+  TABLE_NAME          AS 'Tabla',
+  ENGINE              AS 'Motor',
+  TABLE_ROWS          AS 'Filas (aprox)',
+  ROUND(DATA_LENGTH / 1024 / 1024, 2) AS 'Tamaño (MB)'
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = 'arepazo'
+ORDER BY DATA_LENGTH DESC;</code></pre>
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#infoColumns">
+              <i class="fas fa-columns me-2"></i>Ver todas las columnas de una tabla con su tipo
+            </button>
+          </h2>
+          <div id="infoColumns" class="accordion-collapse collapse" data-bs-parent="#accordionInfoSchema">
+            <div class="accordion-body">
+              <pre><code class="language-sql bg-black p-3 rounded d-block text-success">SELECT
+  COLUMN_NAME    AS 'Columna',
+  DATA_TYPE      AS 'Tipo',
+  IS_NULLABLE    AS 'Nulable',
+  COLUMN_DEFAULT AS 'Valor por defecto'
+FROM information_schema.COLUMNS
+WHERE TABLE_SCHEMA = 'arepazo'
+  AND TABLE_NAME   = 'pedidos'
+ORDER BY ORDINAL_POSITION;</code></pre>
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#infoRoutines">
+              <i class="fas fa-code me-2"></i>Listar todos los procedimientos y funciones
+            </button>
+          </h2>
+          <div id="infoRoutines" class="accordion-collapse collapse" data-bs-parent="#accordionInfoSchema">
+            <div class="accordion-body">
+              <pre><code class="language-sql bg-black p-3 rounded d-block text-success">SELECT
+  ROUTINE_NAME AS 'Nombre',
+  ROUTINE_TYPE AS 'Tipo',    -- PROCEDURE o FUNCTION
+  DATA_TYPE    AS 'Devuelve'
+FROM information_schema.ROUTINES
+WHERE ROUTINE_SCHEMA = 'arepazo';</code></pre>
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#infoTriggers">
+              <i class="fas fa-bolt me-2"></i>Ver todos los triggers activos
+            </button>
+          </h2>
+          <div id="infoTriggers" class="accordion-collapse collapse" data-bs-parent="#accordionInfoSchema">
+            <div class="accordion-body">
+              <pre><code class="language-sql bg-black p-3 rounded d-block text-success">SELECT
+  TRIGGER_NAME   AS 'Trigger',
+  EVENT_MANIPULATION AS 'Evento',   -- INSERT, UPDATE, DELETE
+  EVENT_OBJECT_TABLE AS 'Sobre tabla',
+  ACTION_TIMING  AS 'BEFORE/AFTER'
+FROM information_schema.TRIGGERS
+WHERE TRIGGER_SCHEMA = 'arepazo';</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert alert-warning mt-4">
+        <i class="fas fa-user-shield me-2"></i><strong>Seguridad:</strong> Los usuarios solo ven en <code>information_schema</code> los objetos sobre los que tienen permisos. Un usuario con acceso solo a una tabla no podrá ver la definición de las demás. Esto lo convierte también en una herramienta de auditoría de permisos.
+      </div>
+    </section>
+
+    <section id="instalacion-docker" class="mb-5">
+        <h2><i class="fab fa-docker section-icon"></i>3. Instalación usando Docker</h2>
+        <p>Docker es una herramienta que nos permite "virtualizar" varias bases de datos en un mismo equipo utilizando contenedores ligeros en lugar de máquinas virtuales completas.</p>
+        <ul>
+            <li>Un contenedor por servicio.</li>
+            <li>Podremos tener varios SGBD (MySQL, SQL Server) en la misma máquina funcionando en puertos distintos.</li>
+            <li>Es más ágil de levantar y consume menos recursos que VirtualBox.</li>
+        </ul>
+        
+        <h3 id="mariadb-docker" class="mt-4"><i class="fas fa-database section-icon text-info"></i>3.1. MariaDB en Linux / Docker</h3>
+        <p>MariaDB es un SGBD libre con licencia GPL, muy usado en entornos web (LAMP o XAMP).</p>
+        <p>Para levantar MariaDB con Docker exponiendo el puerto 3306 y configurando la contraseña <code>root</code>, y utilizando un volumen persistente:</p>
+        <pre><code class="language-bash bg-black p-3 rounded d-block text-success">
+docker run -d --name mariadb_server \
+  -e MYSQL_ROOT_PASSWORD=root \
+  -p 3306:3306 \
+  -v mariadb_data:/var/lib/mysql \
+  mariadb:latest
+        </code></pre>
+        <p>También podemos usar <strong>Docker Compose</strong> creando un archivo <code>docker-compose.yml</code> y ejecutando <code>docker-compose up -d</code>.</p>
+        
+        <h4 class="mt-3">Configuración adicional de MariaDB (Nativo en Linux)</h4>
+        <p>Si se instala nativamente con <code>apt install mariadb-server</code>, se recomienda ejecutar:</p>
+        <pre><code class="language-bash bg-black p-3 rounded d-block text-success">sudo mysql_secure_installation</code></pre>
+        <p>Para permitir conexiones remotas, editar <code>/etc/mysql/mariadb.conf.d/50-server.cnf</code> y comentar la línea <code>bind-address</code>, luego reiniciar: <code>sudo systemctl restart mariadb</code>.</p>
+    </section>
+
+    <section id="instalacion-oracle" class="mb-5">
+        <h2><i class="fas fa-cloud section-icon text-danger"></i>4. Oracle en Oracle Cloud / Linux</h2>
+        <p>Oracle Database es un SGBD relacional avanzado. Instalarlo localmente puede ser pesado, por lo que una excelente opción es desplegarlo en Oracle Cloud usando una instancia de Linux.</p>
+        <ol>
+            <li>Crear una instancia "Always Free" de Compute (ej. Oracle Linux) en Oracle Cloud.</li>
+            <li>Configurar las reglas de ingreso (Ingress Rules) en la red virtual (VCN) para abrir el puerto de escucha (por defecto 1521).</li>
+            <li>Acceder por SSH a la máquina Linux e instalar los pre-requisitos de Oracle o utilizar una imagen de Docker de Oracle Database preconfigurada.</li>
+            <li>Si se usa Docker para Oracle Database 21c/19c Express Edition (XE):
+                <pre><code class="language-bash bg-black p-3 rounded d-block mt-2 text-success">docker run -d --name oracle_db \
+  -p 1521:1521 -p 5500:5500 \
+  -e ORACLE_PWD=TuPasswordSeguro123 \
+  -e ORACLE_CHARACTERSET=AL32UTF8 \
+  container-registry.oracle.com/database/express:latest</code></pre>
+            </li>
+            <li>Conectarse remotamente utilizando un cliente como SQL Developer.</li>
+        </ol>
+    </section>
+
+    <section id="instalacion-sqlserver" class="mb-5">
+        <h2><i class="fab fa-windows section-icon text-primary"></i>5. SQL Server en VirtualBox con Windows</h2>
+        <p>Para instalar Microsoft SQL Server en un entorno aislado usando VirtualBox:</p>
+        <ol>
+            <li><strong>Preparar Máquina Virtual:</strong> Instalar Windows (10/11 o Windows Server) en VirtualBox. Asignar al menos 4GB de RAM y configuración de red en modo "Adaptador Puente" para tener IP propia en la red local.</li>
+            <li><strong>Descargar Instalador:</strong> Descargar SQL Server 2019/2022 Developer Edition (gratuita para desarrollo y pruebas).</li>
+            <li><strong>Ejecutar Centro de Instalación:</strong> Seleccionar "Nueva instalación independiente de SQL Server".</li>
+            <li><strong>Selección de características:</strong> Seleccionar "Servicios de Motor de base de datos" (Database Engine Services).</li>
+            <li><strong>Configuración de Instancia:</strong> Se puede elegir "Instancia predeterminada" (MSSQLSERVER).</li>
+            <li><strong>Configuración del Servidor:</strong> En "Modo de autenticación", elegir <strong>Modo mixto</strong> (Autenticación de SQL Server y de Windows). Esto es crucial para poder conectarse con el usuario <code>sa</code> (System Administrator). Introducir una contraseña segura para <code>sa</code>.</li>
+            <li><strong>Habilitar Conexiones Remotas:</strong>
+                <ul>
+                    <li>Abrir "Administrador de configuración de SQL Server" (SQL Server Configuration Manager).</li>
+                    <li>Ir a "Configuración de red de SQL Server" -> "Protocolos de MSSQLSERVER".</li>
+                    <li>Habilitar el protocolo <strong>TCP/IP</strong>.</li>
+                    <li>Reiniciar el servicio de SQL Server desde la propia herramienta.</li>
+                </ul>
+            </li>
+            <li><strong>Firewall:</strong> Desactivar el Firewall de Windows en la máquina virtual, o añadir una regla de entrada para permitir el tráfico en el puerto TCP 1433.</li>
+        </ol>
+    </section>
+
+    <!-- 7. Configuración Post-Instalación -->
+    <section id="config-post-instalacion" class="mb-5">
+        <h2><i class="fas fa-sliders-h section-icon text-warning"></i>7. Configuración Post-Instalación, Parámetros del Motor y CHANGELOG</h2>
+        <p class="text-secondary">Una vez instalado el SGBD, es indispensable ajustar su configuración técnica en los ficheros del sistema para optimizar el rendimiento, habilitar el diagnóstico y garantizar la continuidad operativa.</p>
+
+        <!-- 7.1 Archivos de Configuración -->
+        <div class="card border-info bg-dark text-light mb-4 shadow-sm">
+            <div class="card-header bg-info bg-opacity-25 text-info fw-bold">
+                <i class="fas fa-file-code me-2"></i>7.1. Jerarquía de Archivos de Configuración (my.cnf y 50-server.cnf)
+            </div>
+            <div class="card-body small">
+                <p>En MariaDB/MySQL bajo Linux, el motor lee secuencialmente varios ficheros de configuración al arrancar. Para averiguar el orden exacto y los archivos que lee tu servidor en un entorno nativo, se ejecuta:</p>
+                <pre><code class="language-bash bg-black p-2 rounded d-block text-success">mysqld --verbose --help | grep -A 1 'Default options'</code></pre>
+                <p class="mt-2 text-muted">La configuración principal suele ubicarse en <code>/etc/mysql/my.cnf</code> o modularizada en <code>/etc/mysql/mariadb.conf.d/50-server.cnf</code>.</p>
+                
+                <div class="alert alert-warning bg-black border-warning mt-3 mb-2">
+                    <i class="fas fa-exclamation-triangle me-2 text-warning"></i><strong>Directiva obligatoria [mysqld]:</strong> Los parámetros destinados al motor de bases de datos deben colocarse estrictamente bajo la sección <code>[mysqld]</code>. Si se colocan bajo <code>[client]</code> o <code>[mysql]</code>, el servidor los ignorará.
+                </div>
+
+                <div class="row g-3 mt-1">
+                    <div class="col-md-6">
+                        <div class="p-3 bg-black rounded border border-secondary h-100">
+                            <h6 class="text-warning fw-bold"><i class="fas fa-memory me-1"></i> Cambios en tiempo de ejecución (SET GLOBAL)</h6>
+                            <p class="text-muted mb-1">Comandos como <code>SET GLOBAL max_connections = 200;</code> surten efecto inmediatamente en memoria sin reiniciar el servidor.</p>
+                            <p class="text-danger small mb-0"><strong>Inconveniente:</strong> Es un cambio volátil. Si el servidor se reinicia o sufre un apagón, el cambio se pierde porque el motor volverá a leer el archivo <code>my.cnf</code> del disco.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 bg-black rounded border border-secondary h-100">
+                            <h6 class="text-success fw-bold"><i class="fas fa-save me-1"></i> Cambios permanentes en archivo .cnf</h6>
+                            <p class="text-muted mb-1">Para hacer permanente un ajuste, debe escribirse directamente en <code>50-server.cnf</code> o <code>my.cnf</code>.</p>
+                            <p class="text-success small mb-0"><strong>Aplicar cambios:</strong> Se requiere reiniciar el servicio del sistema: <code>sudo systemctl restart mariadb</code>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7.2 Parámetros Esenciales -->
+        <div class="card border-warning bg-dark text-light mb-4 shadow-sm">
+            <div class="card-header bg-warning bg-opacity-25 text-warning fw-bold">
+                <i class="fas fa-tachometer-alt me-2"></i>7.2. Parámetros Críticos de Memoria, Concurrencia y Red
+            </div>
+            <div class="card-body small">
+                <div class="table-responsive">
+                    <table class="table table-dark table-sm table-bordered align-middle">
+                        <thead class="table-secondary text-dark">
+                            <tr><th>Parámetro</th><th>Ubicación</th><th>Regla de Configuración y Propósito</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>innodb_buffer_pool_size</code></td>
+                                <td><code>[mysqld]</code></td>
+                                <td><strong>Caché principal de InnoDB:</strong> Almacena en RAM páginas de datos e índices. En un servidor dedicado, la regla general es asignarle aproximadamente el <strong>70% u 80% de la memoria RAM disponible</strong> (ej. <code>innodb_buffer_pool_size = 12G</code> en una máquina con 16GB de RAM).</td>
+                            </tr>
+                            <tr>
+                                <td><code>max_connections</code></td>
+                                <td><code>[mysqld]</code></td>
+                                <td><strong>Límite de conexiones simultáneas:</strong> Evita el agotamiento de memoria si hay avalanchas de tráfico. Para consultar las conexiones activas en tiempo real por SQL: <br><code>SHOW STATUS LIKE 'Threads_connected';</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>bind-address</code></td>
+                                <td><code>[mysqld]</code></td>
+                                <td><strong>Dirección de red:</strong> Por defecto <code>127.0.0.1</code> (solo local). Para permitir conexiones remotas desde cualquier IP se comenta o se asigna <code>bind-address = 0.0.0.0</code>.</td>
+                            </tr>
+                            <tr>
+                                <td><code>query_cache_size</code></td>
+                                <td><code>[mysqld]</code></td>
+                                <td><strong>Caché de consultas obsoleta:</strong> En versiones modernas de MariaDB (10.5+) y MySQL 8 está deprecada y eliminada por problemas graves de bloqueo en procesadores multi-core. La teoría recomienda fijarla en <code>0</code> (<code>query_cache_size = 0</code>).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7.3 Diagnóstico y Slow Query Log -->
+        <div class="card border-danger bg-dark text-light mb-4 shadow-sm">
+            <div class="card-header bg-danger bg-opacity-25 text-danger fw-bold">
+                <i class="fas fa-stopwatch me-2"></i>7.3. Diagnóstico de Rendimiento: Log de Consultas Lentas (Slow Query Log)
+            </div>
+            <div class="card-body small">
+                <p>Para detectar cuellos de botella y consultas ineficientes que ralentizan la aplicación, el SGBD dispone del <strong>Slow Query Log</strong>. Se activa en la sección <code>[mysqld]</code> de <code>my.cnf</code>:</p>
+                <pre><code class="language-ini bg-black p-3 rounded d-block text-success">[mysqld]
+slow_query_log = 1
+long_query_time = 2
+slow_query_log_file = /var/log/mysql/mariadb-slow.log</code></pre>
+                <p class="mb-0 text-muted">Con estos parámetros, cualquier consulta que tarde <strong>más de 2 segundos</strong> en completarse quedará registrada automáticamente en el fichero de log junto con la hora, el usuario y el tiempo de bloqueo.</p>
+            </div>
+        </div>
+
+        <!-- 7.4 Buenas Prácticas y CHANGELOG.md -->
+        <div class="card border-success bg-dark text-light mb-4 shadow-sm">
+            <div class="card-header bg-success bg-opacity-25 text-success fw-bold">
+                <i class="fas fa-clipboard-list me-2"></i>7.4. Buenas Prácticas de Gestión de Cambios: Archivo CHANGELOG.md
+            </div>
+            <div class="card-body small">
+                <p>En entornos profesionales, está terminantemente prohibido alterar la configuración de un SGBD sin documentarlo. Se utiliza un archivo <code>CHANGELOG.md</code> o un sistema de tickets para registrar:</p>
+                <div class="row g-2">
+                    <div class="col-md-3"><div class="p-2 bg-black rounded border border-secondary text-center"><strong>Fecha y Hora:</strong> Momento exacto de la modificación.</div></div>
+                    <div class="col-md-3"><div class="p-2 bg-black rounded border border-secondary text-center"><strong>Autor y Ticket:</strong> Técnico responsable del cambio.</div></div>
+                    <div class="col-md-3"><div class="p-2 bg-black rounded border border-secondary text-center"><strong>Parámetro y Valores:</strong> Valor anterior &rarr; nuevo valor.</div></div>
+                    <div class="col-md-3"><div class="p-2 bg-black rounded border border-success text-center text-success"><strong>Impacto Medido:</strong> Métrica de éxito (ej. 'Consultas lentas bajaron de 300 a 12').</div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<!-- Bootstrap 5 JS Bundle -->
+</div>

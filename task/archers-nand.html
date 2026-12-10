@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Archers of Nand (Arqueras de Nand) · Duelo SQL — AprenderSQL</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Fira+Code:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/task-shared.css">
+  <link rel="stylesheet" href="css/archers-nand.css?v=1">
+  <script src="../js/theme-switcher.js"></script>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+</head>
+<body class="task-body nand-body">
+
+<nav class="task-navbar">
+  <div class="brand cursor-pointer" id="btn-volver-clase">
+    <i class="fas fa-arrow-left me-2 text-secondary"></i>
+    <div class="icon" style="background:linear-gradient(135deg,#b45309,#15803d);"><i class="fas fa-bullseye text-white"></i></div>
+    <div class="d-flex flex-column lh-1">
+      <span class="fw-bold nand-serif">Archers of Nand</span>
+      <small class="text-secondary" style="font-size:0.72rem;" id="nand-navbar-subtitle">Arqueras de Nand · Duelo Lógico SQL 1 vs 1</small>
+    </div>
+  </div>
+
+  <div class="d-flex align-items-center gap-2 gap-md-3">
+    <span id="nand-preview-badge" class="badge bg-warning text-dark d-none">
+      <i class="fas fa-eye me-1"></i>Vista Previa Docente
+    </span>
+    <button class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#modalNandRules">
+      <i class="fas fa-scroll me-1"></i><span class="d-none d-sm-inline">Reglamento</span>
+    </button>
+    <button class="btn btn-sm btn-outline-secondary" id="btn-sound-toggle" title="Activar/Silenciar sonido">
+      <i class="fas fa-volume-up" id="icon-sound"></i>
+    </button>
+    <div class="points-badge">
+      <i class="fas fa-star text-warning"></i> <span id="user-points">0</span> pts
+    </div>
+    <div class="user-profile dropdown">
+      <div class="d-flex align-items-center gap-2 cursor-pointer" data-bs-toggle="dropdown">
+        <span class="text-sm fw-medium d-none d-lg-block text-secondary" id="user-name">Usuario</span>
+        <img src="" alt="avatar" id="user-avatar" style="width:32px;height:32px;border-radius:50%;background:#1e293b">
+      </div>
+      <ul class="dropdown-menu dropdown-menu-end shadow">
+        <li><a class="dropdown-item" href="medallero.html"><i class="fas fa-medal me-2"></i>Logros y Medallas</a></li>
+        <li><a class="dropdown-item" href="clases.html"><i class="fas fa-chalkboard-teacher me-2"></i>Mis Clases</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="#" id="btn-logout"><i class="fas fa-sign-out-alt me-2"></i>Cerrar sesión</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="nand-main container-fluid py-3 px-2 px-md-4">
+
+  <!-- Carga inicial -->
+  <div id="nand-loading" class="text-center py-5">
+    <div class="spinner"></div>
+    <p class="text-secondary mt-3 mb-0">Desplegando el Valle de Nand y las cartas de acción SQL...</p>
+  </div>
+
+  <!-- Bloqueo si desactivado en clase -->
+  <div id="nand-disabled-alert" class="d-none py-5">
+    <div class="nand-panel p-5 text-center mx-auto" style="max-width:580px;">
+      <div class="fs-1 mb-3">🔒</div>
+      <h4 class="fw-bold nand-serif mb-2">Archers of Nand no está activado en esta clase</h4>
+      <p class="text-secondary mb-4">Tu docente aún no ha habilitado <strong>Archers of Nand</strong> para esta clase.</p>
+      <a href="clases.html" id="btn-disabled-back" class="btn btn-warning text-dark fw-bold">
+        <i class="fas fa-arrow-left me-2"></i>Volver a la clase
+      </a>
+    </div>
+  </div>
+
+  <!-- VISTA 1: PORTADA Y SELECTOR DE MODO 1 vs 1 -->
+  <section id="view-setup" class="d-none py-2">
+    <div class="nand-hero-parchment mx-auto" style="max-width:1020px;">
+      <div class="text-center mb-4">
+        <span class="badge bg-warning text-dark px-3 py-2 mb-2 fw-bold">
+          🏹 Inspirado en «Arqueras de Nand» (Pablo Garaizar &amp; Pedro Soto)
+        </span>
+        <h1 class="nand-serif fw-bold display-6 mb-2" style="color:#fef08a;">ARCHERS OF NAND · DUELO 1 vs 1</h1>
+        <p class="text-light opacity-75 mx-auto mb-0" style="max-width:740px;">
+          Un duelo asimétrico de estrategia y lógica <strong>SQL</strong> sobre los <strong>7 territorios hexagonales del Valle de Nand</strong>.
+          Las <strong>🏹 Arqueras</strong> disponen de una reserva <strong>finita de 50 flechas (no se recargan)</strong> y filtran con <code>AND</code>, <code>OR</code>, <code>XOR</code>, <code>NOT</code>, <code>COUNT</code>, <code>LIKE</code> y <code>BENGALA</code> para resistir 10 rondas; la <strong>👹 Horda Orca</strong> intenta arrasar <strong>4 territorios</strong> (acumulando 4+ orcos en cada uno).
+        </p>
+      </div>
+
+      <div class="row g-3">
+        <!-- Modo 1: Duelo 1 vs 1 Online (Sala con Código) -->
+        <div class="col-md-4">
+          <div class="nand-mode-card h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="nand-mode-icon">⚔️</div>
+              <h5 class="nand-serif fw-bold text-warning mb-2">1 vs 1 Online (En Clase)</h5>
+              <p class="small text-light opacity-75 mb-3">
+                Crea una sala con código de 6 dígitos o únete a la de un compañero. Uno dirige a las <strong>Arqueras</strong> y el otro a la <strong>Horda Orca</strong> en tiempo real.
+              </p>
+              <div class="mb-2">
+                <label class="form-label small text-warning fw-semibold mb-1">Tu bando al crear sala:</label>
+                <div class="btn-group w-100 btn-group-sm" role="group">
+                  <input type="radio" class="btn-check" name="onlineRole" id="online-role-archers" value="archers" checked>
+                  <label class="btn btn-outline-info" for="online-role-archers">🏹 Arqueras</label>
+                  <input type="radio" class="btn-check" name="onlineRole" id="online-role-orcs" value="orcs">
+                  <label class="btn btn-outline-danger" for="online-role-orcs">👹 Orcos</label>
+                </div>
+              </div>
+            </div>
+            <div class="d-flex flex-column gap-2 mt-3">
+              <button class="btn btn-warning text-dark fw-bold rounded-pill" id="btn-create-online-duel">
+                <i class="fas fa-plus-circle me-1"></i>Crear Duelo Online
+              </button>
+              <div class="input-group input-group-sm">
+                <input type="text" id="input-duel-code" class="form-control bg-black text-warning text-center font-monospace border-secondary" maxlength="7" placeholder="Código 6 dígitos" inputmode="numeric">
+                <button class="btn btn-outline-warning fw-bold" id="btn-join-online-duel">Unirse</button>
+              </div>
+              <div id="setup-open-duels" class="d-none mt-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modo 2: Duelo 1 vs 1 Local (Mismo Ordenador) -->
+        <div class="col-md-4">
+          <div class="nand-mode-card h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="nand-mode-icon">🛡️</div>
+              <h5 class="nand-serif fw-bold text-info mb-2">1 vs 1 Local (Mismo PC)</h5>
+              <p class="small text-light opacity-75 mb-3">
+                Dos jugadores cara a cara en el mismo ordenador o pizarra digital. En el reglamento competitivo, la mano de las Arqueras es visible sobre la mesa.
+              </p>
+              <div class="mb-2">
+                <label class="form-label small text-secondary mb-1">Duración del asedio:</label>
+                <select id="select-local-rounds" class="form-select form-select-sm bg-black text-light border-secondary">
+                  <option value="6">Rápida (6 rondas)</option>
+                  <option value="8">Media (8 rondas)</option>
+                  <option value="10" selected>Oficial (10 rondas: 6×3 + 4×4)</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-info text-dark fw-bold rounded-pill w-100 mt-3" id="btn-start-local-duel">
+              <i class="fas fa-users me-1"></i>Iniciar Duelo Local 1 vs 1
+            </button>
+          </div>
+        </div>
+
+        <!-- Modo 3: 1 vs IA (Práctica / Entrenamiento) -->
+        <div class="col-md-4">
+          <div class="nand-mode-card h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="nand-mode-icon">🤖</div>
+              <h5 class="nand-serif fw-bold text-success mb-2">1 vs IA (Entrenamiento)</h5>
+              <p class="small text-light opacity-75 mb-3">
+                Enfréntate a la IA táctica del Valle de Nand eligiendo tu bando: defiende como las <strong>Arqueras</strong> o lidera la invasión como la <strong>Horda Orca</strong>.
+              </p>
+              <div class="mb-2">
+                <label class="form-label small text-success fw-semibold mb-1">Elige tu bando:</label>
+                <div class="btn-group w-100 btn-group-sm" role="group">
+                  <input type="radio" class="btn-check" name="aiRole" id="ai-role-archers" value="archers" checked>
+                  <label class="btn btn-outline-info" for="ai-role-archers">🏹 Arqueras</label>
+                  <input type="radio" class="btn-check" name="aiRole" id="ai-role-orcs" value="orcs">
+                  <label class="btn btn-outline-danger" for="ai-role-orcs">👹 Orcos</label>
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-success fw-bold rounded-pill w-100 mt-3" id="btn-start-ai-duel">
+              <i class="fas fa-play me-1"></i>Jugar 1 vs IA
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini tabla SQL de referencia de los 7 territorios -->
+      <div class="mt-4 pt-3 border-top border-warning border-opacity-25">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small fw-bold text-warning"><i class="fas fa-table me-1"></i>Tabla de Datos del Valle: <code>Valle_Nand</code> (7 territorios)</span>
+          <span class="small text-secondary">Cada loseta representa una fila con sus banderines de color</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-dark table-sm align-middle mb-0 small" style="font-size:0.78rem;">
+            <thead>
+              <tr>
+                <th>nombre</th>
+                <th class="text-center">banderin_rojo</th>
+                <th class="text-center">banderin_azul</th>
+                <th class="text-center">banderin_amarillo</th>
+                <th class="text-center">num_banderines</th>
+              </tr>
+            </thead>
+            <tbody id="setup-valley-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISTA 2: SALA DE ESPERA ONLINE 1 vs 1 -->
+  <section id="view-online-lobby" class="d-none py-4">
+    <div class="nand-hero-parchment mx-auto text-center" style="max-width:620px;">
+      <span class="badge bg-warning text-dark mb-2">⚔️ SALA DE DUELO 1 vs 1 ONLINE</span>
+      <h3 class="nand-serif fw-bold text-warning mb-1">Esperando a tu rival...</h3>
+      <p class="small text-light opacity-75 mb-3">Comparte este código con tu compañero de clase para comenzar el duelo en el Valle de Nand.</p>
+      <div class="nand-code-box mb-3">
+        <span class="nand-code-digits" id="lobby-duel-code">--- ---</span>
+        <button class="btn btn-sm btn-outline-warning" id="btn-copy-duel-code" title="Copiar código">
+          <i class="fas fa-copy"></i>
+        </button>
+      </div>
+      <div class="d-flex justify-content-center gap-4 my-3" id="lobby-seats"></div>
+      <button class="btn btn-outline-secondary btn-sm mt-2" id="btn-cancel-online-duel">
+        <i class="fas fa-times me-1"></i>Cancelar y volver
+      </button>
+    </div>
+  </section>
+
+  <!-- VISTA 3: TABLERO DE JUEGO 1 vs 1 -->
+  <section id="view-play" class="d-none">
+
+    <!-- HUD SUPERIOR DE ESTADO DEL ASEDIO -->
+    <div class="nand-hud mb-3">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="nand-hud-pill">
+          <span class="opacity-75">Ronda</span>
+          <strong class="text-warning" id="hud-round">1 / 8</strong>
+        </span>
+        <span class="nand-hud-pill" title="Las flechas son un recurso finito para toda la partida y NO se recargan">
+          <span>🏹 Flechas</span>
+          <strong class="text-info" id="hud-arrows">50 / 50</strong>
+          <span class="badge bg-warning bg-opacity-25 text-warning" style="font-size:0.65rem;">Finitas</span>
+        </span>
+        <span class="nand-hud-pill">
+          <span>🔥 Destruidos</span>
+          <strong class="text-danger" id="hud-destroyed">0 / 4</strong>
+        </span>
+        <span class="nand-hud-pill">
+          <span>👹 Oleada</span>
+          <strong class="text-warning" id="hud-wave-size">3 orcos</strong>
+        </span>
+        <span class="nand-hud-pill d-none" id="hud-online-code-pill">
+          <span>⚔️ Sala</span>
+          <strong class="font-monospace text-warning" id="hud-online-code">--- ---</strong>
+        </span>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge py-2 px-3 fs-6" id="hud-turn-banner">Turno de Arqueras</span>
+        <button class="btn btn-sm btn-outline-secondary" id="btn-exit-match" title="Salir al selector de modo">
+          <i class="fas fa-sign-out-alt me-1"></i>Salir
+        </button>
+      </div>
+    </div>
+
+    <!-- SPLIT: TABLERO DEL VALLE DE NAND (IZQUIERDA) + CONSOLA DE CARTAS Y SQL (DERECHA) -->
+    <div class="row g-3 align-items-start">
+
+      <!-- COLUMNA IZQUIERDA: EL VALLE DE NAND (7 HEXÁGONOS ILUSTRADOS + MONTAÑAS) -->
+      <div class="col-12 col-xl-7">
+        <div class="nand-board-frame">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 px-1">
+            <div class="d-flex align-items-center gap-2">
+              <span class="fs-5">⛰️</span>
+              <div>
+                <h6 class="nand-serif fw-bold mb-0 text-warning">El Valle de Nand</h6>
+                <small class="text-secondary" id="board-phase-hint">7 hexágonos · 4+ orcos destruyen una loseta · 4 destruidas = victoria orca · Flechas finitas (sin recarga)</small>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 small">
+              <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50">🔴 Rojo</span>
+              <span class="badge bg-primary bg-opacity-25 text-info border border-primary border-opacity-50">🔵 Azul</span>
+              <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50">🟡 Amarillo</span>
+            </div>
+          </div>
+
+          <!-- Mapa SVG ilustrado: Montañas de las Arqueras + 7 Hexágonos del Valle -->
+          <div class="nand-svg-stage" id="nand-svg-stage">
+            <svg class="nand-valley-svg" id="nand-valley-svg" viewBox="0 0 920 690" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa hexagonal del Valle de Nand"></svg>
+          </div>
+
+          <!-- Consola SQL equivalente en tiempo real -->
+          <div class="nand-sql-bar mt-2">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <span class="small fw-bold text-warning"><i class="fas fa-code me-1"></i>Consulta SQL Equivalente</span>
+              <span class="small text-secondary" id="sql-preview-meta">Selecciona una carta de acción para construir tu consulta</span>
+            </div>
+            <code class="nand-sql-code d-block" id="sql-preview-code">SELECT nombre FROM Valle_Nand WHERE ...;</code>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMNA DERECHA: ACCIONES, MANO DE CARTAS Y CRÓNICA -->
+      <div class="col-12 col-xl-5">
+
+        <!-- Tarjeta de jugadores (1 vs 1) -->
+        <div class="nand-panel p-2 px-3 mb-3">
+          <div class="d-flex justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2" id="seat-archers-box">
+              <span class="fs-4">🏹</span>
+              <div>
+                <div class="small fw-bold text-info" id="seat-archers-name">Arqueras</div>
+                <div class="text-secondary" style="font-size:0.72rem;">Defensor · 2 acciones/ronda</div>
+              </div>
+            </div>
+            <span class="fw-bold text-warning nand-serif">VS</span>
+            <div class="d-flex align-items-center gap-2 text-end" id="seat-orcs-box">
+              <div>
+                <div class="small fw-bold text-danger" id="seat-orcs-name">Horda Orca</div>
+                <div class="text-secondary" style="font-size:0.72rem;">Invasor · 1 carta/ronda</div>
+              </div>
+              <span class="fs-4">👹</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel dinámico de fase actual -->
+        <div class="nand-panel p-3 mb-3" id="action-control-panel">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="nand-serif fw-bold mb-0" id="phase-panel-title">Fase actual</h5>
+            <span class="badge bg-secondary" id="phase-actions-left"></span>
+          </div>
+          <p class="small text-light opacity-75 mb-3" id="phase-panel-desc"></p>
+
+          <!-- Subpanel A: Desplegar +1 Guerrero de refuerzo (inicio de ronda) -->
+          <div id="subpanel-deploy" class="d-none">
+            <div class="alert alert-info py-2 px-3 small mb-2">
+              <i class="fas fa-shield-alt me-1"></i>Haz clic directamente en cualquier <strong>territorio intacto</strong> del mapa para desplegar tu <strong>+1 Guerrero</strong> de esta ronda.
+            </div>
+          </div>
+
+          <!-- Subpanel B: Mano de Cartas de Acción (tanto Orcos como Arqueras) -->
+          <div id="subpanel-cards" class="d-none">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-bold text-warning" id="hand-label">Tu mano de 4 cartas de acción</span>
+              <button class="btn btn-xs btn-outline-info d-none" id="btn-toggle-move-mode">
+                <i class="fas fa-walking me-1"></i>Descartar para Mover Guerrero
+              </button>
+            </div>
+
+            <div class="nand-hand-grid mb-3" id="active-hand-grid"></div>
+
+            <!-- Configurador de parámetros de la carta seleccionada -->
+            <div id="card-config-box" class="nand-config-box d-none mb-2">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold small text-warning" id="config-card-title">Configurar carta</span>
+                <button class="btn btn-xs btn-outline-secondary" id="btn-cancel-card">Cancelar</button>
+              </div>
+              <div id="config-params-area" class="mb-2"></div>
+              <div id="config-impact-summary" class="small mb-2"></div>
+              <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                <button class="btn btn-sm btn-outline-secondary d-none" id="btn-discard-selected-card" title="Descarta esta carta sin disparar para conservar tus flechas finitas">
+                  <i class="fas fa-ban me-1"></i>Descartar sin disparar
+                </button>
+                <button class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-4 ms-auto" id="btn-execute-card" disabled>
+                  <i class="fas fa-bullseye me-1"></i>Confirmar Acción
+                </button>
+              </div>
+            </div>
+
+            <!-- Asistente de Movimiento de Guerrero (cuando se descarta carta para mover) -->
+            <div id="move-warrior-box" class="nand-config-box d-none mb-2">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold small text-info"><i class="fas fa-walking me-1"></i>Mover 1 Guerrero (descartando 1 carta)</span>
+                <button class="btn btn-xs btn-outline-secondary" id="btn-cancel-move">Cancelar</button>
+              </div>
+              <p class="small text-secondary mb-2" id="move-warrior-step">1. Elige la carta que vas a descartar y haz clic en un territorio con guerreros.</p>
+            </div>
+          </div>
+
+          <!-- Subpanel C: Mano visible de las Arqueras (cuando juega el jugador Orco, según reglamento oficial!) -->
+          <div id="subpanel-archers-peek" class="mt-3 pt-2 border-top border-secondary border-opacity-25 d-none">
+            <div class="small text-info fw-semibold mb-1">
+              <i class="fas fa-eye me-1"></i>Mano visible de las Arqueras (reglamento competitivo):
+            </div>
+            <div class="d-flex flex-wrap gap-1" id="archers-peek-badges"></div>
+          </div>
+
+          <!-- Subpanel D: Esperando turno del rival (Online o IA) -->
+          <div id="subpanel-waiting" class="d-none text-center py-3">
+            <i class="fas fa-hourglass-half fa-spin text-warning fs-4 mb-2"></i>
+            <div class="fw-semibold" id="waiting-rival-text">Esperando la jugada del rival...</div>
+          </div>
+        </div>
+
+        <!-- Crónica de la Batalla -->
+        <div class="nand-panel p-3">
+          <h6 class="small text-uppercase text-warning fw-bold mb-2">
+            <i class="fas fa-scroll me-1"></i>Crónica del Valle de Nand
+          </h6>
+          <div class="nand-log-list" id="nand-log-list">
+            <div class="small text-secondary">La batalla está a punto de comenzar...</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Modal: Reglamento Oficial de Archers of Nand (1 vs 1) -->
+<div class="modal fade" id="modalNandRules" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content bg-dark border-warning">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title nand-serif fw-bold text-warning">🏹 Reglamento · Archers of Nand (1 vs 1)</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body small">
+        <p><strong>Objetivo del Duelo Asimétrico:</strong></p>
+        <ul>
+          <li><strong>🏹 Arqueras (Humanos):</strong> Resistir todas las rondas (<strong>10 rondas oficiales</strong>: 6 de hasta 3 orcos + 4 de hasta 4 orcos) evitando que caigan 4 de los 7 territorios del Valle de Nand.</li>
+          <li><strong>👹 Horda Orca:</strong> Conseguir destruir <strong>4 o más territorios</strong>. Un territorio se destruye si al final de la ronda acumula <strong>más de 3 orcos (4 o más)</strong>.</li>
+        </ul>
+
+        <div class="alert alert-warning py-2 px-3 small mb-3">
+          <i class="fas fa-exclamation-triangle me-1"></i>
+          <strong>¡Importante! Las 50 flechas son finitas y NO se recargan:</strong> en el reglamento oficial las flechas gastadas no se recuperan en toda la partida. Adminístralas con consultas SQL precisas y utiliza a tus guerreros para ahorrar munición.
+        </div>
+
+        <h6 class="text-warning fw-bold mt-3">Estructura de cada Ronda</h6>
+        <ol>
+          <li><strong>Refuerzo Humano:</strong> Las Arqueras despliegan <strong>+1 Guerrero</strong> en cualquier territorio intacto.</li>
+          <li><strong>Turno de la Horda Orca:</strong> El jugador Orco tiene <strong>4 cartas de acción</strong> (viendo las 4 cartas visibles de las Arqueras) y juega <strong>1 carta SQL</strong> para colocar <strong>1 orco en cada territorio</strong> seleccionado por su consulta (hasta un máximo de <strong>3 orcos</strong> en las primeras 6 rondas o <strong>4 orcos</strong> en las últimas 4).</li>
+          <li><strong>Turno de las Arqueras (2 acciones):</strong> Con su mano de 4 cartas visibles, realiza <strong>2 acciones</strong> (reponiendo después hasta 4):
+            <ul>
+              <li><em>Disparar con las Arqueras:</em> Juega una carta SQL (<code>AND</code>, <code>OR</code>, <code>XOR</code>, <code>NOT</code>, <code>COUNT</code>, <code>LIKE</code> o <code>BENGALA</code>) para lanzar flechas sobre todos los territorios intactos que cumplan la condición.</li>
+              <li><em>Mover Guerrero:</em> Descarta cualquier carta sin usar su operador para mover 1 guerrero a un territorio adyacente intacto.</li>
+              <li><em>Descartar sin disparar:</em> Descarta una carta sin gastar flechas si necesitas conservar munición.</li>
+            </ul>
+          </li>
+          <li><strong>Combate Cuerpo a Cuerpo y Destrucción:</strong> En cada territorio con ambos bandos, los orcos doblan en fuerza a los humanos (<strong>cada 1 orco elimina a 2 guerreros antes de caer</strong>). Después, cualquier territorio con <strong>4 o más orcos (&gt;3)</strong> queda destruido.</li>
+        </ol>
+
+        <h6 class="text-info fw-bold mt-3">Coste Oficial de Flechas por Territorio Seleccionado (Reserva inicial: 50 flechas finitas)</h6>
+        <ul class="mb-0">
+          <li><strong>Solo Orcos:</strong> <strong>1 flecha</strong> → elimina 1 orco (¡tiro limpio!).</li>
+          <li><strong>Territorio vacío:</strong> <strong>2 flechas</strong> → sin efecto (flechas perdidas).</li>
+          <li><strong>Solo Guerreros:</strong> <strong>3 flechas</strong> → pierdes 1 guerrero (¡fuego amigo!).</li>
+          <li><strong>Orcos y Guerreros mezclados:</strong> <strong>4 flechas</strong> → caen 1 orco y 1 guerrero.</li>
+        </ul>
+      </div>
+      <div class="modal-footer border-secondary">
+        <button type="button" class="btn btn-warning text-dark fw-bold" data-bs-dismiss="modal">¡Al Valle!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Fin de la Partida -->
+<div class="modal fade" id="modalNandEnd" tabindex="-1" data-bs-backdrop="static" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-dark border-warning text-center p-3">
+      <div class="modal-body">
+        <div class="display-3 mb-2" id="end-icon">🏆</div>
+        <h3 class="nand-serif fw-bold text-warning mb-1" id="end-title">¡Victoria!</h3>
+        <p class="text-secondary small mb-3" id="end-subtitle"></p>
+        <div class="row g-2 mb-3">
+          <div class="col-4">
+            <div class="p-2 rounded bg-black bg-opacity-50 border border-secondary">
+              <div class="small text-secondary">Rondas</div>
+              <div class="fs-5 fw-bold text-warning" id="end-rounds">0</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-2 rounded bg-black bg-opacity-50 border border-secondary">
+              <div class="small text-secondary">Destruidos</div>
+              <div class="fs-5 fw-bold text-danger" id="end-destroyed">0/7</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-2 rounded bg-black bg-opacity-50 border border-secondary">
+              <div class="small text-secondary">Flechas rest.</div>
+              <div class="fs-5 fw-bold text-info" id="end-arrows">0</div>
+            </div>
+          </div>
+        </div>
+        <div id="end-xp-box" class="alert alert-success py-2 small fw-semibold mb-3 d-none"></div>
+        <div id="end-medals-box" class="mb-3 d-none"></div>
+        <div class="d-flex justify-content-center gap-2">
+          <button class="btn btn-outline-secondary" id="btn-end-back">Volver a Juegos</button>
+          <button class="btn btn-warning text-dark fw-bold px-4" id="btn-end-replay">Nueva Partida</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script>window.FIREBASE_CONFIG = FIREBASE_CONFIG; window.APP_CONFIG = APP_CONFIG;</script>
+<script src="../js/ejercicios-data.js?v=14"></script>
+<script type="module" src="js/archers-nand.js?v=2"></script>
+</body>
+</html>

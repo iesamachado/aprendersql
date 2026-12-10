@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MineSQL: Bastión DCL — AprenderSQL</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/task-shared.css">
+  <link rel="stylesheet" href="../minesql/styles.css?v=1">
+  <script src="../js/theme-switcher.js"></script>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <style>
+    .minesql-disabled-card {
+      background: rgba(20, 28, 43, 0.96);
+      border: 3px solid #090d14;
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+  </style>
+</head>
+<body class="task-body">
+
+<nav class="task-navbar">
+  <div class="brand cursor-pointer" id="btn-volver-clase">
+    <i class="fas fa-arrow-left me-2 text-secondary"></i>
+    <div class="icon" style="background:linear-gradient(135deg,#16a34a,#06b6d4);"><i class="fas fa-cubes text-white"></i></div>
+    <div class="d-flex flex-column lh-1">
+      <span class="fw-bold">MineSQL: Bastión DCL</span>
+      <small class="text-secondary" style="font-size:0.72rem;" id="minesql-navbar-subtitle">75 Menas · 5 Bloques Puerta · MariaDB RA3</small>
+    </div>
+  </div>
+
+  <div class="d-flex align-items-center gap-2 gap-md-3">
+    <span id="minesql-preview-badge" class="badge bg-warning text-dark d-none">
+      <i class="fas fa-eye me-1"></i>Vista Previa Docente
+    </span>
+    <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-50 d-none d-md-inline-flex align-items-center" id="hud-mine-xp-badge" title="XP progresiva: Carbón (+10), Hierro (+14), Oro (+18), Diamante (+24), Obsidiana (+30) + Puertas P1–P5 (+15 a +45) · Máx. 1580 XP">
+      <i class="fas fa-bolt me-1"></i>XP MineSQL: 0/1580
+    </span>
+    <div class="points-badge">
+      <i class="fas fa-star text-warning"></i> <span id="user-points">0</span> pts
+    </div>
+    <div class="user-profile dropdown">
+      <div class="d-flex align-items-center gap-2 cursor-pointer" data-bs-toggle="dropdown">
+        <span class="text-sm fw-medium d-none d-lg-block text-secondary" id="user-name">Usuario</span>
+        <img src="" alt="avatar" id="user-avatar" style="width:32px;height:32px;border-radius:50%;background:#1e293b">
+      </div>
+      <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark shadow">
+        <li><a class="dropdown-item" href="medallero.html"><i class="fas fa-medal me-2"></i>Logros y Medallas</a></li>
+        <li><a class="dropdown-item" href="clases.html"><i class="fas fa-chalkboard-teacher me-2"></i>Mis Clases</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="#" id="btn-logout"><i class="fas fa-sign-out-alt me-2"></i>Cerrar sesión</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div id="minesql-loading" class="container py-5 text-center">
+  <div class="py-5">
+    <i class="fas fa-cubes fa-3x text-info mb-3 fa-bounce"></i>
+    <h4 class="text-white fw-bold">Cargando MineSQL: Bastión DCL...</h4>
+    <p class="text-secondary small">Generando mundo voxel y arrancando el simulador MariaDB DCL (RA3)...</p>
+  </div>
+</div>
+
+<div id="minesql-disabled-alert" class="container py-5 d-none">
+  <div class="minesql-disabled-card p-5 text-center mx-auto" style="max-width:600px;">
+    <div class="fs-1 mb-3">🔒</div>
+    <h4 class="fw-bold text-white mb-2">MineSQL: Bastión DCL no está activado en esta clase</h4>
+    <p class="text-secondary mb-4">Tu docente aún no ha activado <strong>MineSQL: Bastión DCL</strong> para esta clase.</p>
+    <a href="clases.html" id="btn-disabled-back" class="btn btn-info text-dark fw-bold">
+      <i class="fas fa-arrow-left me-2"></i>Volver a Juegos SQL
+    </a>
+  </div>
+</div>
+
+<div id="minesql-root" class="mine-shell d-none">
+  <header class="mine-hud">
+    <div class="mine-hud-left">
+      <div>
+        <div class="mine-brand-logo">Mine<span>SQL</span></div>
+        <div class="mine-brand-sub">Bastión DCL · MariaDB RA3</div>
+      </div>
+    </div>
+
+    <div class="mine-vitals">
+      <div id="mine-hearts-bar" class="hearts-bar" aria-label="Vida del jugador"></div>
+      <div id="mine-pickaxe-pill" class="pickaxe-pill">🪵 Pico de Madera</div>
+      <div id="mine-progress-pill" class="mine-progress-pill">⛏️ 0/80 · ⚡ 0/1580 XP</div>
+    </div>
+
+    <div class="mine-hud-actions">
+      <button type="button" id="btn-mine-camp" class="mine-btn emerald" title="Volver al campamento seguro con hoguera curativa">🏕️ Campamento</button>
+      <button type="button" id="btn-mine-cheatsheet" class="mine-btn diamond">📘 Chuleta DCL</button>
+      <button type="button" id="btn-mine-sound" class="mine-btn slate" title="Activar/Silenciar sonido">🔊</button>
+      <label id="mine-teacher-wrap" class="mine-teacher-switch d-none">
+        <input type="checkbox" id="toggle-mine-teacher">
+        <span>🔑 Modo Profesor</span>
+      </label>
+      <button type="button" id="btn-mine-reset" class="mine-btn slate" title="Reiniciar borradores locales">↺</button>
+    </div>
+  </header>
+
+  <main class="mine-workspace">
+    <section class="world-stage-card">
+      <div class="world-topbar">
+        <span id="mine-biome-badge" class="biome-badge">🧭 Campamento Seguro (Hoguera)</span>
+        <span class="controls-hint">Mover: <kbd>WASD</kbd> / <kbd>↑↓←→</kbd> o Clic · Picar/Hablar: <kbd>E</kbd> / <kbd>Espacio</kbd> · ¡Esquiva a los enemigos!</span>
+      </div>
+
+      <div class="canvas-viewport">
+        <canvas id="mine-world-canvas" width="960" height="600"></canvas>
+        <div class="minimap-box">
+          <canvas id="mine-minimap" width="140" height="100"></canvas>
+          <div class="minimap-legend"><span>⬜ Tú</span><span>🟥 Mobs</span><span>🟩 Listo</span></div>
+        </div>
+        <button type="button" id="mine-interact-prompt" class="interact-prompt hidden"></button>
+
+        <div id="mine-death-overlay" class="death-overlay hidden">
+          <div class="death-title">¡HAS MUERTO!</div>
+          <p id="mine-death-killer" class="death-sub">Una criatura acabó con tus corazones.</p>
+          <button type="button" id="btn-mine-respawn" class="mine-btn emerald fs-6 px-4 py-2">🔄 Reaparecer en el Campamento</button>
+        </div>
+
+        <div class="touch-dpad" aria-label="Controles táctiles">
+          <span></span><button type="button" class="dpad-btn" data-dpad="up">▲</button><span></span>
+          <button type="button" class="dpad-btn" data-dpad="left">◀</button>
+          <button type="button" class="dpad-btn" data-dpad="act">⛏️</button>
+          <button type="button" class="dpad-btn" data-dpad="right">▶</button>
+          <span></span><button type="button" class="dpad-btn" data-dpad="down">▼</button><span></span>
+        </div>
+      </div>
+
+      <div class="mine-hotbar">
+        <div id="mine-hotbar-slots" class="hotbar-slots"></div>
+        <span class="small text-secondary">🚪 Destruye los Bloques Puerta (P1–P5) con su ejercicio DCL para abrir paso y forjar el siguiente pico · 🔥 ¡Evita la lava!</span>
+      </div>
+    </section>
+
+    <aside class="radar-panel">
+      <div class="radar-header">
+        <h3>🧭 Radar de Vetas DCL (RA3)</h3>
+        <p>Pulsa un bloque para fijar la brújula amarilla hacia esa mena</p>
+      </div>
+      <div id="mine-tier-tabs" class="tier-tabs"></div>
+      <div id="mine-challenge-list" class="challenge-list"></div>
+    </aside>
+  </main>
+</div>
+
+<!-- Modal Terminal MariaDB DCL -->
+<div id="dcl-modal" class="mine-modal-backdrop" role="dialog" aria-modal="true">
+  <div class="mine-modal-window">
+    <div class="mine-modal-header">
+      <div>
+        <div id="dcl-modal-pills" class="modal-tier-pills"></div>
+        <h2 id="dcl-modal-title" class="mine-modal-title">C1 — Reto DCL</h2>
+      </div>
+      <button type="button" id="btn-close-dcl-modal" class="mine-modal-close" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="mine-modal-body">
+      <div class="challenge-briefing">
+        <p id="dcl-modal-narrative" class="challenge-narrative"></p>
+        <div id="dcl-modal-objective" class="challenge-objective"></div>
+      </div>
+
+      <div class="dcl-split-grid">
+        <div class="dcl-terminal-box">
+          <div class="box-bar">
+            <span>🐧 mariadb [arepazo]&gt;</span>
+            <span>Sintaxis MariaDB 10.11+ · Ctrl+Enter ejecuta</span>
+          </div>
+          <div id="dcl-snippets-bar" class="quick-snippets"></div>
+          <textarea id="dcl-editor" class="dcl-editor" spellcheck="false" autocomplete="off" placeholder="-- Escribe una o varias sentencias MariaDB DCL separadas por ';'&#10;SHOW GRANTS FOR 'usuario'@'%';"></textarea>
+          <div class="dcl-toolbar">
+            <div class="d-flex gap-2 flex-wrap">
+              <button type="button" id="btn-dcl-run" class="mine-btn emerald">▶ Ejecutar DCL (Ctrl+Enter)</button>
+              <button type="button" id="btn-dcl-reset-server" class="mine-btn slate">↺ Reiniciar Servidor</button>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+              <button type="button" id="btn-dcl-hint" class="mine-btn gold">💡 Pista <span id="dcl-hint-counter">0/3</span></button>
+              <button type="button" id="btn-dcl-solution" class="mine-btn obsidian d-none">🔑 Solución</button>
+            </div>
+          </div>
+          <div id="dcl-hints-box" class="dcl-hints-box hidden"></div>
+        </div>
+
+        <div class="dcl-inspector-box">
+          <div class="box-bar">
+            <span>🔍 Consola e Inspector MariaDB</span>
+            <div class="inspector-tabs">
+              <button type="button" id="tab-insp-terminal" class="insp-tab active">Salida Terminal</button>
+              <button type="button" id="tab-insp-state" class="insp-tab">Estado Servidor</button>
+            </div>
+          </div>
+          <div id="dcl-inspector-body" class="inspector-body"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Chuleta MariaDB DCL (Unidad 3 - RA3) -->
+<div id="cheatsheet-modal" class="mine-modal-backdrop" role="dialog" aria-modal="true">
+  <div class="mine-modal-window" style="max-width:960px;">
+    <div class="mine-modal-header">
+      <div>
+        <span class="tier-pill">📘 2º ASIR · Unidad 3 (RA3)</span>
+        <h2 class="mine-modal-title mt-1">Chuleta Rápida: Seguridad y DCL en MariaDB</h2>
+      </div>
+      <button type="button" id="btn-close-cheatsheet" class="mine-modal-close">✕</button>
+    </div>
+    <div class="mine-modal-body">
+      <div class="cheatsheet-grid">
+        <div class="cheat-card">
+          <h5>1. Usuarios y Hosts</h5>
+          <pre>CREATE USER 'u'@'localhost' IDENTIFIED BY 'Clave!';
+ALTER USER 'u'@'%' IDENTIFIED BY 'Nueva!' PASSWORD EXPIRE;
+ALTER USER 'u'@'%' ACCOUNT LOCK; -- o UNLOCK
+ALTER USER 'u'@'192.168.1.%' REQUIRE SSL;
+RENAME USER 'old'@'%' TO 'new'@'%';
+DROP USER IF EXISTS 'u'@'%';</pre>
+        </div>
+        <div class="cheat-card">
+          <h5>2. GRANT, REVOKE y Granularidad</h5>
+          <pre>GRANT SELECT ON bd.tabla TO 'u'@'%';
+GRANT SELECT (id, nombre) ON bd.emp TO 'u'@'localhost';
+GRANT EXECUTE ON PROCEDURE bd.sp_x TO 'u'@'localhost';
+REVOKE DELETE, DROP ON bd.tabla FROM 'u'@'%';
+REVOKE GRANT OPTION ON bd.* FROM 'u'@'%';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'u'@'%';</pre>
+        </div>
+        <div class="cheat-card">
+          <h5>3. Roles (Modelo RBAC)</h5>
+          <pre>CREATE ROLE 'rol_cocineros';
+GRANT SELECT ON arepazo.menu TO 'rol_cocineros';
+GRANT 'rol_cocineros' TO 'carlos'@'%';
+GRANT 'rol_cocineros' TO 'marta'@'%' WITH ADMIN OPTION;
+SET DEFAULT ROLE 'rol_cocineros' FOR 'carlos'@'%';
+REVOKE 'rol_cocineros' FROM 'carlos'@'%';</pre>
+        </div>
+        <div class="cheat-card">
+          <h5>4. Vistas, Sinónimos y Auditoría</h5>
+          <pre>CREATE OR REPLACE VIEW bd.v_activos AS
+  SELECT id, nombre FROM bd.menu WHERE disponible = 1
+  WITH CHECK OPTION;
+CREATE SYNONYM alias_t FOR bd.tabla_interna;
+SHOW GRANTS FOR 'u'@'%';
+SELECT User, Host, File_priv, Super_priv, Grant_priv
+  FROM mysql.user;</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Banner de Bloque Picado -->
+<div id="mine-victory-banner" class="mine-victory-banner" role="dialog" aria-modal="true">
+  <div class="mine-victory-card">
+    <div id="victory-icon" class="victory-icon">💎</div>
+    <div id="victory-stamp" class="victory-stamp">¡BLOQUE PICADO!</div>
+    <div id="victory-title" class="victory-title">C1 · Primera Cuenta Local</div>
+    <div id="victory-pills" class="victory-pills"></div>
+    <p id="victory-sub" class="text-secondary small mb-3"></p>
+    <button type="button" id="btn-victory-continue" class="mine-btn emerald px-4 py-2">⛏️ Seguir explorando</button>
+  </div>
+</div>
+
+<div id="mine-toast" class="mine-toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/ejercicios-data.js?v=9"></script>
+<script>window.FIREBASE_CONFIG = FIREBASE_CONFIG; window.APP_CONFIG = APP_CONFIG;</script>
+<script type="module" src="js/minesql.js?v=2"></script>
+<script src="../js/load-footer.js"></script>
+</body>
+</html>

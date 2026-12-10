@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La Oca SQL — Consultas Básicas · AprenderSQL</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/task-shared.css">
+  <link rel="stylesheet" href="css/oca-sql.css?v=3">
+  <link rel="stylesheet" href="css/oca-live.css?v=1">
+  <script src="../js/theme-switcher.js"></script>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+</head>
+<body class="task-body oca-body">
+
+<nav class="task-navbar">
+  <div class="brand cursor-pointer" id="btn-volver-clase">
+    <i class="fas fa-arrow-left me-2 text-secondary"></i>
+    <div class="icon" style="background:linear-gradient(135deg,#f59e0b,#10b981);"><i class="fas fa-dice text-white"></i></div>
+    <div class="d-flex flex-column lh-1">
+      <span class="fw-bold">La Oca SQL</span>
+      <small class="text-secondary" style="font-size:0.72rem;" id="oca-navbar-subtitle">Consultas Básicas · 1 Tabla</small>
+    </div>
+  </div>
+
+  <div class="d-flex align-items-center gap-2 gap-md-3">
+    <span id="oca-preview-badge" class="badge bg-warning text-dark d-none">
+      <i class="fas fa-eye me-1"></i>Vista Previa Docente
+    </span>
+    <button class="btn btn-sm btn-danger fw-bold rounded-pill px-3" id="btn-open-join-live">
+      <i class="fas fa-broadcast-tower me-1"></i><span class="d-none d-sm-inline">En Vivo (PIN)</span>
+    </button>
+    <button class="btn btn-sm btn-outline-info" id="btn-oca-rules" data-bs-toggle="modal" data-bs-target="#modalOcaRules">
+      <i class="fas fa-book-open me-1"></i><span class="d-none d-sm-inline">Reglas</span>
+    </button>
+    <button class="btn btn-sm btn-outline-secondary" id="btn-sound-toggle" title="Activar/Silenciar efectos de sonido">
+      <i class="fas fa-volume-up" id="icon-sound"></i>
+    </button>
+    <div class="points-badge">
+      <i class="fas fa-star text-warning"></i> <span id="user-points">0</span> pts
+    </div>
+    <div class="user-profile dropdown">
+      <div class="d-flex align-items-center gap-2 cursor-pointer" data-bs-toggle="dropdown">
+        <span class="text-sm fw-medium d-none d-lg-block text-secondary" id="user-name">Usuario</span>
+        <img src="" alt="avatar" id="user-avatar" style="width:32px;height:32px;border-radius:50%;background:#1e293b">
+      </div>
+      <ul class="dropdown-menu dropdown-menu-end shadow">
+        <li><a class="dropdown-item" href="medallero.html"><i class="fas fa-medal me-2"></i>Logros y Medallas</a></li>
+        <li><a class="dropdown-item" href="clases.html"><i class="fas fa-chalkboard-teacher me-2"></i>Mis Clases</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="#" id="btn-logout"><i class="fas fa-sign-out-alt me-2"></i>Cerrar sesión</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="oca-main container-fluid py-3 px-2 px-md-4">
+
+  <!-- Carga inicial -->
+  <div id="oca-loading" class="text-center py-5">
+    <div class="spinner"></div>
+    <p class="text-secondary mt-3 mb-0">Preparando el tablero de La Oca SQL y el motor SQLite...</p>
+  </div>
+
+  <!-- Bloqueo si el juego está desactivado en clase -->
+  <div id="oca-disabled-alert" class="d-none py-5">
+    <div class="oca-card p-5 text-center mx-auto" style="max-width:580px;">
+      <div class="fs-1 mb-3">🔒</div>
+      <h4 class="fw-bold mb-2">La Oca SQL no está activada en esta clase</h4>
+      <p class="text-secondary mb-4">Tu docente aún no ha habilitado <strong>La Oca SQL</strong> para esta clase.</p>
+      <a href="clases.html" id="btn-disabled-back" class="btn btn-primary">
+        <i class="fas fa-arrow-left me-2"></i>Volver a la clase
+      </a>
+    </div>
+  </div>
+
+  <!-- VISTA EN VIVO: SALA DE ESPERA DEL ALUMNO -->
+  <section id="oca-live-lobby-view" class="d-none py-3">
+    <div class="oca-card p-4 mx-auto text-center" style="max-width:760px;">
+      <span class="badge bg-danger mb-2"><span class="oca-live-dot me-1" style="background:#fff;"></span>MODO COMPETITIVO EN VIVO</span>
+      <h3 class="fw-bold mb-1">¡Estás dentro de la carrera!</h3>
+      <p class="text-secondary small mb-3" id="student-lobby-meta">Esperando a que el docente inicie la partida...</p>
+      <div class="oca-live-pin-box mb-4">
+        <span class="oca-live-pin-digits" id="student-lobby-pin">--- ---</span>
+      </div>
+      <div class="text-start mb-3">
+        <div class="small text-secondary fw-bold mb-2">
+          <i class="fas fa-users text-info me-1"></i>Corredores en sala (<span id="student-lobby-count">0</span>):
+        </div>
+        <div class="oca-lobby-grid" id="student-lobby-players"></div>
+      </div>
+      <button class="btn btn-outline-secondary btn-sm mt-2" id="btn-leave-live-lobby">
+        <i class="fas fa-sign-out-alt me-1"></i>Salir de la sala
+      </button>
+    </div>
+  </section>
+
+  <!-- VISTA EN VIVO: PODIO FINAL DEL ALUMNO -->
+  <section id="oca-live-podium-view" class="d-none py-3">
+    <div class="oca-card p-4 mx-auto" style="max-width:1040px;">
+      <div class="text-center mb-4">
+        <span class="badge bg-warning text-dark px-3 py-2 mb-2">🏆 CARRERA FINALIZADA</span>
+        <h2 class="fw-bold mb-1">Podio Oficial · La Oca SQL En Vivo</h2>
+        <p class="text-secondary mb-0" id="student-podium-subtitle"></p>
+      </div>
+      <div id="student-podium-container"></div>
+      <div class="d-flex flex-wrap justify-content-center gap-3 mt-4 pt-3 border-top border-secondary border-opacity-25">
+        <button class="btn btn-outline-secondary px-4" id="btn-podium-exit-to-solo">
+          <i class="fas fa-dice me-2"></i>Volver al Modo Individual
+        </button>
+        <button class="btn btn-danger fw-bold px-4 rounded-pill" id="btn-podium-join-another">
+          <i class="fas fa-key me-2"></i>Unirse a Otra Carrera (PIN)
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Raíz del juego (Individual o Carrera En Vivo activa) -->
+  <div id="oca-root" class="d-none">
+
+    <!-- Banner En Vivo cuando el alumno está corriendo contra la clase -->
+    <div id="oca-live-playing-bar" class="oca-live-hud-strip mb-3 d-none">
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <span class="badge bg-danger py-2 px-3">
+          <span class="oca-live-dot me-2" style="background:#fff;"></span>EN VIVO · PIN <span id="student-live-pin-mini">--- ---</span>
+        </span>
+        <span class="badge bg-dark border border-secondary py-2 px-3">
+          <i class="fas fa-stopwatch text-info me-1"></i><span id="student-live-timer">00:00</span>
+        </span>
+        <span class="badge bg-warning text-dark py-2 px-3 fw-bold" id="student-live-rank-badge">
+          Puesto #1 / 1
+        </span>
+        <span class="small text-light">
+          🏆 En Meta: <strong id="student-live-finished-count">0</strong>/<strong id="student-live-total-count">0</strong>
+        </span>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="oca-traffic-pill green" id="student-live-green">🟢 0</span>
+        <span class="oca-traffic-pill yellow" id="student-live-yellow">🟡 0</span>
+        <span class="oca-traffic-pill red" id="student-live-red">🔴 0</span>
+      </div>
+    </div>
+
+    <!-- Banner cuando el alumno YA LLEGÓ a 63 en En Vivo pero la carrera continúa -->
+    <div id="oca-live-finished-wait" class="alert alert-success d-none mb-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <strong class="fs-5">🏆 ¡Has llegado al Jardín de la Oca (63)!</strong>
+          <div class="small" id="student-live-wait-desc">Esperando a que lleguen tus compañeros o el docente publique el podio oficial...</div>
+        </div>
+        <span class="badge bg-warning text-dark fs-6 py-2 px-3" id="student-live-wait-rank">Puesto provisional: #1</span>
+      </div>
+    </div>
+
+    <!-- Barra HUD superior -->
+    <div class="oca-hud-bar mb-3">
+      <div class="oca-hud-stats">
+        <div class="oca-stat-pill">
+          <span class="oca-stat-label">Casilla</span>
+          <span class="oca-stat-value text-warning" id="hud-position">Salida (0/63)</span>
+        </div>
+        <div class="oca-stat-pill">
+          <span class="oca-stat-label">Tiradas</span>
+          <span class="oca-stat-value text-info" id="hud-rolls">0</span>
+        </div>
+        <div class="oca-stat-pill">
+          <span class="oca-stat-label">Turnos</span>
+          <span class="oca-stat-value" id="hud-turns">0</span>
+        </div>
+        <div class="oca-stat-pill">
+          <span class="oca-stat-label">Consultas OK</span>
+          <span class="oca-stat-value text-success" id="hud-solved">0</span>
+        </div>
+        <div class="oca-stat-pill">
+          <span class="oca-stat-label">Precisión</span>
+          <span class="oca-stat-value text-primary" id="hud-accuracy">100%</span>
+        </div>
+        <div class="oca-stat-pill d-none d-xl-flex">
+          <span class="oca-stat-label">Partidas ganadas</span>
+          <span class="oca-stat-value text-warning" id="hud-wins">0</span>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50 py-2 px-2 d-none d-md-inline-flex align-items-center" id="hud-next-xp">
+          <i class="fas fa-bolt me-1"></i>Próxima victoria: +85 XP
+        </span>
+        <button class="btn btn-sm btn-outline-danger" id="btn-new-game" title="Reiniciar partida desde la casilla de salida">
+          <i class="fas fa-redo me-1"></i>Nueva Partida
+        </button>
+      </div>
+    </div>
+
+    <!-- Layout Principal: Tablero (izquierda) + Consola SQL (derecha) -->
+    <div class="row g-3 align-items-start">
+
+      <!-- COLUMNA IZQUIERDA: TABLERO ESPIRAL + DADO -->
+      <div class="col-12 col-xl-7">
+        <div class="oca-board-shell">
+          <div class="oca-board-header">
+            <div class="d-flex align-items-center gap-2">
+              <span class="fs-5">🦆</span>
+              <div>
+                <h6 class="mb-0 fw-bold">Tablero Oficial · 63 Casillas</h6>
+                <small class="text-secondary" id="board-subtitle">De Oca a Oca y tiro porque me toca · 6 temáticas SQL</small>
+              </div>
+            </div>
+            <div class="oca-start-pill" id="oca-start-badge">
+              <i class="fas fa-flag me-1"></i>SALIDA (0)
+            </div>
+          </div>
+
+          <!-- Tablero Espiral Ilustrado SVG (62 casillas en espiral + Gran Jardín de la Oca 63 en el centro) -->
+          <div class="oca-board-stage" id="oca-board-stage">
+            <svg class="oca-spiral-svg" id="oca-spiral-svg" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Tablero espiral de La Oca SQL con 63 casillas"></svg>
+            <!-- Tooltip flotante interactivo -->
+            <div class="oca-board-tooltip d-none" id="oca-board-tooltip"></div>
+            <!-- Ficha del jugador animada sobre el tablero -->
+            <div class="oca-pawn" id="oca-pawn" title="Tu ficha">
+              <img id="oca-pawn-avatar" src="" alt="Ficha">
+              <span class="oca-pawn-ring"></span>
+            </div>
+          </div>
+
+          <!-- Panel de Dado y Estado del Turno -->
+          <div class="oca-dice-bar mt-3">
+            <div class="d-flex align-items-center gap-3">
+              <div class="oca-die" id="oca-die" data-face="6" aria-label="Dado">
+                <span class="die-pip p1"></span>
+                <span class="die-pip p2"></span>
+                <span class="die-pip p3"></span>
+                <span class="die-pip p4"></span>
+                <span class="die-pip p5"></span>
+                <span class="die-pip p6"></span>
+                <span class="die-pip p7"></span>
+                <span class="die-pip p8"></span>
+                <span class="die-pip p9"></span>
+              </div>
+              <div class="flex-grow-1">
+                <div class="oca-event-title fw-bold" id="oca-event-title">¡Bienvenido a La Oca SQL!</div>
+                <div class="oca-event-desc small text-secondary" id="oca-event-desc">
+                  Tira el dado para comenzar tu aventura hacia el Jardín de la Oca (casilla 63).
+                </div>
+              </div>
+            </div>
+            <div class="oca-dice-actions">
+              <button class="btn btn-warning text-dark fw-bold btn-lg rounded-pill px-4 shadow-sm oca-roll-btn" id="btn-roll-dice">
+                <i class="fas fa-dice me-2"></i>Tirar el Dado
+              </button>
+            </div>
+          </div>
+
+          <!-- Leyenda rápida de temáticas -->
+          <div class="oca-themes-strip mt-3" id="oca-themes-strip"></div>
+        </div>
+      </div>
+
+      <!-- COLUMNA DERECHA: CONSOLA DE CONSULTAS SQL / BITÁCORA -->
+      <div class="col-12 col-xl-5">
+
+        <!-- Estado A: Sin consulta pendiente (listo para tirar) -->
+        <div class="oca-card p-4" id="panel-idle">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="fw-bold mb-0"><i class="fas fa-compass text-warning me-2"></i>Turno Listo</h5>
+            <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25">
+              <i class="fas fa-unlock me-1"></i>Dado desbloqueado
+            </span>
+          </div>
+          <p class="small text-secondary mb-3" id="idle-status-msg">
+            Pulsa <strong>Tirar el Dado</strong> (o la tecla <kbd>Espacio</kbd>) para avanzar por el tablero. Si caes en una <strong>Oca</strong>, <strong>Puente</strong> o <strong>Dados</strong> saltarás y volverás a tirar; en el resto de casillas tendrás que resolver una consulta SQL de una sola tabla para poder volver a tirar.
+          </p>
+
+          <div class="oca-mini-rules mb-3">
+            <div class="oca-mini-rule"><span>🦆</span> <strong>Ocas (5,9,14…):</strong> Salta a la siguiente y vuelves a tirar.</div>
+            <div class="oca-mini-rule"><span>🌉</span> <strong>Puentes (6↔12) y 🎲 Dados (26↔53):</strong> Saltas y vuelves a tirar.</div>
+            <div class="oca-mini-rule"><span>🏨</span> <strong>Posada (19) y 🕳️ Pozo (31):</strong> 2 turnos sin tirar → 2 consultas (1/turno).</div>
+            <div class="oca-mini-rule"><span>⛓️</span> <strong>Cárcel (52):</strong> 3 turnos sin tirar → 3 consultas (1/turno).</div>
+            <div class="oca-mini-rule"><span>🌀</span> <strong>Laberinto (42→30) y 💀 Calavera (58→1):</strong> Retrocedes y resuelves consulta.</div>
+          </div>
+
+          <h6 class="small text-uppercase text-secondary fw-bold mb-2">
+            <i class="fas fa-history me-1"></i>Bitácora de la Partida
+          </h6>
+          <div class="oca-log-list" id="oca-log-list">
+            <div class="oca-log-empty text-secondary small">Aún no has tirado el dado en esta partida.</div>
+          </div>
+        </div>
+
+        <!-- Estado B: Reto SQL activo -->
+        <div class="oca-card p-0 overflow-hidden d-none" id="panel-challenge">
+          <!-- Cabecera temática -->
+          <div class="oca-challenge-header" id="challenge-header">
+            <div class="d-flex align-items-center gap-2">
+              <span class="oca-challenge-theme-icon" id="challenge-theme-icon">🫓</span>
+              <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <span class="fw-bold" id="challenge-theme-name">El Arepazo</span>
+                  <span class="badge bg-dark bg-opacity-50" id="challenge-square-badge">Casilla 1</span>
+                </div>
+                <small class="opacity-75" id="challenge-table-hint">Tabla objetivo: Platos</small>
+              </div>
+            </div>
+            <div id="challenge-penalty-badge" class="badge bg-danger text-white d-none">
+              Penalización 1/2
+            </div>
+          </div>
+
+          <div class="p-3 p-md-4">
+            <!-- Aviso de nivel -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+              <span class="badge bg-secondary bg-opacity-25 text-secondary border border-secondary border-opacity-25">
+                <i class="fas fa-table me-1"></i>1 sola tabla · Sin GROUP BY ni HAVING
+              </span>
+              <div class="d-flex gap-1">
+                <button class="btn btn-xs btn-outline-info" id="btn-toggle-schema">
+                  <i class="fas fa-database me-1"></i>Ver tabla y datos
+                </button>
+                <button class="btn btn-xs btn-outline-warning" id="btn-show-hint">
+                  <i class="fas fa-lightbulb me-1"></i>Pista
+                </button>
+              </div>
+            </div>
+
+            <!-- Enunciado -->
+            <div class="oca-prompt-box mb-3" id="challenge-enunciado">
+              Cargando pregunta...
+            </div>
+
+            <!-- Pista desplegable -->
+            <div class="alert alert-warning py-2 px-3 small mb-3 d-none" id="challenge-hint-box"></div>
+
+            <!-- Inspector de esquema y datos de muestra -->
+            <div class="oca-schema-drawer mb-3 d-none" id="challenge-schema-drawer">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small fw-bold text-info" id="schema-drawer-title">
+                  <i class="fas fa-table me-1"></i>Tabla: —
+                </span>
+                <div class="d-flex gap-1">
+                  <button class="btn btn-xs btn-outline-secondary" id="btn-schema-all-tables" title="Ver todas las tablas de esta BD">
+                    Todas las tablas
+                  </button>
+                  <button class="btn btn-xs btn-outline-secondary" id="btn-close-schema">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+              </div>
+              <div id="schema-columns-pills" class="d-flex flex-wrap gap-1 mb-2"></div>
+              <div id="schema-sample-table" class="table-responsive oca-mini-table-wrap"></div>
+            </div>
+
+            <!-- Editor SQL -->
+            <div class="mb-2">
+              <label for="oca-sql-input" class="form-label small text-secondary fw-semibold mb-1 d-flex justify-content-between">
+                <span><i class="fas fa-terminal me-1"></i>Tu consulta SQL</span>
+                <span class="text-muted" style="font-size:0.72rem;"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> para ejecutar</span>
+              </label>
+              <textarea id="oca-sql-input" class="form-control oca-sql-textarea" rows="4" spellcheck="false" placeholder="SELECT ... FROM ... WHERE ...;"></textarea>
+            </div>
+
+            <!-- Botonera del editor -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary" id="btn-clear-sql">
+                  <i class="fas fa-eraser me-1"></i>Limpiar
+                </button>
+                <button class="btn btn-sm btn-outline-warning d-none" id="btn-teacher-solution" title="Solo visible en Vista Previa Docente">
+                  <i class="fas fa-key me-1"></i>Solución
+                </button>
+              </div>
+              <button class="btn btn-success fw-bold px-4 rounded-pill" id="btn-run-sql">
+                <i class="fas fa-play me-2"></i>Comprobar Consulta
+              </button>
+            </div>
+
+            <!-- Feedback -->
+            <div id="challenge-feedback" class="d-none mb-3"></div>
+
+            <!-- Resultado SQLite -->
+            <div id="challenge-result-wrap" class="d-none">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="small fw-semibold text-secondary"><i class="fas fa-poll-h me-1"></i>Resultado devuelto por tu consulta</span>
+                <span class="badge bg-secondary" id="challenge-result-count">0 filas</span>
+              </div>
+              <div class="table-responsive oca-result-table-wrap" id="challenge-result-table"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Modal: Reglas de La Oca SQL -->
+<div class="modal fade" id="modalOcaRules" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content bg-dark border-secondary">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title fw-bold"><span class="me-2">🦆</span>Reglas de La Oca SQL</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body small">
+        <p>
+          <strong>Objetivo:</strong> Recorre las <strong>63 casillas</strong> del tablero espiral clásico hasta llegar con tirada exacta al <strong>Jardín de la Oca (casilla 63)</strong>. Si te pasas de 63, rebotas hacia atrás tantas casillas como te sobren.
+        </p>
+        <h6 class="fw-bold text-warning mt-3">Casillas Especiales Estándar</h6>
+        <ul class="mb-3">
+          <li><strong>🦆 Ocas (5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54, 59):</strong> <em>«De oca a oca y tiro porque me toca»</em>. Saltas automáticamente a la siguiente Oca (la 59 te lleva directo al 63) y vuelves a tirar <strong>sin resolver consulta</strong>.</li>
+          <li><strong>🌉 Puentes (6 y 12):</strong> <em>«De puente a puente y tiro porque me lleva la corriente»</em>. Saltas al otro puente y vuelves a tirar.</li>
+          <li><strong>🎲 Dados (26 y 53):</strong> <em>«De dado a dado y tiro porque me ha tocado»</em>. Saltas a la otra casilla de Dados y vuelves a tirar.</li>
+          <li><strong>🏨 La Posada (19) y 🕳️ El Pozo (31):</strong> Penalización de <strong>2 turnos sin tirar</strong>. Deberás resolver <strong>2 consultas</strong> (1 por cada turno de penalización) antes de volver a lanzar el dado.</li>
+          <li><strong>⛓️ La Cárcel (52):</strong> Penalización de <strong>3 turnos sin tirar</strong>. Deberás resolver <strong>3 consultas</strong> (1 por cada turno de condena) para quedar libre.</li>
+          <li><strong>🌀 El Laberinto (42):</strong> Retrocedes a la casilla <strong>30</strong> y resuelves su consulta temática.</li>
+          <li><strong>💀 La Calavera (58):</strong> Vuelves a la casilla <strong>1</strong> y resuelves su consulta temática.</li>
+        </ul>
+        <h6 class="fw-bold text-info mt-3">Casillas Temáticas y Nivel SQL</h6>
+        <p class="mb-2">
+          Las <strong>40 casillas temáticas</strong> pertenecen a <strong>6 bases de datos reales</strong> distintas (El Arepazo, Pokémon Kanto, Liga NBA, Reino MMORPG, Hogwarts y Dungeon Crawler). Cada temática dispone de <strong>20 preguntas únicas</strong> elegidas al azar (120 en total).
+        </p>
+        <p class="mb-0 text-secondary">
+          Todas las consultas son de <strong>una sola tabla</strong> (consultas básicas con <code>SELECT</code>, <code>DISTINCT</code>, <code>WHERE</code>, <code>AND/OR</code>, <code>BETWEEN</code>, <code>IN</code>, <code>LIKE</code>, <code>IS NULL</code>, <code>ORDER BY</code>, <code>LIMIT</code> y funciones básicas), <strong>sin <code>GROUP BY</code>, sin <code>HAVING</code> y sin <code>JOIN</code></strong>.
+        </p>
+      </div>
+      <div class="modal-footer border-secondary">
+        <button type="button" class="btn btn-warning text-dark fw-bold" data-bs-dismiss="modal">¡Entendido!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Unirse a Partida En Vivo (PIN) -->
+<div class="modal fade" id="modalJoinOcaLive" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-dark border-danger">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title fw-bold">
+          <i class="fas fa-broadcast-tower text-danger me-2"></i>Unirse a Carrera En Vivo
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small text-secondary mb-3">
+          Introduce el <strong>PIN de 6 dígitos</strong> que proyecta tu docente para competir en velocidad por el Jardín de la Oca (casilla 63).
+        </p>
+
+        <!-- Salas abiertas detectadas en la clase -->
+        <div id="join-live-open-rooms" class="mb-3 d-none"></div>
+
+        <div class="input-group input-group-lg mb-2">
+          <input type="text" id="input-live-pin" class="form-control bg-black text-warning fw-bold text-center font-monospace border-secondary" maxlength="7" placeholder="123 456" inputmode="numeric">
+          <button class="btn btn-danger fw-bold px-4" id="btn-confirm-join-pin">
+            Entrar <i class="fas fa-arrow-right ms-1"></i>
+          </button>
+        </div>
+        <div id="join-live-error" class="text-danger small d-none"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Victoria (Jardín de la Oca - Casilla 63) -->
+<div class="modal fade" id="modalOcaVictory" tabindex="-1" data-bs-backdrop="static" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-dark border-warning text-center p-3">
+      <div class="modal-body">
+        <div class="display-3 mb-2">🏆🦆</div>
+        <h3 class="fw-bold text-warning mb-1">¡Llegaste al Jardín de la Oca!</h3>
+        <p class="text-secondary small mb-3" id="victory-subtitle">Has completado las 63 casillas dominando las consultas SQL básicas.</p>
+
+        <div class="row g-2 mb-3">
+          <div class="col-4">
+            <div class="p-2 rounded bg-black bg-opacity-50 border border-secondary">
+              <div class="small text-secondary">Tiradas</div>
+              <div class="fs-5 fw-bold text-info" id="vic-rolls">0</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-2 rounded bg-black bg-opacity-50 border border-secondary">
+              <div class="small text-secondary">Consultas OK</div>
+              <div class="fs-5 fw-bold text-success" id="vic-solved">0</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-2 rounded bg-black bg-opacity-50 border border-secondary">
+              <div class="small text-secondary">Precisión</div>
+              <div class="fs-5 fw-bold text-warning" id="vic-accuracy">100%</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="victory-xp-box" class="alert alert-success py-2 small fw-semibold mb-3 d-none"></div>
+        <div id="victory-medals-box" class="mb-3 d-none"></div>
+
+        <div class="d-flex justify-content-center gap-2 mt-2">
+          <button class="btn btn-outline-secondary" id="btn-victory-back">
+            <i class="fas fa-gamepad me-1"></i>Volver a Juegos
+          </button>
+          <button class="btn btn-warning text-dark fw-bold px-4" id="btn-victory-replay">
+            <i class="fas fa-redo me-1"></i>Jugar otra vez
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script>window.FIREBASE_CONFIG = FIREBASE_CONFIG; window.APP_CONFIG = APP_CONFIG;</script>
+<script src="../js/ejercicios-data.js?v=13"></script>
+<script type="module" src="js/oca-sql.js?v=3"></script>
+</body>
+</html>

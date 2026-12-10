@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La Oca SQL En Vivo · Proyector Docente — AprenderSQL</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/task-shared.css">
+  <link rel="stylesheet" href="css/oca-sql.css?v=3">
+  <link rel="stylesheet" href="css/oca-live.css?v=1">
+  <script src="../js/theme-switcher.js"></script>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+</head>
+<body class="task-body oca-body">
+
+<nav class="task-navbar">
+  <div class="brand cursor-pointer" id="btn-host-back">
+    <i class="fas fa-arrow-left me-2 text-secondary"></i>
+    <div class="icon" style="background:linear-gradient(135deg,#ef4444,#f59e0b);"><i class="fas fa-broadcast-tower text-white"></i></div>
+    <div class="d-flex flex-column lh-1">
+      <span class="fw-bold">La Oca SQL · En Vivo</span>
+      <small class="text-secondary" style="font-size:0.72rem;" id="host-navbar-subtitle">Panel de Proyección Docente</small>
+    </div>
+  </div>
+
+  <div class="d-flex align-items-center gap-2 gap-md-3">
+    <a href="oca-sql.html" id="btn-go-individual-preview" class="btn btn-sm btn-outline-success">
+      <i class="fas fa-dice me-1"></i><span class="d-none d-md-inline">Modo Individual</span>
+    </a>
+    <div class="user-profile dropdown">
+      <div class="d-flex align-items-center gap-2 cursor-pointer" data-bs-toggle="dropdown">
+        <span class="text-sm fw-medium d-none d-lg-block text-secondary" id="user-name">Docente</span>
+        <img src="" alt="avatar" id="user-avatar" style="width:32px;height:32px;border-radius:50%;background:#1e293b">
+      </div>
+      <ul class="dropdown-menu dropdown-menu-end shadow">
+        <li><a class="dropdown-item" href="../admin/dashboard.html"><i class="fas fa-chalkboard-teacher me-2"></i>Panel Docente</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="#" id="btn-logout"><i class="fas fa-sign-out-alt me-2"></i>Cerrar sesión</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="oca-main container-fluid py-3 px-2 px-md-4">
+
+  <!-- Carga inicial -->
+  <div id="host-loading" class="text-center py-5">
+    <div class="spinner"></div>
+    <p class="text-secondary mt-3 mb-0">Preparando proyector de La Oca SQL En Vivo...</p>
+  </div>
+
+  <!-- VISTA 1: SETUP (CREAR PARTIDA COMPETITIVA) -->
+  <section id="host-setup-view" class="d-none">
+    <div class="oca-card p-4 p-md-5 mx-auto text-center" style="max-width:780px;">
+      <div class="display-4 mb-2">🦆🏁</div>
+      <span class="badge bg-danger mb-2" id="host-setup-class-badge">Modo Competitivo En Vivo</span>
+      <h2 class="fw-bold mb-2">La Oca SQL · Carrera de Velocidad</h2>
+      <p class="text-secondary mb-4 mx-auto" style="max-width:600px;">
+        Proyecta el tablero espiral de 63 casillas en clase. Todos los alumnos tiran el dado y resuelven consultas básicas de una sola tabla a toda velocidad. <strong>¡Gana quien llegue primero al Jardín de la Oca (63)!</strong> Cuando el primero llegue, la carrera sigue activa hasta que lleguen todos o tú pulses finalizar.
+      </p>
+
+      <div class="row g-2 text-start mb-4">
+        <div class="col-md-4">
+          <div class="p-3 rounded border border-secondary bg-black bg-opacity-50 h-100">
+            <div class="fw-bold text-warning mb-1">🥇🥈🥉 Podio & XP Extra</div>
+            <div class="small text-secondary">Oro <strong>+120 XP</strong> · Plata <strong>+85 XP</strong> · Bronce <strong>+60 XP</strong> · Meta <strong>+35 XP</strong> + medallas exclusivas En Vivo.</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 rounded border border-secondary bg-black bg-opacity-50 h-100">
+            <div class="fw-bold text-info mb-1">🗺️ Tablero Compartido</div>
+            <div class="small text-secondary">Ves en el proyector el tablero espiral con los avatares de toda la clase moviéndose en directo.</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 rounded border border-secondary bg-black bg-opacity-50 h-100">
+            <div class="fw-bold text-success mb-1">🟢 🟡 🔴 Semáforo SQL</div>
+            <div class="small text-secondary"><strong>Verde</strong> acertada · <strong>Amarillo</strong> SQL válido pero resultado incorrecto · <strong>Rojo</strong> error SQL/regla.</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-danger btn-lg fw-bold px-5 rounded-pill shadow" id="btn-create-live-room">
+        <i class="fas fa-plus-circle me-2"></i>Crear Nueva Carrera En Vivo (PIN)
+      </button>
+
+      <!-- Salas recientes de la clase -->
+      <div id="host-recent-rooms-wrap" class="mt-4 pt-4 border-top border-secondary border-opacity-25 text-start d-none">
+        <h6 class="small text-uppercase text-secondary fw-bold mb-2">
+          <i class="fas fa-history me-1"></i>Salas recientes de esta clase
+        </h6>
+        <div id="host-recent-rooms-list" class="d-flex flex-column gap-2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISTA 2: LOBBY (SALA DE ESPERA CON PIN) -->
+  <section id="host-lobby-view" class="d-none">
+    <div class="oca-card p-4 mx-auto" style="max-width:980px;">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4 border-bottom border-secondary border-opacity-25">
+        <div>
+          <span class="badge bg-warning text-dark mb-1"><span class="oca-live-dot me-1"></span>SALA ABIERTA · ESPERANDO CORREDORES</span>
+          <h3 class="fw-bold mb-0">¡Uníos a La Oca SQL con este PIN!</h3>
+          <p class="small text-secondary mb-0">Los alumnos entran en <strong>Juegos SQL → La Oca SQL → Unirse En Vivo (PIN)</strong>.</p>
+        </div>
+        <div class="d-flex flex-column align-items-center gap-2">
+          <div class="oca-live-pin-box">
+            <span class="oca-live-pin-digits" id="lobby-pin-display">--- ---</span>
+            <button class="btn btn-sm btn-outline-warning" id="btn-copy-pin" title="Copiar PIN">
+              <i class="fas fa-copy"></i>
+            </button>
+          </div>
+          <small class="text-secondary" id="lobby-class-label"></small>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">
+          <i class="fas fa-users text-info me-2"></i>Alumnos conectados: <span class="text-warning" id="lobby-players-count">0</span>
+        </h5>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-danger btn-sm" id="btn-cancel-lobby">
+            <i class="fas fa-trash-alt me-1"></i>Cerrar Sala
+          </button>
+          <button class="btn btn-success btn-lg fw-bold px-4 rounded-pill shadow" id="btn-start-live-game" disabled>
+            <i class="fas fa-flag-checkered me-2"></i>¡Iniciar Carrera!
+          </button>
+        </div>
+      </div>
+
+      <div class="oca-lobby-grid" id="lobby-players-grid"></div>
+    </div>
+  </section>
+
+  <!-- VISTA 3: CARRERA EN VIVO (TABLERO ESPIRAL CON TODOS LOS AVATARES + RANKING SEMÁFORO) -->
+  <section id="host-playing-view" class="d-none">
+    <!-- Barra superior de control -->
+    <div class="oca-live-hud-strip mb-3">
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <span class="badge bg-danger py-2 px-3 fs-6">
+          <span class="oca-live-dot me-2" style="background:#fff;"></span>CARRERA EN VIVO
+        </span>
+        <span class="font-monospace fw-bold text-warning fs-5">PIN: <span id="playing-pin-display">--- ---</span></span>
+        <span class="badge bg-dark border border-secondary py-2 px-3 fs-6">
+          <i class="fas fa-stopwatch text-info me-1"></i><span id="playing-timer">00:00</span>
+        </span>
+        <span class="badge bg-success bg-opacity-25 text-success border border-success py-2 px-3 fs-6">
+          🏆 En Meta: <strong id="playing-finished-count">0</strong> / <strong id="playing-total-count">0</strong>
+        </span>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-warning text-dark fw-bold rounded-pill px-4" id="btn-finish-live-game">
+          <i class="fas fa-trophy me-2"></i>Finalizar Carrera y Mostrar Podio
+        </button>
+      </div>
+    </div>
+
+    <!-- Banner cuando el 1º, 2º o 3º llegan a la meta (la carrera continúa) -->
+    <div id="host-first-arrivals-banner" class="alert alert-warning d-none py-2 px-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div id="host-first-arrivals-text" class="fw-semibold"></div>
+      <small class="text-dark opacity-75">La partida continúa hasta que lleguen todos o pulses <strong>Finalizar Carrera</strong>.</small>
+    </div>
+
+    <!-- Aviso de cuenta atrás cuando TODOS hayan llegado -->
+    <div id="host-all-finished-alert" class="alert alert-success d-none align-items-center justify-content-between py-2 px-3 mb-3">
+      <div class="fw-bold">
+        🎉 ¡Todos los corredores han llegado al Jardín de la Oca! Mostrando podio en <span id="all-finished-countdown">5</span>s...
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-sm btn-outline-light" id="btn-cancel-autofinish">Esperar</button>
+        <button class="btn btn-sm btn-warning text-dark fw-bold" id="btn-finish-now">Ver Podio Ya</button>
+      </div>
+    </div>
+
+    <!-- Split Proyector: Tablero Espiral (izquierda) + Clasificación Semáforo (derecha) -->
+    <div class="row g-3 align-items-start">
+      <div class="col-12 col-xl-7">
+        <div class="oca-board-shell">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="fs-5">🦆</span>
+              <h6 class="mb-0 fw-bold">Tablero en Directo · Todas las Posiciones</h6>
+            </div>
+            <div class="small text-secondary">Pasa el cursor por cualquier ficha o casilla</div>
+          </div>
+          <div class="oca-board-stage" id="host-board-stage">
+            <svg class="oca-spiral-svg" id="host-spiral-svg" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="oca-live-pawns-layer" id="host-pawns-layer"></div>
+            <div class="oca-board-tooltip d-none" id="host-board-tooltip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-xl-5">
+        <div class="oca-card p-3">
+          <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom border-secondary border-opacity-25">
+            <h5 class="fw-bold mb-0"><i class="fas fa-flag-checkered text-warning me-2"></i>Carrera en Directo</h5>
+            <div class="small text-secondary">
+              <span class="me-2" title="Consultas acertadas">🟢 OK</span>
+              <span class="me-2" title="SQL válido pero resultado incorrecto">🟡 Inc.</span>
+              <span title="Error SQL o regla prohibida">🔴 Err.</span>
+            </div>
+          </div>
+          <div class="oca-race-list" id="host-race-list">
+            <div class="text-center text-secondary py-4">Esperando movimientos...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISTA 4: PODIO FINAL Y REPARTO DE XP / MEDALLAS -->
+  <section id="host-podium-view" class="d-none">
+    <div class="oca-card p-4 mx-auto" style="max-width:1100px;">
+      <div class="text-center mb-4">
+        <span class="badge bg-warning text-dark px-3 py-2 mb-2">🏆 CARRERA FINALIZADA</span>
+        <h2 class="fw-bold mb-1">Podio Oficial · La Oca SQL En Vivo</h2>
+        <p class="text-secondary mb-0" id="podium-subtitle"></p>
+      </div>
+
+      <div id="host-podium-container"></div>
+
+      <div class="d-flex flex-wrap justify-content-center gap-3 mt-4 pt-3 border-top border-secondary border-opacity-25">
+        <button class="btn btn-outline-secondary px-4" id="btn-podium-back-class">
+          <i class="fas fa-arrow-left me-2"></i>Volver a la Clase
+        </button>
+        <button class="btn btn-danger fw-bold px-4 rounded-pill" id="btn-play-new-live">
+          <i class="fas fa-redo me-2"></i>Crear Otra Carrera En Vivo
+        </button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script>window.FIREBASE_CONFIG = FIREBASE_CONFIG; window.APP_CONFIG = APP_CONFIG;</script>
+<script src="../js/ejercicios-data.js?v=13"></script>
+<script type="module" src="js/oca-sql-live-host.js?v=1"></script>
+</body>
+</html>

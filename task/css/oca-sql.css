@@ -1,0 +1,509 @@
+/* task/css/oca-sql.css — La Oca SQL: Consultas Básicas */
+
+.oca-main {
+  max-width: 1520px;
+  margin: 0 auto;
+}
+
+.oca-card,
+.oca-board-shell {
+  background: var(--bg-card, #111827);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
+.oca-board-shell {
+  padding: 1rem 1.1rem;
+  background: radial-gradient(circle at 50% 42%, rgba(245, 158, 11, 0.08), transparent 62%),
+              var(--bg-card, #111827);
+}
+
+/* HUD BAR */
+.oca-hud-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  background: var(--bg-card, #111827);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 14px;
+}
+
+.oca-hud-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.oca-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  font-size: 0.82rem;
+}
+
+.oca-stat-label {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.oca-stat-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* BOARD HEADER */
+.oca-board-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.oca-start-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  transition: all 0.25s ease;
+}
+
+.oca-start-pill.is-here {
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.35);
+  background: rgba(16, 185, 129, 0.32);
+}
+
+/* ILLUSTRATED SPIRAL SVG BOARD STAGE (1000 x 800 aspect 5:4) */
+.oca-board-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 800;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 48%, #163b2c 0%, #0d241c 56%, #071410 100%);
+  border: 3px solid #c5923c;
+  box-shadow:
+    inset 0 0 0 3px rgba(251, 191, 36, 0.22),
+    inset 0 0 48px rgba(0, 0, 0, 0.72),
+    0 14px 36px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  user-select: none;
+}
+
+.oca-spiral-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* SVG Tile Interactions */
+.oca-svg-tile {
+  cursor: pointer;
+  transition: filter 0.18s ease, opacity 0.18s ease;
+}
+
+.oca-svg-tile:hover {
+  filter: brightness(1.18) drop-shadow(0 0 8px rgba(250, 204, 21, 0.55));
+}
+
+.oca-svg-tile .tile-shape {
+  transition: stroke 0.2s ease, stroke-width 0.2s ease, filter 0.2s ease;
+}
+
+.oca-svg-tile.is-current .tile-shape {
+  stroke: #ffffff !important;
+  stroke-width: 3.4 !important;
+  filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.95));
+}
+
+.oca-svg-tile.is-jump-flash {
+  animation: ocaSvgFlash 0.75s ease;
+}
+
+@keyframes ocaSvgFlash {
+  0%, 100% { filter: brightness(1); }
+  45% { filter: brightness(1.55) drop-shadow(0 0 16px #fde047); }
+}
+
+.oca-meta-group {
+  cursor: pointer;
+  transition: filter 0.22s ease;
+}
+
+.oca-meta-group:hover {
+  filter: brightness(1.1) drop-shadow(0 0 14px rgba(250, 204, 21, 0.7));
+}
+
+.oca-meta-group.is-current {
+  animation: ocaMetaPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes ocaMetaPulse {
+  0%, 100% { filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.7)); }
+  50% { filter: drop-shadow(0 0 24px rgba(254, 240, 138, 1)); }
+}
+
+/* Floating Board Tooltip */
+.oca-board-tooltip {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  max-width: 240px;
+  padding: 0.45rem 0.65rem;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  color: #f8fafc;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+  transform: translate(-50%, -115%);
+}
+
+/* PLAYER PAWN (positioned via percentage left/top matching SVG 1000x800 viewBox) */
+.oca-pawn {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(24px, 3.6%, 40px);
+  height: clamp(24px, 4.5%, 40px);
+  transform: translate(-50%, -50%);
+  z-index: 15;
+  pointer-events: none;
+  transition: left 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+              top 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+              opacity 0.2s ease;
+  opacity: 0;
+}
+
+.oca-pawn.is-visible {
+  opacity: 1;
+}
+
+.oca-pawn img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2.5px solid #fef08a;
+  background: #0f172a;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
+  position: relative;
+  z-index: 2;
+}
+
+.oca-pawn-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(250, 204, 21, 0.85);
+  animation: ocaPawnPulse 1.5s ease-out infinite;
+  z-index: 1;
+}
+
+@keyframes ocaPawnPulse {
+  0% { transform: scale(0.88); opacity: 0.95; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* JUMP ARC SVG */
+.oca-jump-arc {
+  fill: none;
+  stroke: #fde047;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 10 7;
+  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.95));
+  animation: ocaDashMove 0.65s linear infinite;
+}
+
+.oca-jump-arc.is-danger {
+  stroke: #f87171;
+  filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.95));
+}
+
+@keyframes ocaDashMove {
+  to { stroke-dashoffset: -34; }
+}
+
+/* DICE BAR */
+.oca-dice-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+/* CSS 3D-STYLE DIE */
+.oca-die {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #fffbeb, #fde68a);
+  border: 2px solid #f59e0b;
+  box-shadow: 0 6px 0 #b45309, 0 10px 20px rgba(0, 0, 0, 0.45);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 8px;
+  gap: 3px;
+  transition: transform 0.2s ease;
+}
+
+.oca-die.is-rolling {
+  animation: ocaDieRoll 0.16s linear infinite;
+}
+
+@keyframes ocaDieRoll {
+  0% { transform: rotate(0deg) scale(1.06); }
+  25% { transform: rotate(-14deg) scale(1.12); }
+  50% { transform: rotate(12deg) scale(1.05); }
+  75% { transform: rotate(-8deg) scale(1.1); }
+  100% { transform: rotate(0deg) scale(1.06); }
+}
+
+.die-pip {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #1e293b;
+  margin: auto;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.1s ease, transform 0.1s ease;
+}
+
+/* Pip patterns for faces 1..6 */
+.oca-die[data-face="1"] .p5,
+.oca-die[data-face="2"] .p1, .oca-die[data-face="2"] .p9,
+.oca-die[data-face="3"] .p1, .oca-die[data-face="3"] .p5, .oca-die[data-face="3"] .p9,
+.oca-die[data-face="4"] .p1, .oca-die[data-face="4"] .p3, .oca-die[data-face="4"] .p7, .oca-die[data-face="4"] .p9,
+.oca-die[data-face="5"] .p1, .oca-die[data-face="5"] .p3, .oca-die[data-face="5"] .p5, .oca-die[data-face="5"] .p7, .oca-die[data-face="5"] .p9,
+.oca-die[data-face="6"] .p1, .oca-die[data-face="6"] .p3, .oca-die[data-face="6"] .p4, .oca-die[data-face="6"] .p6, .oca-die[data-face="6"] .p7, .oca-die[data-face="6"] .p9 {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.oca-roll-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+/* THEMES LEGEND STRIP */
+.oca-themes-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.oca-theme-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.24rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid var(--chip-color, #64748b);
+  color: #e2e8f0;
+}
+
+/* RIGHT PANEL: IDLE & LOG */
+.oca-mini-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  font-size: 0.8rem;
+}
+
+.oca-mini-rule {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  color: #cbd5e1;
+}
+
+.oca-log-list {
+  max-height: 250px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-right: 4px;
+}
+
+.oca-log-item {
+  font-size: 0.78rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.6);
+  border-left: 3px solid #64748b;
+  color: #cbd5e1;
+}
+
+.oca-log-item.kind-oca { border-left-color: #fbbf24; }
+.oca-log-item.kind-success { border-left-color: #10b981; }
+.oca-log-item.kind-penalty { border-left-color: #ef4444; }
+.oca-log-item.kind-info { border-left-color: #38bdf8; }
+
+/* CHALLENGE PANEL */
+.oca-challenge-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.15rem;
+  background: linear-gradient(135deg, var(--theme-color, #f59e0b), rgba(15, 23, 42, 0.95));
+  color: #ffffff;
+}
+
+.oca-challenge-theme-icon {
+  font-size: 1.8rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+}
+
+.oca-prompt-box {
+  padding: 0.95rem 1.05rem;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #f8fafc;
+}
+
+.oca-prompt-box code {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.12);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+}
+
+.oca-schema-drawer {
+  padding: 0.75rem;
+  border-radius: 10px;
+  background: rgba(2, 6, 23, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.oca-col-pill {
+  font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #7dd3fc;
+}
+
+.oca-mini-table-wrap,
+.oca-result-table-wrap {
+  max-height: 190px;
+  overflow: auto;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.oca-mini-table-wrap table,
+.oca-result-table-wrap table {
+  font-size: 0.76rem;
+  margin-bottom: 0;
+}
+
+.oca-sql-textarea {
+  font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9rem;
+  background: #0b1120 !important;
+  color: #e2e8f0 !important;
+  border: 1.5px solid rgba(148, 163, 184, 0.32) !important;
+  border-radius: 10px;
+  resize: vertical;
+}
+
+.oca-sql-textarea:focus {
+  border-color: #f59e0b !important;
+  box-shadow: 0 0 0 0.2rem rgba(245, 158, 11, 0.22) !important;
+}
+
+.btn-xs {
+  padding: 0.2rem 0.5rem;
+  font-size: 0.74rem;
+}
+
+/* LIGHT THEME SUPPORT */
+[data-bs-theme="light"] .oca-card,
+[data-bs-theme="light"] .oca-board-shell,
+[data-bs-theme="light"] .oca-hud-bar {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+[data-bs-theme="light"] .oca-stat-pill,
+[data-bs-theme="light"] .oca-dice-bar,
+[data-bs-theme="light"] .oca-mini-rules,
+[data-bs-theme="light"] .oca-log-item {
+  background: #f8fafc;
+  color: #1e293b;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+[data-bs-theme="light"] .oca-mini-rule {
+  color: #334155;
+}
+
+[data-bs-theme="light"] .oca-theme-chip {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+[data-bs-theme="light"] .oca-prompt-box {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+[data-bs-theme="light"] .oca-prompt-box code {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.14);
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .oca-board-stage {
+    border-radius: 12px;
+    border-width: 2px;
+  }
+  .oca-dice-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .oca-dice-actions .btn {
+    width: 100%;
+  }
+}

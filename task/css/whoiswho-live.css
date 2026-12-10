@@ -1,0 +1,506 @@
+/* ================================================================
+   whoiswho-live.css — Estilos del Modo En Vivo (Host + Alumno + Podio)
+   AprenderSQL · Compatible con modo oscuro, modo claro y proyector
+   ================================================================ */
+
+/* ── Banner modo En Vivo en pantalla de alumno ── */
+.wiw-live-banner {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.16), rgba(245, 158, 11, 0.12));
+  border: 1.5px solid rgba(239, 68, 68, 0.45);
+  border-radius: var(--radius-lg);
+  padding: 0.85rem 1.2rem;
+  margin-bottom: 1.1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.wiw-live-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75);
+  animation: wiwLivePulse 1.5s infinite;
+  margin-right: 0.4rem;
+}
+
+@keyframes wiwLivePulse {
+  0%   { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); }
+  70%  { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+/* ── Hero PIN Proyector (Docente) ── */
+.wiw-host-pin-hero {
+  background: radial-gradient(circle at top center, rgba(79, 142, 247, 0.22), rgba(15, 23, 42, 0.85) 70%);
+  border: 2px solid rgba(79, 142, 247, 0.45);
+  border-radius: 20px;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.wiw-host-pin-code {
+  font-family: 'Fira Code', monospace;
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  line-height: 1.05;
+  color: #ffffff;
+  text-shadow: 0 4px 28px rgba(79, 142, 247, 0.65);
+  user-select: all;
+}
+
+.wiw-host-join-url {
+  font-size: 1rem;
+  color: #93c5fd;
+}
+
+/* ── Grid de jugadores en Lobby ── */
+.wiw-lobby-players-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 0.85rem;
+}
+
+.wiw-lobby-player-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 14px;
+  background: var(--bg-glass-2);
+  border: 1.5px solid var(--border-glass);
+  animation: wiwPopIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.wiw-lobby-player-chip img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid rgba(79, 142, 247, 0.45);
+}
+
+.wiw-lobby-kick-btn {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease;
+  cursor: pointer;
+}
+
+.wiw-lobby-player-chip:hover .wiw-lobby-kick-btn {
+  opacity: 1;
+}
+
+.wiw-lobby-kick-btn:hover {
+  color: #ef4444;
+}
+
+@keyframes wiwPopIn {
+  from { opacity: 0; transform: scale(0.86) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ── Carrera en Vivo (Leaderboard del Profesor) ── */
+.wiw-race-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.wiw-race-row {
+  display: grid;
+  grid-template-columns: 56px 52px minmax(150px, 1.2fr) minmax(180px, 1.8fr) auto auto;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: 14px;
+  background: var(--bg-glass);
+  border: 1.5px solid var(--border-glass);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.wiw-race-row.is-solved {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.14), rgba(15, 23, 42, 0.65));
+}
+
+.wiw-race-row.rank-1.is-solved {
+  border-color: rgba(251, 191, 36, 0.8);
+  box-shadow: 0 0 24px rgba(251, 191, 36, 0.2);
+}
+
+.wiw-race-rank {
+  font-size: 1.35rem;
+  font-weight: 900;
+  text-align: center;
+  color: var(--text-primary);
+}
+
+.wiw-race-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--border-glass);
+}
+
+.wiw-race-progress-track {
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+  position: relative;
+}
+
+.wiw-race-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #3b82f6, #06b6d4);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wiw-race-row.is-solved .wiw-race-progress-fill {
+  background: linear-gradient(90deg, #10b981, #34d399);
+}
+
+.wiw-race-score-box {
+  min-width: 100px;
+  text-align: right;
+}
+
+.wiw-race-score-val {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: #38bdf8;
+  line-height: 1.1;
+}
+
+@media (max-width: 992px) {
+  .wiw-race-row {
+    grid-template-columns: 42px 44px 1fr auto;
+    grid-template-areas:
+      "rank avatar name score"
+      "prog prog prog pills";
+  }
+  .wiw-race-rank { grid-area: rank; font-size: 1.1rem; }
+  .wiw-race-avatar-cell { grid-area: avatar; }
+  .wiw-race-name-cell { grid-area: name; }
+  .wiw-race-progress-cell { grid-area: prog; }
+  .wiw-race-pills-cell { grid-area: pills; }
+  .wiw-race-score-box { grid-area: score; }
+}
+
+/* ── Podio Olímpico (2º | 1º | 3º) ── */
+.wiw-podium-stage {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 1.1rem;
+  max-width: 960px;
+  margin: 1.5rem auto 0.5rem;
+  padding-top: 1.25rem;
+}
+
+.wiw-podium-stage.is-projector {
+  max-width: 1120px;
+  gap: 1.5rem;
+}
+
+.wiw-podium-col {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  animation: wiwPodiumRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wiw-podium-col.podium-first  { animation-delay: 0.25s; }
+.wiw-podium-col.podium-second { animation-delay: 0.1s; }
+.wiw-podium-col.podium-third  { animation-delay: 0.4s; }
+
+@keyframes wiwPodiumRise {
+  from { opacity: 0; transform: translateY(36px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.wiw-podium-card {
+  position: relative;
+  text-align: center;
+  padding: 1.25rem 0.9rem 1.1rem;
+  border-radius: 18px 18px 0 0;
+  background: var(--bg-glass);
+  border: 2px solid var(--border-glass);
+  border-bottom: none;
+}
+
+.podium-first .wiw-podium-card {
+  border-color: rgba(251, 191, 36, 0.85);
+  background: linear-gradient(180deg, rgba(251, 191, 36, 0.2), rgba(15, 23, 42, 0.82));
+  box-shadow: 0 -10px 35px rgba(251, 191, 36, 0.22);
+}
+
+.podium-second .wiw-podium-card {
+  border-color: rgba(203, 213, 225, 0.65);
+  background: linear-gradient(180deg, rgba(203, 213, 225, 0.14), rgba(15, 23, 42, 0.8));
+}
+
+.podium-third .wiw-podium-card {
+  border-color: rgba(217, 119, 6, 0.65);
+  background: linear-gradient(180deg, rgba(217, 119, 6, 0.14), rgba(15, 23, 42, 0.8));
+}
+
+.wiw-podium-col.is-me .wiw-podium-card {
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.55);
+}
+
+.wiw-podium-crown {
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2rem;
+  filter: drop-shadow(0 4px 10px rgba(251, 191, 36, 0.65));
+}
+
+.wiw-podium-avatar-wrap {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 0.7rem;
+}
+
+.podium-first .wiw-podium-avatar-wrap {
+  width: 112px;
+  height: 112px;
+}
+
+.wiw-podium-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  background: #0f172a;
+}
+
+.podium-first .wiw-podium-avatar {
+  border-color: #fbbf24;
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.45);
+}
+
+.wiw-podium-medal-badge {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  font-size: 1.7rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+}
+
+.wiw-podium-name {
+  font-weight: 800;
+  color: var(--text-primary);
+  font-size: 1.05rem;
+  word-break: break-word;
+}
+
+.podium-first .wiw-podium-name {
+  font-size: 1.2rem;
+}
+
+.wiw-podium-score {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #38bdf8;
+  line-height: 1.15;
+}
+
+.podium-first .wiw-podium-score {
+  font-size: 1.85rem;
+  color: #fbbf24;
+}
+
+.wiw-podium-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 0.45rem;
+}
+
+.wiw-podium-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 0 14px 14px;
+  font-weight: 900;
+  color: #0f172a;
+  padding: 0.75rem 0.5rem;
+}
+
+.podium-first .wiw-podium-step {
+  min-height: 118px;
+  background: linear-gradient(180deg, #fbbf24, #d97706);
+}
+
+.podium-second .wiw-podium-step {
+  min-height: 84px;
+  background: linear-gradient(180deg, #e2e8f0, #94a3b8);
+}
+
+.podium-third .wiw-podium-step {
+  min-height: 64px;
+  background: linear-gradient(180deg, #f59e0b, #b45309);
+  color: #fff;
+}
+
+.wiw-podium-place-num {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.wiw-podium-place-lbl {
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  opacity: 0.85;
+}
+
+@media (max-width: 768px) {
+  .wiw-podium-stage {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .podium-first  { order: 1; }
+  .podium-second { order: 2; }
+  .podium-third  { order: 3; }
+  .wiw-podium-step { min-height: 44px !important; flex-direction: row; gap: 0.5rem; }
+}
+
+/* ── Tarjeta personaje secreto revelado en podio ── */
+.wiw-secret-reveal-box {
+  background: linear-gradient(135deg, rgba(13, 202, 240, 0.14), rgba(99, 102, 241, 0.14));
+  border: 1.5px solid rgba(13, 202, 240, 0.4);
+  border-radius: 16px;
+  padding: 1rem 1.35rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+}
+
+.wiw-secret-reveal-avatar {
+  width: 82px;
+  height: 82px;
+  flex-shrink: 0;
+}
+
+/* ── Sala de espera de alumno (En Vivo) ── */
+.wiw-student-lobby-box {
+  max-width: 760px;
+  margin: 1.5rem auto;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  border-radius: 20px;
+  background: var(--bg-glass);
+  border: 2px solid rgba(239, 68, 68, 0.4);
+}
+
+/* ── Input de PIN grande en modal ── */
+.wiw-pin-input {
+  font-family: 'Fira Code', monospace !important;
+  font-size: 2rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.25em;
+  text-align: center;
+  padding: 0.65rem 1rem !important;
+}
+
+/* ================================================================
+   MODO CLARO (LIGHT MODE OVERRIDES)
+   ================================================================ */
+[data-bs-theme="light"] .wiw-host-pin-hero {
+  background: linear-gradient(135deg, #eff6ff, #e0f2fe);
+  border-color: #60a5fa;
+  box-shadow: 0 12px 32px rgba(59, 130, 246, 0.14);
+}
+
+[data-bs-theme="light"] .wiw-host-pin-code {
+  color: #0f172a;
+  text-shadow: none;
+}
+
+[data-bs-theme="light"] .wiw-host-join-url {
+  color: #1d4ed8;
+}
+
+[data-bs-theme="light"] .wiw-race-row,
+[data-bs-theme="light"] .wiw-lobby-player-chip,
+[data-bs-theme="light"] .wiw-student-lobby-box {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+[data-bs-theme="light"] .wiw-race-row.is-solved {
+  background: linear-gradient(90deg, #ecfdf5, #ffffff);
+  border-color: #10b981;
+}
+
+[data-bs-theme="light"] .wiw-race-score-val {
+  color: #0284c7;
+}
+
+[data-bs-theme="light"] .wiw-podium-card {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+[data-bs-theme="light"] .podium-first .wiw-podium-card {
+  background: linear-gradient(180deg, #fef3c7, #ffffff);
+  border-color: #f59e0b;
+}
+
+[data-bs-theme="light"] .podium-second .wiw-podium-card {
+  background: linear-gradient(180deg, #f1f5f9, #ffffff);
+  border-color: #94a3b8;
+}
+
+[data-bs-theme="light"] .podium-third .wiw-podium-card {
+  background: linear-gradient(180deg, #ffedd5, #ffffff);
+  border-color: #d97706;
+}
+
+[data-bs-theme="light"] .podium-first .wiw-podium-score {
+  color: #b45309;
+}
+
+[data-bs-theme="light"] .wiw-podium-score {
+  color: #0284c7;
+}
+
+[data-bs-theme="light"] .wiw-live-banner {
+  background: linear-gradient(135deg, #fef2f2, #fffbeb);
+  border-color: #f87171;
+}
+
+[data-bs-theme="light"] .wiw-secret-reveal-box {
+  background: linear-gradient(135deg, #ecfeff, #eef2ff);
+  border-color: #38bdf8;
+}

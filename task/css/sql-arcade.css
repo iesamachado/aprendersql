@@ -1,0 +1,1216 @@
+/* ================================================================
+   sql-arcade.css — Estilo Cabina Arcade 16-bit / CRT Pixelado
+   AprenderSQL · Compatible con modo oscuro (CRT Neón) y modo claro (SNES Día)
+   ================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+.arcade-pixel-font {
+  font-family: 'Press Start 2P', monospace !important;
+  letter-spacing: 0.5px;
+}
+
+.arcade-container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+/* ── Carcasa de Cabina Arcade (bordes duros + scanlines CRT) ── */
+.arcade-cabinet {
+  position: relative;
+  background: #0a0d1c;
+  border: 4px solid #38bdf8;
+  border-radius: 0;
+  box-shadow: 6px 6px 0 #020617, inset 0 0 0 2px #1e293b;
+  overflow: hidden;
+}
+
+.arcade-cabinet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.13) 0px,
+    rgba(0, 0, 0, 0.13) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  z-index: 10;
+}
+
+/* ── HUD Superior estilo máquina recreativa ── */
+.arcade-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.2rem;
+  background: #060914;
+  border-bottom: 4px solid #1e293b;
+  position: relative;
+  z-index: 2;
+}
+
+.arcade-hearts {
+  font-size: 1.25rem;
+  letter-spacing: 4px;
+  color: #f43f5e;
+  text-shadow: 2px 2px 0 #020617;
+}
+
+.arcade-hearts .heart-lost {
+  opacity: 0.22;
+  filter: grayscale(1);
+}
+
+.arcade-score {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.95rem;
+  color: #facc15;
+  text-shadow: 2px 2px 0 #b45309;
+  letter-spacing: 1px;
+}
+
+.arcade-combo-badge {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.62rem;
+  padding: 0.28rem 0.55rem;
+  border-radius: 0;
+  background: #dc2626;
+  border: 2px solid #facc15;
+  box-shadow: 3px 3px 0 #020617;
+  color: #fef08a;
+  animation: arcadePop 0.25s steps(3);
+}
+
+@keyframes arcadePop {
+  0%   { transform: scale(0.6); }
+  70%  { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+/* ── Banner de Misión ── */
+.arcade-mission-banner {
+  padding: 0.85rem 1.2rem;
+  background: #111834;
+  border-bottom: 3px solid #334155;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  position: relative;
+  z-index: 2;
+}
+
+.arcade-mission-text {
+  font-family: 'VT323', monospace;
+  font-size: 1.4rem;
+  line-height: 1.15;
+  color: #fef08a;
+  letter-spacing: 0.4px;
+}
+
+/* ── Escenario Espacial Pixelado (Arena Space Invaders / Galaga) ── */
+.arcade-stage {
+  position: relative;
+  height: 445px;
+  background-color: #040712;
+  border-bottom: 4px solid #1e293b;
+  overflow: hidden;
+  z-index: 2;
+  user-select: none;
+}
+
+@media (max-width: 900px) {
+  .arcade-stage { height: 470px; }
+}
+@media (max-width: 576px) {
+  .arcade-stage { height: 495px; }
+}
+
+/* Starfield parallax en movimiento */
+.arcade-starfield {
+  position: absolute;
+  inset: -120px 0 0 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.5px 1.5px at 20px 30px, #ffffff, transparent),
+    radial-gradient(1.5px 1.5px at 90px 70px, #38bdf8, transparent),
+    radial-gradient(1px 1px at 150px 20px, #facc15, transparent),
+    radial-gradient(1px 1px at 45px 110px, #e2e8f0, transparent),
+    radial-gradient(2px 2px at 180px 95px, #818cf8, transparent);
+  background-size: 210px 140px;
+  animation: arcadeStarScroll 7s linear infinite;
+  opacity: 0.85;
+  z-index: 1;
+}
+
+.arcade-starfield-far {
+  position: absolute;
+  inset: -120px 0 0 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1px 1px at 35px 15px, rgba(255,255,255,0.55), transparent),
+    radial-gradient(1px 1px at 115px 60px, rgba(56,189,248,0.45), transparent),
+    radial-gradient(1px 1px at 175px 105px, rgba(255,255,255,0.4), transparent);
+  background-size: 200px 120px;
+  animation: arcadeStarScroll 14s linear infinite;
+  z-index: 1;
+}
+
+.arcade-stage.is-paused .arcade-starfield,
+.arcade-stage.is-paused .arcade-starfield-far {
+  animation-play-state: paused;
+}
+
+@keyframes arcadeStarScroll {
+  from { transform: translateY(0); }
+  to   { transform: translateY(120px); }
+}
+
+/* Alerta roja de proximidad y sacudida por impacto */
+.arcade-stage.danger-alert {
+  box-shadow: inset 0 0 42px rgba(239, 68, 68, 0.55);
+}
+
+.arcade-stage.stage-hit-shake {
+  animation: arcadeStageShake 0.42s steps(5);
+}
+
+@keyframes arcadeStageShake {
+  0%, 100% { transform: translate(0, 0); }
+  20%      { transform: translate(-8px, 4px); }
+  40%      { transform: translate(8px, -4px); }
+  60%      { transform: translate(-6px, -2px); }
+  80%      { transform: translate(6px, 3px); }
+}
+
+/* Barra superior de Radar / Distancia y Escáner hover */
+.arcade-radar-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 0.85rem;
+  background: rgba(5, 8, 20, 0.88);
+  border-bottom: 2px solid #1e293b;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.72rem;
+}
+
+.arcade-proximity-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.arcade-proximity-track {
+  width: 110px;
+  height: 10px;
+  background: #0f172a;
+  border: 2px solid #475569;
+  overflow: hidden;
+}
+
+.arcade-proximity-fill {
+  height: 100%;
+  width: 0%;
+  background: #38bdf8;
+  transition: width 0.12s linear, background-color 0.2s;
+}
+
+.arcade-proximity-fill.is-warn   { background: #facc15; }
+.arcade-proximity-fill.is-danger { background: #ef4444; animation: arcadeBlink 0.45s steps(2) infinite; }
+
+@keyframes arcadeBlink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+
+.arcade-scanner-readout {
+  color: #7dd3fc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 580px;
+}
+
+/* Capa de la flota que viene desde lejos y se acerca */
+.arcade-fleet-layer {
+  position: absolute;
+  top: 38px;
+  left: 0;
+  right: 0;
+  padding: 0 0.8rem;
+  z-index: 4;
+  transform-origin: center top;
+  will-change: transform;
+}
+
+.arcade-ships-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.45rem 0.55rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .arcade-ships-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; }
+}
+@media (max-width: 576px) {
+  .arcade-ships-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.3rem; }
+}
+
+/* Cada nave retro "cutre" pixelada con su carita y datos */
+.arcade-ship-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0.2rem 0.2rem 0.28rem;
+  background: transparent;
+  border: 2px solid transparent;
+  transition: transform 0.12s steps(2), opacity 0.25s, filter 0.25s;
+  cursor: crosshair;
+}
+
+.arcade-ship-card:hover:not(.ship-hit) {
+  transform: scale(1.08);
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.1);
+  z-index: 8;
+}
+
+/* Cuerpo de la nave pixelada + cabina con carita DiceBear */
+.arcade-ship-hull-wrap {
+  position: relative;
+  width: 112px;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: arcadeShipBob 1.3s ease-in-out infinite;
+}
+
+.arcade-ship-card:nth-child(even) .arcade-ship-hull-wrap {
+  animation-delay: -0.65s;
+}
+
+@keyframes arcadeShipBob {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-3px); }
+}
+
+.arcade-ship-hull-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 0 rgba(2, 6, 23, 0.9));
+}
+
+.arcade-thruster-flame {
+  animation: arcadeThruster 0.18s steps(2) infinite;
+  transform-origin: center bottom;
+}
+
+@keyframes arcadeThruster {
+  0%   { opacity: 1; transform: scaleY(1); }
+  100% { opacity: 0.45; transform: scaleY(0.65); }
+}
+
+.arcade-crew-avatar-wrap {
+  position: relative;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #020617;
+  border-radius: 50%;
+  background: #060914;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+}
+
+.arcade-crew-avatar {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.arcade-ship-plate {
+  margin-top: 2px;
+  padding: 2px 5px;
+  background: rgba(6, 11, 28, 0.92);
+  border: 1.5px solid #334155;
+  box-shadow: 2px 2px 0 #020617;
+  max-width: 100%;
+}
+
+.arcade-ship-name {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.56rem;
+  color: #f8fafc;
+  margin-bottom: 1px;
+  text-shadow: 1px 1px 0 #020617;
+  white-space: nowrap;
+}
+
+.arcade-ship-meta {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.63rem;
+  color: #cbd5e1;
+  line-height: 1.22;
+  word-break: break-word;
+}
+
+/* Estados de nave: destruida, escaneada, inocente */
+.arcade-ship-card.ship-hit {
+  opacity: 0.2;
+  filter: grayscale(1) brightness(0.6);
+  transform: scale(0.78) rotate(8deg);
+  pointer-events: none;
+}
+
+.arcade-ship-card.ship-hit .arcade-ship-hull-wrap {
+  animation: none;
+}
+
+.arcade-ship-card.ship-hit::after {
+  content: '💥 K.O.';
+  font-family: 'Press Start 2P', monospace;
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.52rem;
+  background: #16a34a;
+  color: #ffffff;
+  padding: 2px 5px;
+  border: 2px solid #020617;
+  white-space: nowrap;
+  z-index: 5;
+}
+
+.arcade-ship-card.ship-scanned .arcade-ship-plate {
+  border-color: #22c55e;
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.55);
+}
+
+.arcade-ship-card.ship-innocent {
+  animation: arcadeShake 0.35s steps(4);
+}
+
+.arcade-ship-card.ship-innocent .arcade-ship-plate {
+  border-color: #ef4444;
+  background: #450a0a;
+}
+
+.arcade-ship-card.ship-innocent::before {
+  content: '¡INOCENTE!';
+  font-family: 'Press Start 2P', monospace;
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.45rem;
+  background: #dc2626;
+  color: #fef08a;
+  padding: 2px 4px;
+  border: 1.5px solid #020617;
+  white-space: nowrap;
+  z-index: 6;
+}
+
+@keyframes arcadeShake {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-7px); }
+  75%      { transform: translateX(7px); }
+}
+
+/* Nave Nodriza / Jefe (Mundos 2 y 3) */
+.arcade-boss-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.arcade-boss-hull {
+  position: relative;
+  width: 280px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: arcadeShipBob 1.2s ease-in-out infinite;
+}
+
+.arcade-boss-crew-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 0.55rem;
+  margin-top: 8px;
+}
+
+.arcade-boss-crew-row .arcade-crew-avatar-wrap {
+  width: 44px;
+  height: 44px;
+  margin-top: 0;
+}
+
+.arcade-boss-wrap.is-defeated {
+  opacity: 0.2;
+  filter: grayscale(1);
+  transform: scale(0.8);
+  transition: all 0.35s ease;
+}
+
+/* Línea de Defensa y Nave del Jugador (Cañón SQL) */
+.arcade-defense-zone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 76px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 6px;
+  pointer-events: none;
+}
+
+.arcade-defense-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed rgba(56, 189, 248, 0.55);
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 0.75rem;
+}
+
+.arcade-defense-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.48rem;
+  color: #38bdf8;
+  background: rgba(4, 7, 18, 0.85);
+  padding: 2px 6px;
+  transform: translateY(-55%);
+}
+
+.arcade-stage.danger-alert .arcade-defense-line {
+  border-top-color: #ef4444;
+  animation: arcadeBlink 0.4s steps(2) infinite;
+}
+
+.arcade-stage.danger-alert .arcade-defense-label {
+  color: #fef08a;
+  background: #dc2626;
+}
+
+.arcade-player-ship {
+  width: 72px;
+  height: 52px;
+  transition: transform 0.09s steps(2);
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.55));
+}
+
+.arcade-player-ship.is-firing {
+  transform: translateY(5px) scale(0.95);
+}
+
+/* Capa de efectos SVG (Láseres, disparos enemigos y explosiones) */
+.arcade-fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 7;
+  overflow: hidden;
+}
+
+.arcade-laser-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.arcade-laser-beam {
+  stroke-linecap: square;
+  animation: arcadeLaserFade 0.36s ease-out forwards;
+}
+
+@keyframes arcadeLaserFade {
+  0%   { opacity: 1; stroke-width: 6; }
+  60%  { opacity: 0.9; stroke-width: 3; }
+  100% { opacity: 0; stroke-width: 1; }
+}
+
+.arcade-boom-burst {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  margin-left: -32px;
+  margin-top: -32px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fef08a 0%, #f97316 45%, #ef4444 75%, transparent 100%);
+  box-shadow: 0 0 24px #f97316;
+  animation: arcadeBoomAnim 0.45s steps(4) forwards;
+}
+
+@keyframes arcadeBoomAnim {
+  0%   { transform: scale(0.3); opacity: 1; }
+  60%  { transform: scale(1.35); opacity: 0.9; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+.arcade-enemy-bolt {
+  position: absolute;
+  width: 5px;
+  height: 14px;
+  background: #fb7185;
+  box-shadow: 0 0 8px #ef4444;
+  border: 1px solid #fef08a;
+  animation: arcadeBoltFall 1.05s linear forwards;
+}
+
+@keyframes arcadeBoltFall {
+  0%   { transform: translateY(0); opacity: 1; }
+  85%  { opacity: 0.9; }
+  100% { transform: translateY(180px); opacity: 0; }
+}
+
+/* Overlay resultado SQLite en Mundos 2 y 3 (al disparar) */
+.arcade-result-overlay {
+  position: absolute;
+  inset: 36px 12px 12px 12px;
+  z-index: 8;
+  background: rgba(6, 10, 24, 0.94);
+  border: 3px solid #38bdf8;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Overlay Pausa / Alerta de Brecha */
+.arcade-stage-banner {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 7, 18, 0.78);
+  text-align: center;
+  padding: 1rem;
+}
+
+.arcade-breach-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  background: rgba(239, 68, 68, 0.42);
+  animation: arcadeBreachFade 0.55s ease-out forwards;
+}
+
+@keyframes arcadeBreachFade {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* ── Consola Constructora de Fichas Arcade ── */
+.arcade-weapon-panel {
+  padding: 1.15rem 1.2rem;
+  background: #0d1226;
+  position: relative;
+  z-index: 2;
+}
+
+.arcade-query-box {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.95rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0;
+  background: #050814;
+  border: 3px solid #475569;
+  box-shadow: inset 3px 3px 0 rgba(0, 0, 0, 0.6);
+  min-height: 58px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  line-height: 1.6;
+}
+
+.arcade-fixed-sql {
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.arcade-slot-placeholder {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.6rem;
+  color: #64748b;
+  border: 2px dashed #475569;
+  padding: 0.25rem 0.55rem;
+}
+
+.arcade-placed-tile {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0;
+  border: 2px solid;
+  box-shadow: 2px 2px 0 #020617;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.arcade-placed-tile:hover {
+  transform: translateY(1px);
+  opacity: 0.85;
+}
+
+/* Bandeja de fichas estilo botones de consola */
+.arcade-tiles-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.95rem;
+}
+
+.arcade-tile-btn {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 0.48rem 0.9rem;
+  border-radius: 0;
+  border: 3px solid;
+  box-shadow: 0 4px 0 #020617, inset 0 2px 0 rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s, opacity 0.12s;
+}
+
+.arcade-tile-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #020617;
+}
+
+.arcade-tile-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #020617;
+}
+
+.arcade-tile-btn:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: translateY(3px);
+}
+
+/* Colores retro de fichas */
+.tile-col {
+  background: #0c4a6e;
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+.tile-kw {
+  background: #4c1d95;
+  border-color: #a78bfa;
+  color: #ede9fe;
+}
+.tile-op {
+  background: #78350f;
+  border-color: #facc15;
+  color: #fef08a;
+}
+.tile-val {
+  background: #064e3b;
+  border-color: #34d399;
+  color: #d1fae5;
+}
+.tile-punct {
+  background: #334155;
+  border-color: #94a3b8;
+  color: #f8fafc;
+}
+
+/* ── Mapa Galáctico de 6 Mundos estilo Stage Select 16-bit ── */
+.arcade-map-hero {
+  position: relative;
+  background: radial-gradient(circle at top center, rgba(56, 189, 248, 0.18), #070b1a 72%);
+  border: 4px solid #38bdf8;
+  box-shadow: 6px 6px 0 #020617;
+  padding: 1.25rem 1.4rem;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+}
+
+.arcade-map-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.5px 1.5px at 30px 24px, #ffffff, transparent),
+    radial-gradient(1.5px 1.5px at 140px 60px, #38bdf8, transparent),
+    radial-gradient(1px 1px at 260px 18px, #facc15, transparent);
+  background-size: 300px 90px;
+  opacity: 0.55;
+}
+
+.arcade-galaxy-progress-track {
+  height: 12px;
+  background: #0f172a;
+  border: 2px solid #475569;
+  overflow: hidden;
+}
+
+.arcade-galaxy-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #a78bfa, #facc15);
+  transition: width 0.4s ease;
+}
+
+/* Conector de Hiperruta entre Mundos */
+.arcade-hyperlane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: -0.35rem 0 0.45rem;
+  position: relative;
+}
+
+.arcade-hyperlane-line {
+  width: 4px;
+  height: 18px;
+  background: #22c55e;
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.65);
+}
+
+.arcade-hyperlane.is-locked .arcade-hyperlane-line {
+  background: repeating-linear-gradient(180deg, #64748b 0 4px, transparent 4px 8px);
+  box-shadow: none;
+}
+
+.arcade-hyperlane-badge {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.52rem;
+  padding: 0.28rem 0.65rem;
+  border: 2px solid #22c55e;
+  background: #052e16;
+  color: #86efac;
+  box-shadow: 3px 3px 0 #020617;
+}
+
+.arcade-hyperlane.is-locked .arcade-hyperlane-badge {
+  border-color: #ef4444;
+  background: #2a0a10;
+  color: #fca5a5;
+}
+
+/* Tarjeta de Mundo Galáctico */
+.arcade-world-card {
+  position: relative;
+  background: #0a1026;
+  background-image:
+    radial-gradient(1.5px 1.5px at 24px 20px, rgba(255,255,255,0.45), transparent),
+    radial-gradient(1px 1px at 110px 65px, rgba(56,189,248,0.4), transparent),
+    linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+  background-size: 160px 100px, 160px 100px, 28px 28px, 28px 28px;
+  border: 3px solid var(--world-accent, #38bdf8);
+  border-radius: 0;
+  box-shadow: 6px 6px 0 #020617;
+  padding: 1.15rem 1.2rem 1.25rem;
+  margin-bottom: 0.75rem;
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.arcade-world-card.is-world-cleared {
+  box-shadow: 6px 6px 0 #020617, inset 0 0 24px rgba(34, 197, 94, 0.14);
+}
+
+.arcade-world-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 0.95rem;
+  border-bottom: 2px dashed rgba(148, 163, 184, 0.28);
+}
+
+.arcade-world-emblem {
+  position: relative;
+  width: 78px;
+  height: 54px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 7, 18, 0.85);
+  border: 2px solid var(--world-accent, #38bdf8);
+  box-shadow: 3px 3px 0 #020617;
+  padding: 4px;
+}
+
+.arcade-world-emblem svg {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  animation: arcadeShipBob 1.8s ease-in-out infinite;
+}
+
+/* Mundo BLOQUEADO (visualmente inconfundible) */
+.arcade-world-card.is-world-locked {
+  border-color: #475569 !important;
+  background-color: #090c17;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(239, 68, 68, 0.06) 0px,
+    rgba(239, 68, 68, 0.06) 12px,
+    rgba(15, 23, 42, 0.5) 12px,
+    rgba(15, 23, 42, 0.5) 24px
+  );
+}
+
+.arcade-world-card.is-world-locked .arcade-world-emblem {
+  border-color: #475569;
+  filter: grayscale(1) brightness(0.5);
+}
+
+.arcade-world-card.is-world-locked .arcade-world-emblem svg {
+  animation: none;
+}
+
+.arcade-world-card.is-world-locked .arcade-world-emblem::after {
+  content: '🔒';
+  position: absolute;
+  font-size: 1.35rem;
+  filter: none;
+}
+
+.arcade-world-stages-wrap {
+  position: relative;
+}
+
+.arcade-world-card.is-world-locked .arcade-world-stages-grid {
+  filter: grayscale(1) blur(1px);
+  opacity: 0.34;
+  pointer-events: none;
+}
+
+.arcade-world-lock-barrier {
+  position: absolute;
+  inset: -4px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1rem;
+  background: rgba(6, 9, 20, 0.62);
+  border: 2px dashed #ef4444;
+}
+
+.arcade-lock-pill {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.66rem;
+  background: #7f1d1d;
+  color: #fef08a;
+  border: 2px solid #ef4444;
+  box-shadow: 4px 4px 0 #020617;
+  padding: 0.45rem 0.9rem;
+  margin-bottom: 0.55rem;
+}
+
+/* Ruta de niveles dentro de un mundo */
+.arcade-level-col {
+  position: relative;
+}
+
+.arcade-level-btn {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  background: #131c3a;
+  border: 3px solid #475569;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #020617;
+  padding: 0.85rem 0.85rem 0.8rem;
+  color: #f8fafc;
+  transition: transform 0.1s steps(2), border-color 0.1s, box-shadow 0.1s;
+}
+
+.arcade-level-btn:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  border-color: #facc15;
+  box-shadow: 6px 6px 0 #020617;
+}
+
+.arcade-level-btn.is-boss {
+  border-color: #ef4444;
+  background: linear-gradient(180deg, #2d0f22, #1a0b19);
+}
+
+.arcade-level-btn.is-cleared {
+  border-color: #22c55e;
+  background: linear-gradient(180deg, #0d2a26, #101b32);
+}
+
+.arcade-level-btn.is-current-target {
+  border-color: #facc15 !important;
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.35), 5px 5px 0 #020617;
+  animation: arcadeCurrentPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes arcadeCurrentPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.3), 5px 5px 0 #020617; }
+  50%      { box-shadow: 0 0 18px rgba(250, 204, 21, 0.65), 5px 5px 0 #020617; }
+}
+
+.arcade-current-ship-tag {
+  position: absolute;
+  top: -12px;
+  right: 8px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.46rem;
+  background: #facc15;
+  color: #0f172a;
+  padding: 3px 6px;
+  border: 2px solid #020617;
+  box-shadow: 2px 2px 0 #020617;
+  animation: arcadeShipBob 1s ease-in-out infinite;
+}
+
+.arcade-level-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: 2px 2px 0 #020617;
+  background: repeating-linear-gradient(
+    -45deg,
+    #111827 0px,
+    #111827 8px,
+    #0b1020 8px,
+    #0b1020 16px
+  );
+}
+
+/* ================================================================
+   MODO CLARO RETRO (SNES / GAME BOY COLOR DAYLIGHT ARCADE)
+   ================================================================ */
+[data-bs-theme="light"] .arcade-cabinet,
+[data-bs-theme="light"] .arcade-world-card {
+  background: #ffffff;
+  border-color: #1e293b;
+  box-shadow: 6px 6px 0 #94a3b8;
+}
+
+[data-bs-theme="light"] .arcade-cabinet::after {
+  opacity: 0.22;
+}
+
+[data-bs-theme="light"] .arcade-hud {
+  background: #e2e8f0;
+  border-bottom-color: #1e293b;
+}
+
+[data-bs-theme="light"] .arcade-score {
+  color: #b45309;
+  text-shadow: 2px 2px 0 #fde047;
+}
+
+[data-bs-theme="light"] .arcade-mission-banner {
+  background: #fef9c3;
+  border-bottom-color: #1e293b;
+}
+
+[data-bs-theme="light"] .arcade-mission-text {
+  color: #0f172a;
+}
+
+[data-bs-theme="light"] .arcade-stage {
+  background-color: #0b1634;
+  border-bottom-color: #1e293b;
+}
+
+[data-bs-theme="light"] .arcade-radar-bar {
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+}
+
+[data-bs-theme="light"] .arcade-ship-card {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+[data-bs-theme="light"] .arcade-ship-plate {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: #1e293b;
+  box-shadow: 2px 2px 0 #0f172a;
+}
+
+[data-bs-theme="light"] .arcade-ship-name {
+  color: #0f172a;
+  text-shadow: none;
+}
+
+[data-bs-theme="light"] .arcade-ship-meta {
+  color: #334155;
+}
+
+[data-bs-theme="light"] .arcade-ship-card.ship-innocent .arcade-ship-plate {
+  background: #fee2e2;
+  border-color: #dc2626;
+}
+
+[data-bs-theme="light"] .arcade-crew-avatar-wrap {
+  background: #f1f5f9;
+  border-color: #1e293b;
+}
+
+[data-bs-theme="light"] .arcade-result-overlay {
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  border-color: #1e293b;
+}
+
+[data-bs-theme="light"] .arcade-weapon-panel {
+  background: #f8fafc;
+}
+
+[data-bs-theme="light"] .arcade-query-box {
+  background: #ffffff;
+  border-color: #1e293b;
+  box-shadow: inset 3px 3px 0 rgba(15, 23, 42, 0.08);
+}
+
+[data-bs-theme="light"] .arcade-fixed-sql {
+  color: #334155;
+}
+
+[data-bs-theme="light"] .arcade-tile-btn {
+  box-shadow: 0 4px 0 #94a3b8;
+}
+[data-bs-theme="light"] .arcade-tile-btn:hover:not(:disabled) {
+  box-shadow: 0 6px 0 #94a3b8;
+}
+[data-bs-theme="light"] .arcade-placed-tile {
+  box-shadow: 2px 2px 0 #94a3b8;
+}
+
+[data-bs-theme="light"] .tile-col {
+  background: #e0f2fe;
+  border-color: #0284c7;
+  color: #0c4a6e;
+}
+[data-bs-theme="light"] .tile-kw {
+  background: #ede9fe;
+  border-color: #7c3aed;
+  color: #4c1d95;
+}
+[data-bs-theme="light"] .tile-op {
+  background: #fef3c7;
+  border-color: #d97706;
+  color: #78350f;
+}
+[data-bs-theme="light"] .tile-val {
+  background: #d1fae5;
+  border-color: #059669;
+  color: #064e3b;
+}
+[data-bs-theme="light"] .tile-punct {
+  background: #e2e8f0;
+  border-color: #475569;
+  color: #0f172a;
+}
+
+[data-bs-theme="light"] .arcade-map-hero {
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+  color: #f8fafc;
+  border-color: #1e293b;
+  box-shadow: 6px 6px 0 #94a3b8;
+}
+
+[data-bs-theme="light"] .arcade-world-card {
+  background: #ffffff;
+  border-color: var(--world-accent, #1e293b);
+  box-shadow: 6px 6px 0 #94a3b8;
+}
+
+[data-bs-theme="light"] .arcade-world-card.is-world-locked {
+  background-color: #f1f5f9;
+  border-color: #94a3b8 !important;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(239, 68, 68, 0.08) 0px,
+    rgba(239, 68, 68, 0.08) 12px,
+    rgba(226, 232, 240, 0.65) 12px,
+    rgba(226, 232, 240, 0.65) 24px
+  );
+}
+
+[data-bs-theme="light"] .arcade-world-lock-barrier {
+  background: rgba(241, 245, 249, 0.8);
+  color: #0f172a;
+}
+
+[data-bs-theme="light"] .arcade-level-btn {
+  background: #f8fafc;
+  border-color: #1e293b;
+  box-shadow: 4px 4px 0 #cbd5e1;
+  color: #0f172a;
+}
+
+[data-bs-theme="light"] .arcade-level-btn.is-cleared {
+  background: #ecfdf5;
+  border-color: #16a34a;
+}
+
+[data-bs-theme="light"] .arcade-level-btn.is-boss {
+  background: #fef2f2;
+  border-color: #dc2626;
+}
+
+[data-bs-theme="light"] .arcade-level-btn:disabled {
+  background: repeating-linear-gradient(
+    -45deg,
+    #e2e8f0 0px,
+    #e2e8f0 8px,
+    #f1f5f9 8px,
+    #f1f5f9 16px
+  );
+}

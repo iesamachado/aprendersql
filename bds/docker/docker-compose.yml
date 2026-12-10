@@ -1,0 +1,11 @@
+services:
+  mariadb:
+    image: mariadb:11.8
+    container_name: mariadb_container
+    environment:
+      MYSQL_ROOT_PASSWORD: 54321Ba##  # Cambia esto por tu contraseña
+    ports:
+      - "3306:3306"  # Mapea el puerto 3306 del host al 3306 del contenedor
+    volumes:
+      - ./mariadb_data:/var/lib/mysql            # Persistencia de las bases de datos
+    restart: unless-stopped

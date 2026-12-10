@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <style>
+    .sticky-left { position: sticky; left: 0; z-index: 2; }
+  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalle de Clase — AprenderSQL Admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/shared-admin.css">
+  <style>
+    .block-toggle-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 1.25rem;
+      transition: all 0.2s;
+    }
+    .block-toggle-card:hover { background: rgba(255,255,255,0.05); }
+    .block-toggle-card.disabled { opacity: 0.5; filter: grayscale(1); pointer-events: none; }
+    .admin-game-card {
+      padding: 0;
+      overflow: hidden;
+    }
+    .admin-game-cover {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #0b0f17;
+    }
+    .admin-game-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+    .admin-game-card:hover .admin-game-cover img {
+      transform: scale(1.05);
+    }
+    .admin-game-cover::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(11,15,23,0.12) 45%, rgba(15,23,42,0.92) 100%);
+      pointer-events: none;
+    }
+    .admin-game-cover-top {
+      position: absolute;
+      top: 0.6rem;
+      left: 0.65rem;
+      right: 0.65rem;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .admin-game-cover-switch {
+      background: rgba(10, 14, 22, 0.78);
+      backdrop-filter: blur(4px);
+      padding: 0.25rem 0.45rem 0.2rem 2.75rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .admin-game-cover-bottom {
+      position: absolute;
+      left: 0.75rem;
+      bottom: 0.5rem;
+      z-index: 2;
+    }
+    .admin-game-body {
+      padding: 0.9rem 1rem 1rem;
+    }
+    .form-switch .form-check-input { width: 2.5em; height: 1.25em; cursor: pointer; }
+    .form-switch .form-check-input:checked { background-color: var(--success); border-color: var(--success); }
+    
+    /* Custom Tabs Styling */
+    .admin-tabs {
+      border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 2rem !important;
+    }
+    .admin-tabs .nav-link {
+      color: var(--bs-secondary);
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 0.75rem 1.5rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      background: transparent;
+    }
+    .admin-tabs .nav-link:hover {
+      color: var(--bs-white);
+      border-bottom-color: rgba(255, 255, 255, 0.2);
+    }
+    .admin-tabs .nav-link.active {
+      color: var(--bs-white);
+      background: transparent;
+      border-bottom-color: var(--bs-primary);
+    }
+
+    /* Quitar flechitas (spinners) en inputs de notas numéricas del cuaderno */
+    input.grade-input::-webkit-outer-spin-button,
+    input.grade-input::-webkit-inner-spin-button {
+      -webkit-appearance: none !important;
+      margin: 0 !important;
+    }
+    input.grade-input[type="number"] {
+      -moz-appearance: textfield !important;
+      appearance: textfield !important;
+    }
+    input.grade-input {
+      padding-left: 4px !important;
+      padding-right: 4px !important;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Estilos mejorados y de alta visibilidad para tarjetas de rúbrica */
+    .rubrica-level-card {
+      position: relative;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1.5px solid rgba(255, 255, 255, 0.12) !important;
+      background: rgba(15, 23, 42, 0.6) !important;
+      border-radius: 8px;
+    }
+    .rubrica-level-card:hover {
+      border-color: rgba(13, 202, 240, 0.5) !important;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    .rubrica-level-card.selected {
+      border: 2.5px solid #0dcaf0 !important;
+      background: linear-gradient(145deg, rgba(13, 110, 253, 0.35), rgba(13, 202, 240, 0.18)) !important;
+      box-shadow: 0 0 16px rgba(13, 202, 240, 0.55), inset 0 0 10px rgba(13, 202, 240, 0.2) !important;
+      transform: translateY(-2px) scale(1.02);
+      z-index: 2;
+    }
+    .rubrica-check-badge {
+      display: none;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #0dcaf0;
+      background: rgba(13, 202, 240, 0.18);
+      border: 1px solid rgba(13, 202, 240, 0.5);
+      padding: 1px 6px;
+      border-radius: 4px;
+      text-shadow: 0 0 6px rgba(13, 202, 240, 0.5);
+    }
+    .rubrica-level-card.selected .rubrica-check-badge {
+      display: inline-flex;
+      align-items: center;
+    }
+  </style>
+<script src="../js/theme-switcher.js"></script>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+</head>
+<body>
+<div class="admin-wrapper">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div class="admin-page-title mb-0">
+        <i class="fas fa-chalkboard-teacher text-success"></i> <span id="clase-detalle-titulo">Detalles de Clase</span>
+      </div>
+      <div>
+        <button class="btn btn-outline-info me-2" onclick="window._syncPendingStudents()" title="Sincronizar alumnos pendientes">
+          <i class="fas fa-sync-alt me-1"></i>Sincronizar Pendientes
+        </button>
+        <button class="btn btn-outline-warning me-2" onclick="window._openClassroomSyncModal()" title="Sincronizar notas con Classroom">
+          <i class="fab fa-google me-1"></i>Sincronizar Notas
+        </button>
+        <a href="clases.html" class="btn btn-outline-secondary">
+          <i class="fas fa-arrow-left me-2"></i>Volver a Clases
+        </a>
+      </div>
+    </div>
+
+    <input type="hidden" id="clase-detalle-id">
+
+    <ul class="nav nav-tabs admin-tabs mb-4" id="claseTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="alumnos-tab" data-bs-toggle="tab" data-bs-target="#alumnos-pane" type="button" role="tab" aria-controls="alumnos-pane" aria-selected="true"><i class="fas fa-users me-2 text-info"></i>Alumnos</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="teoria-tab" data-bs-toggle="tab" data-bs-target="#teoria-pane" type="button" role="tab" aria-controls="teoria-pane" aria-selected="false"><i class="fas fa-book-open me-2 text-success"></i>Teoría</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tareas-tab" data-bs-toggle="tab" data-bs-target="#tareas-pane" type="button" role="tab" aria-controls="tareas-pane" aria-selected="false"><i class="fas fa-clipboard-list me-2 text-warning"></i>Tareas Offline</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="ejercicios-tab" data-bs-toggle="tab" data-bs-target="#ejercicios-pane" type="button" role="tab" aria-controls="ejercicios-pane" aria-selected="false"><i class="fas fa-tasks me-2 text-primary"></i>Ejercicios</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="examenes-tab" data-bs-toggle="tab" data-bs-target="#examenes-pane" type="button" role="tab" aria-controls="examenes-pane" aria-selected="false"><i class="fas fa-file-signature me-2 text-danger"></i>Exámenes</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="notas-tab" data-bs-toggle="tab" data-bs-target="#notas-pane" type="button" role="tab" aria-controls="notas-pane" aria-selected="false"><i class="fas fa-graduation-cap me-2 text-danger"></i>Cuaderno de Notas</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="gamificacion-tab" data-bs-toggle="tab" data-bs-target="#gamificacion-pane" type="button" role="tab" aria-controls="gamificacion-pane" aria-selected="false"><i class="fas fa-gamepad me-2 text-info"></i>Gamificación</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="juegos-tab" data-bs-toggle="tab" data-bs-target="#juegos-pane" type="button" role="tab" aria-controls="juegos-pane" aria-selected="false"><i class="fas fa-user-secret me-2 text-warning"></i>Juegos SQL</button>
+      </li>
+    </ul>
+
+    <div class="tab-content" id="claseTabsContent">
+      <!-- Pestaña: Alumnos -->
+      <div class="tab-pane fade show active" id="alumnos-pane" role="tabpanel" aria-labelledby="alumnos-tab" tabindex="0">
+        <div class="admin-table-wrapper h-100">
+          <div class="admin-table-header">
+            <h5><i class="fas fa-users me-2 text-info"></i>Alumnos Matriculados</h5>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-dark table-sm mb-0 table-hover align-middle">
+              <thead>
+                <tr><th>Alumno</th><th>Gremio</th><th>Puntos</th><th>Progreso</th><th>Acciones</th></tr>
+              </thead>
+              <tbody id="clase-detalle-alumnos">
+                <tr><td colspan="5" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Añadir alumno -->
+          <div class="p-3 border-top border-secondary bg-dark">
+            <label class="form-label small text-secondary">Añadir alumno (debe haber accedido previamente a la plataforma):</label>
+            <div class="d-flex gap-2">
+              <input type="email" id="clase-modal-add-email" class="form-control dark-input flex-grow-1" placeholder="alumno@gmail.com">
+              <button class="btn btn-success" onclick="window._addAlumnoToClass()"><i class="fas fa-user-plus"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pestaña: Teoría -->
+      <div class="tab-pane fade" id="teoria-pane" role="tabpanel" aria-labelledby="teoria-tab" tabindex="0">
+        <div class="admin-table-wrapper h-100">
+          <div class="admin-table-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-book-open me-2 text-info"></i>Temario de Teoría Activo</h5>
+            <button class="btn btn-sm btn-success" onclick="window._saveBloques()"><i class="fas fa-save me-1"></i>Guardar Cambios</button>
+          </div>
+          <div class="p-3">
+            <p class="text-muted small mb-3">Activa los bloques de teoría que quieres que los alumnos vean.</p>
+            <div class="row g-3" id="bloques-toggles-container">
+              <div class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando bloques...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pestaña: Tareas Offline -->
+      <div class="tab-pane fade" id="tareas-pane" role="tabpanel" aria-labelledby="tareas-tab" tabindex="0">
+        <div class="admin-table-wrapper h-100" style="border-color: rgba(255, 193, 7, 0.3);">
+          <div class="admin-table-header d-flex justify-content-between align-items-center" style="background: rgba(255, 193, 7, 0.05); border-bottom-color: rgba(255, 193, 7, 0.2);">
+            <h5 class="mb-0"><i class="fas fa-clipboard-list me-2 text-warning"></i>Tareas Fuera de Plataforma</h5>
+            <div class="d-flex align-items-center gap-2">
+              <button class="btn btn-sm btn-outline-warning" onclick="window._openEditTareaModalSelector()" title="Seleccionar y modificar el título y descripción de una tarea offline">
+                <i class="fas fa-edit me-1"></i>Modificar Tarea...
+              </button>
+              <button class="btn btn-sm btn-warning text-dark fw-semibold" onclick="window._saveBloques()">
+                <i class="fas fa-save me-1"></i>Guardar Tareas Activas
+              </button>
+            </div>
+          </div>
+          <div class="p-3">
+            <p class="text-muted small mb-3">Proyectos y presentaciones asociados a la clase.</p>
+            <div class="row g-3" id="tareas-toggles-container">
+              <div class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando tareas...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Pestaña: Ejercicios -->
+      <div class="tab-pane fade" id="ejercicios-pane" role="tabpanel" aria-labelledby="ejercicios-tab" tabindex="0">
+        <div class="admin-table-wrapper h-100">
+          <div class="admin-table-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-tasks me-2 text-primary"></i>Asignar Tandas de Ejercicios (BD específicas)</h5>
+            <button class="btn btn-sm btn-primary" onclick="window._saveTandas()"><i class="fas fa-save me-1"></i>Guardar Tandas</button>
+          </div>
+          <div class="p-3">
+            <p class="text-muted small mb-3">Activa tandas de ejercicios por base de datos y configúralas en modo Examen o Práctica.</p>
+            <div class="table-responsive">
+              <table class="table table-dark table-sm mb-0 table-bordered text-center align-middle">
+                <thead>
+                  <tr id="grid-header"></tr>
+                </thead>
+                <tbody id="grid-body">
+                  <tr><td class="text-center"><i class="fas fa-spinner fa-spin"></i> Cargando tandas...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Pestaña: Exámenes Oficiales -->
+      <div class="tab-pane fade" id="examenes-pane" role="tabpanel" aria-labelledby="examenes-tab" tabindex="0">
+        <div class="admin-table-wrapper h-100" style="border-color: rgba(220, 53, 69, 0.3);">
+          <div class="admin-table-header d-flex justify-content-between align-items-center" style="background: rgba(220, 53, 69, 0.05); border-bottom-color: rgba(220, 53, 69, 0.2);">
+            <h5 class="mb-0"><i class="fas fa-file-signature me-2 text-danger"></i>Exámenes Oficiales (BOJA)</h5>
+            <button class="btn btn-sm btn-outline-danger" onclick="window._saveExamenes()"><i class="fas fa-save me-1"></i>Guardar Exámenes</button>
+          </div>
+          <div class="p-3">
+            <p class="text-muted small mb-3">Activa los exámenes oficiales que vayas a realizar en esta clase. Solo los exámenes activados aquí aparecerán en el Cuaderno de Notas.</p>
+            <div class="row g-3" id="examenes-toggles-container">
+              <div class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando exámenes del currículum...</div>
+            </div>
+        <div class="admin-table-wrapper mt-4" style="border-color: rgba(255, 193, 7, 0.3);">
+          <div class="admin-table-header d-flex justify-content-between align-items-center" style="background: rgba(255, 193, 7, 0.05); border-bottom-color: rgba(255, 193, 7, 0.2);">
+            <h5 class="mb-0"><i class="fas fa-list-ol me-2 text-warning"></i>Exámenes Tipo Test (Online)</h5>
+            <button class="btn btn-sm btn-warning text-dark" data-bs-toggle="modal" data-bs-target="#modalExamenTest"><i class="fas fa-plus me-1"></i>Crear Examen Test</button>
+          </div>
+          <div class="p-3">
+            <p class="text-muted small mb-3">Los exámenes test se generan a partir del banco de preguntas y se realizan online con tiempo limitado.</p>
+            <div class="table-responsive">
+              <table class="table table-dark table-hover align-middle border-secondary">
+                <thead>
+                  <tr>
+                    <th>Título</th>
+                    <th>Preguntas</th>
+                    <th>Tiempo</th>
+                    <th>Estado</th>
+                    <th>Lanzado el</th>
+                    <th class="text-end">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="examenes-test-list">
+                  <tr><td colspan="6" class="text-center py-3 text-muted">Cargando exámenes test...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Pestaña: Cuaderno de Notas -->
+      <div class="tab-pane fade" id="notas-pane" role="tabpanel" aria-labelledby="notas-tab" tabindex="0">
+        <div class="admin-table-wrapper h-100" style="border-color: rgba(220, 53, 69, 0.3);">
+          <div class="admin-table-header d-flex justify-content-between align-items-center" style="background: rgba(220, 53, 69, 0.05); border-bottom-color: rgba(220, 53, 69, 0.2);">
+            <h5 class="mb-0"><i class="fas fa-graduation-cap me-2 text-danger"></i>Cuaderno de Notas y Evaluación</h5>
+            <div>
+              <button class="btn btn-sm btn-outline-info me-2" onclick="window._toggleGradebookView()"><i class="fas fa-exchange-alt me-1"></i>Ver Resumen RAs</button>
+              <button class="btn btn-sm btn-danger" onclick="window._saveGrades()"><i class="fas fa-save me-1"></i>Guardar Notas</button>
+            </div>
+          </div>
+          <div class="p-3">
+            <div id="gradebook-tasks-view">
+              <p class="text-muted small mb-3">Introduce o modifica las notas (0-10) de las tareas activas. Activa el icono del ojo para publicarlas a los alumnos.</p>
+              <div class="table-responsive">
+                <table class="table table-dark table-sm mb-0 table-bordered text-center align-middle" id="gradebook-table">
+                  <thead>
+                    <tr id="gradebook-header"></tr>
+                  </thead>
+                  <tbody id="gradebook-body">
+                    <tr><td class="text-center"><i class="fas fa-spinner fa-spin"></i> Cargando cuaderno de notas...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
+            <div id="gradebook-ras-view" style="display:none;">
+              <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <p class="text-muted small mb-0">Resumen de la evaluación por Resultados de Aprendizaje calculada en base a los criterios ponderados en tu Mapeo Curricular.</p>
+                <div class="d-flex align-items-center gap-2 bg-black bg-opacity-50 px-3 py-1 rounded border border-secondary border-opacity-50 flex-wrap">
+                  <span class="small text-light fw-bold text-nowrap">
+                    <i class="fas fa-check-double text-info me-1"></i>RAs en Nota del Módulo:
+                  </span>
+                  <div id="eval-ras-toggles" class="d-flex align-items-center gap-1 flex-wrap">
+                    <!-- Botones dinámicos de selección de RAs -->
+                  </div>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-dark table-sm mb-0 table-bordered text-center align-middle" id="ra-summary-table">
+                  <thead>
+                    <tr id="ra-summary-header"></tr>
+                  </thead>
+                  <tbody id="ra-summary-body">
+                    <tr><td class="text-center"><i class="fas fa-spinner fa-spin"></i> Calculando RAs...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pestaña: Gamificación -->
+      <div class="tab-pane fade" id="gamificacion-pane" role="tabpanel" aria-labelledby="gamificacion-tab" tabindex="0">
+        
+        <div class="alert alert-info border-info mx-3 mt-3 mb-0" style="background: rgba(13, 202, 240, 0.1);">
+          <i class="fas fa-info-circle me-2"></i> 
+          Como docente, puedes ver aquí la progresión de los alumnos. Recuerda que la experiencia de los exámenes se reparte automáticamente al publicar las notas.
+          <hr class="border-info opacity-25">
+          <a href="../gamificacion.html?from=admin" id="btn-link-admin-gamificacion" class="alert-link text-info text-decoration-none"><i class="fas fa-book me-1"></i> Ver Guía completa de Gamificación (Puntos de Experiencia y Medallas)</a>
+        </div>
+
+        <div class="row g-4 h-100 p-3">
+          <!-- Podio -->
+          <div class="col-md-6">
+            <div class="admin-table-wrapper h-100 border-warning" style="border-color: rgba(255, 193, 7, 0.5) !important;">
+              <div class="admin-table-header d-flex align-items-center" style="background: rgba(255, 193, 7, 0.1);">
+                <h5 class="mb-0 text-warning"><i class="fas fa-trophy me-2"></i>Top Alumnos (Podio)</h5>
+              </div>
+              <div class="p-4" id="admin-podio-container">
+                <div class="text-center text-muted"><i class="fas fa-spinner fa-spin"></i> Cargando...</div>
+              </div>
+            </div>
+          </div>
+          <!-- Gremios -->
+          <div class="col-md-6">
+            <div class="admin-table-wrapper h-100 border-info" style="border-color: rgba(13, 202, 240, 0.5) !important;">
+              <div class="admin-table-header d-flex align-items-center" style="background: rgba(13, 202, 240, 0.1);">
+                <h5 class="mb-0 text-info"><i class="fas fa-shield-alt me-2"></i>Guerra de Gremios</h5>
+              </div>
+              <div class="p-4" id="admin-gremios-container">
+                <div class="text-center text-muted"><i class="fas fa-spinner fa-spin"></i> Cargando...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pestaña: Juegos SQL -->
+      <div class="tab-pane fade" id="juegos-pane" role="tabpanel" aria-labelledby="juegos-tab" tabindex="0">
+        <!-- Configuración y activación por clase -->
+        <div class="admin-table-wrapper mb-4" style="border-color: rgba(13, 202, 240, 0.35);">
+          <div class="admin-table-header d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: rgba(13, 202, 240, 0.08); border-bottom-color: rgba(13, 202, 240, 0.2);">
+            <h5 class="mb-0 text-info"><i class="fas fa-dice me-2"></i>Juegos SQL — Activación en la Clase</h5>
+            <span class="small text-muted">XP proporcional a tandas: Juegos rápidos (203–335 XP) · GTASQL y PokéSQL (900 XP) · MineSQL DCL (1.580 XP) + medallas</span>
+          </div>
+          <div class="p-3">
+            <p class="text-muted small mb-3">
+              Activa o desactiva de forma independiente los juegos interactivos para los alumnos de esta clase. Todas las partidas quedan registradas en Firestore para seguimiento y futura evaluación.
+            </p>
+            <div class="row g-3">
+              <!-- Juego 1: ¿Quién es Quién SQL? -->
+              <div class="col-md-6 col-xl-3">
+                <div class="block-toggle-card admin-game-card h-100 d-flex flex-column justify-content-between" style="border-top: 3px solid #0dcaf0;">
+                  <div>
+                    <div class="admin-game-cover">
+                      <img src="../img/juegos/whoiswho.jpg" alt="Carátula de ¿Quién es Quién SQL?" loading="lazy">
+                      <div class="admin-game-cover-top">
+                        <span class="badge bg-secondary shadow-sm" id="badge-estado-whoiswho_n1">Inactivo</span>
+                        <div class="form-check form-switch mb-0 admin-game-cover-switch">
+                          <input class="form-check-input" type="checkbox" id="toggle-juego-whoiswho_n1" onchange="window._toggleJuegoClase('whoiswho_n1', this.checked)">
+                        </div>
+                      </div>
+                      <div class="admin-game-cover-bottom">
+                        <span class="badge bg-info text-dark shadow-sm">Nivel 1 · WHERE</span>
+                      </div>
+                    </div>
+                    <div class="admin-game-body pb-2">
+                      <h6 class="fw-bold mb-1"><i class="fas fa-user-secret text-info me-1"></i>¿Quién es Quién SQL?</h6>
+                      <p class="text-muted small mb-0">
+                        24 sospechosos en <code>Personajes</code> (SQLite + DiceBear). Ideal para dominar condiciones <code>WHERE</code>.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="admin-game-body pt-2 d-flex flex-column gap-2">
+                    <a href="#" id="btn-live-whoiswho" target="_blank" class="btn btn-sm btn-danger fw-bold w-100">
+                      <i class="fas fa-broadcast-tower me-1"></i>Partida En Vivo (PIN)
+                    </a>
+                    <a href="#" id="btn-preview-whoiswho" target="_blank" class="btn btn-sm btn-outline-info w-100">
+                      <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Juego 2: SQL Arcade -->
+              <div class="col-md-6 col-xl-3">
+                <div class="block-toggle-card admin-game-card h-100 d-flex flex-column justify-content-between" style="border-top: 3px solid #4f8ef7;">
+                  <div>
+                    <div class="admin-game-cover">
+                      <img src="../img/juegos/sql-arcade.jpg" alt="Carátula de SQL Arcade" loading="lazy">
+                      <div class="admin-game-cover-top">
+                        <span class="badge bg-secondary shadow-sm" id="badge-estado-sql_arcade">Inactivo</span>
+                        <div class="form-check form-switch mb-0 admin-game-cover-switch">
+                          <input class="form-check-input" type="checkbox" id="toggle-juego-sql_arcade" onchange="window._toggleJuegoClase('sql_arcade', this.checked)">
+                        </div>
+                      </div>
+                      <div class="admin-game-cover-bottom">
+                        <span class="badge bg-primary shadow-sm">6 Mundos · 24 Niveles</span>
+                      </div>
+                    </div>
+                    <div class="admin-game-body pb-2">
+                      <h6 class="fw-bold mb-1"><i class="fas fa-gamepad text-primary me-1"></i>SQL Arcade (Query Invaders)</h6>
+                      <p class="text-muted small mb-0">
+                        72 oleadas progresivas con naves invasoras en SQLite real: de <code>SELECT</code> y <code>WHERE</code> hasta <code>GROUP BY</code>, <code>JOIN</code> y subconsultas.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="admin-game-body pt-2">
+                    <a href="#" id="btn-preview-sql-arcade" target="_blank" class="btn btn-sm btn-outline-primary w-100">
+                      <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Juego 3: Query Fighter -->
+              <div class="col-md-6 col-xl-3">
+                <div class="block-toggle-card admin-game-card h-100 d-flex flex-column justify-content-between" style="border-top: 3px solid #ef4444;">
+                  <div>
+                    <div class="admin-game-cover">
+                      <img src="../img/juegos/query-fighter.jpg" alt="Carátula de Query Fighter" loading="lazy">
+                      <div class="admin-game-cover-top">
+                        <span class="badge bg-secondary shadow-sm" id="badge-estado-query_fighter">Inactivo</span>
+                        <div class="form-check form-switch mb-0 admin-game-cover-switch">
+                          <input class="form-check-input" type="checkbox" id="toggle-juego-query_fighter" onchange="window._toggleJuegoClase('query_fighter', this.checked)">
+                        </div>
+                      </div>
+                      <div class="admin-game-cover-bottom">
+                        <span class="badge bg-danger shadow-sm">6 Jefes + Boss Rush</span>
+                      </div>
+                    </div>
+                    <div class="admin-game-body pb-2">
+                      <h6 class="fw-bold mb-1"><i class="fas fa-bolt text-danger me-1"></i>Query Fighter</h6>
+                      <p class="text-muted small mb-0">
+                        Combates contrarreloj contra trampas clásicas de SQL (<code>NULL</code>, <code>HAVING</code>, <code>LEFT JOIN</code>, <code>DISTINCT</code>, subconsultas).
+                      </p>
+                    </div>
+                  </div>
+                  <div class="admin-game-body pt-2">
+                    <a href="#" id="btn-preview-query-fighter" target="_blank" class="btn btn-sm btn-outline-danger w-100">
+                      <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Juego 4: GTASQL: Neo-Sevilla -->
+              <div class="col-md-6 col-xl-3">
+                <div class="block-toggle-card admin-game-card h-100 d-flex flex-column justify-content-between" style="border-top: 3px solid #f1c40f;">
+                  <div>
+                    <div class="admin-game-cover">
+                      <img src="../img/juegos/gtasql.jpg" alt="Carátula de GTASQL: Neo-Sevilla" loading="lazy">
+                      <div class="admin-game-cover-top">
+                        <span class="badge bg-secondary shadow-sm" id="badge-estado-gta_sql">Inactivo</span>
+                        <div class="form-check form-switch mb-0 admin-game-cover-switch">
+                          <input class="form-check-input" type="checkbox" id="toggle-juego-gta_sql" onchange="window._toggleJuegoClase('gta_sql', this.checked)">
+                        </div>
+                      </div>
+                      <div class="admin-game-cover-bottom">
+                        <span class="badge bg-warning text-dark shadow-sm">5 Actos · 30 Misiones</span>
+                      </div>
+                    </div>
+                    <div class="admin-game-body pb-2">
+                      <h6 class="fw-bold mb-1"><i class="fas fa-map-marked-alt text-warning me-1"></i>GTASQL: Neo-Sevilla</h6>
+                      <p class="text-muted small mb-0">
+                        Aventura interactiva con mapa táctico sobre 7 tablas SQLite: <code>JOIN</code>, subconsultas, CTEs, Window Functions y <code>UPDATE/DELETE</code>.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="admin-game-body pt-2">
+                    <a href="#" id="btn-preview-gtasql" target="_blank" class="btn btn-sm btn-outline-warning w-100">
+                      <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Juego 5: PokéSQL: Aventura en Kanto -->
+              <div class="col-md-6 col-xl-3">
+                <div class="block-toggle-card admin-game-card h-100 d-flex flex-column justify-content-between" style="border-top: 3px solid #dc0a2d;">
+                  <div>
+                    <div class="admin-game-cover">
+                      <img src="../img/juegos/pokesql.jpg" alt="Carátula de PokéSQL: Aventura en Kanto" loading="lazy">
+                      <div class="admin-game-cover-top">
+                        <span class="badge bg-secondary shadow-sm" id="badge-estado-poke_sql">Inactivo</span>
+                        <div class="form-check form-switch mb-0 admin-game-cover-switch">
+                          <input class="form-check-input" type="checkbox" id="toggle-juego-poke_sql" onchange="window._toggleJuegoClase('poke_sql', this.checked)">
+                        </div>
+                      </div>
+                      <div class="admin-game-cover-bottom">
+                        <span class="badge bg-danger shadow-sm">5 Actos · 30 Misiones</span>
+                      </div>
+                    </div>
+                    <div class="admin-game-body pb-2">
+                      <h6 class="fw-bold mb-1"><i class="fas fa-dragon text-danger me-1"></i>PokéSQL: Aventura en Kanto</h6>
+                      <p class="text-muted small mb-0">
+                        Mapa de Kanto y Pokédex SQL con sprites reales: <code>JOIN</code>, subconsultas, CTEs, Window Functions e <code>INSERT/UPDATE/DELETE</code>.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="admin-game-body pt-2">
+                    <a href="#" id="btn-preview-pokesql" target="_blank" class="btn btn-sm btn-outline-danger w-100">
+                      <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Juego 6: MineSQL: Bastión DCL (MariaDB RA3) -->
+              <div class="col-md-6 col-xl-3">
+                <div class="block-toggle-card admin-game-card h-100 d-flex flex-column justify-content-between" style="border-top: 3px solid #22c55e;">
+                  <div>
+                    <div class="admin-game-cover">
+                      <img src="../img/juegos/minesql.jpg" alt="Carátula de MineSQL: Bastión DCL" loading="lazy">
+                      <div class="admin-game-cover-top">
+                        <span class="badge bg-secondary shadow-sm" id="badge-estado-mine_sql">Inactivo</span>
+                        <div class="form-check form-switch mb-0 admin-game-cover-switch">
+                          <input class="form-check-input" type="checkbox" id="toggle-juego-mine_sql" onchange="window._toggleJuegoClase('mine_sql', this.checked)">
+                        </div>
+                      </div>
+                      <div class="admin-game-cover-bottom">
+                        <span class="badge bg-success shadow-sm">75 Menas · 5 Puertas · RA3</span>
+                      </div>
+                    </div>
+                    <div class="admin-game-body pb-2">
+                      <h6 class="fw-bold mb-1"><i class="fas fa-cubes text-success me-1"></i>MineSQL: Bastión DCL</h6>
+                      <p class="text-muted small mb-0">
+                        Mina voxel estilo Minecraft para 2º ASIR (RA3): <code>CREATE USER</code>, <code>GRANT</code>, <code>REVOKE</code>, <code>ROLES</code>, Vistas y vulnerabilidades MariaDB.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="admin-game-body pt-2">
+                    <a href="#" id="btn-preview-minesql" target="_blank" class="btn btn-sm btn-outline-success w-100">
+                      <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Juego 7: FIFASQL 26: Mánager RA5 (Optimización) -->
+              <div class="col-md-6 col-xl-3">
+                <div class="block-toggle-card admin-game-card h-100 d-flex flex-column justify-content-between" style="border-top: 3px solid #f59e0b;">
+                  <div>
+                    <div class="admin-game-cover">
+                      <img src="../img/juegos/fifasql.jpg" alt="Carátula de FIFASQL 26: Mánager RA5" loading="lazy">
+                      <div class="admin-game-cover-top">
+                        <span class="badge bg-secondary shadow-sm" id="badge-estado-fifa_sql">Inactivo</span>
+                        <div class="form-check form-switch mb-0 admin-game-cover-switch">
+                          <input class="form-check-input" type="checkbox" id="toggle-juego-fifa_sql" onchange="window._toggleJuegoClase('fifa_sql', this.checked)">
+                        </div>
+                      </div>
+                      <div class="admin-game-cover-bottom">
+                        <span class="badge bg-warning text-dark shadow-sm">LaLiga 26/27 · 120 Retos · RA5</span>
+                      </div>
+                    </div>
+                    <div class="admin-game-body pb-2">
+                      <h6 class="fw-bold mb-1"><i class="fas fa-futbol text-warning me-1"></i>FIFASQL 26: Mánager RA5</h6>
+                      <p class="text-muted small mb-0">
+                        Modo entrenador con los 20 clubes reales de LaLiga (2º ASIR RA5): 120 retos de <code>INDEX</code>, <code>EXPLAIN</code>, <code>sys</code>, binlogs y Linux + partidos PvP entre alumnos.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="admin-game-body pt-2 d-flex flex-column gap-2">
+                    <a href="#" id="btn-preview-fifasql" target="_blank" class="btn btn-sm btn-outline-warning w-100">
+                      <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
+                    </a>
+                    <button type="button" class="btn btn-sm btn-warning text-dark fw-bold w-100" onclick="window._irACopaFifaSql()">
+                      <i class="fas fa-trophy me-1"></i>Gestionar Copa de Clase
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Juego 8: La Oca SQL: Consultas Básicas -->
+              <div class="col-md-6 col-xl-3">
+                <div class="block-toggle-card admin-game-card h-100 d-flex flex-column justify-content-between" style="border-top: 3px solid #10b981;">
+                  <div>
+                    <div class="admin-game-cover">
+                      <img src="../img/juegos/oca-sql.jpg" alt="Carátula de La Oca SQL" loading="lazy">
+                      <div class="admin-game-cover-top">
+                        <span class="badge bg-secondary shadow-sm" id="badge-estado-oca_sql">Inactivo</span>
+                        <div class="form-check form-switch mb-0 admin-game-cover-switch">
+                          <input class="form-check-input" type="checkbox" id="toggle-juego-oca_sql" onchange="window._toggleJuegoClase('oca_sql', this.checked)">
+                        </div>
+                      </div>
+                      <div class="admin-game-cover-bottom">
+                        <span class="badge bg-success shadow-sm">63 Casillas · 6 Temáticas · 120 Preguntas</span>
+                      </div>
+                    </div>
+                    <div class="admin-game-body pb-2">
+                      <h6 class="fw-bold mb-1"><i class="fas fa-dice text-success me-1"></i>La Oca SQL: Consultas Básicas</h6>
+                      <p class="text-muted small mb-0">
+                        Tablero clásico de la Oca (63 casillas) con <strong>120 preguntas únicas de una sola tabla</strong> (sin <code>GROUP BY</code> ni <code>HAVING</code>) repartidas en 6 BDs temáticas.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="admin-game-body pt-2 d-flex flex-column gap-2">
+                    <a href="#" id="btn-preview-ocasql" target="_blank" class="btn btn-sm btn-outline-success w-100">
+                      <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
+                    </a>
+                    <a href="#" id="btn-live-ocasql" target="_blank" class="btn btn-sm btn-danger fw-bold w-100">
+                      <i class="fas fa-broadcast-tower me-1"></i>Proyectar Carrera En Vivo (PIN)
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Juego 9: Archers of Nand (Arqueras de Nand) -->
+              <div class="col-md-6 col-xl-3">
+                <div class="block-toggle-card admin-game-card h-100 d-flex flex-column justify-content-between" style="border-top: 3px solid #d4a24c;">
+                  <div>
+                    <div class="admin-game-cover">
+                      <img src="../img/juegos/archers-nand.jpg" alt="Carátula de Archers of Nand" loading="lazy">
+                      <div class="admin-game-cover-top">
+                        <span class="badge bg-secondary shadow-sm" id="badge-estado-archers_nand">Inactivo</span>
+                        <div class="form-check form-switch mb-0 admin-game-cover-switch">
+                          <input class="form-check-input" type="checkbox" id="toggle-juego-archers_nand" onchange="window._toggleJuegoClase('archers_nand', this.checked)">
+                        </div>
+                      </div>
+                      <div class="admin-game-cover-bottom">
+                        <span class="badge bg-warning text-dark shadow-sm">Duelo 1 vs 1 · Lógica SQL</span>
+                      </div>
+                    </div>
+                    <div class="admin-game-body pb-2">
+                      <h6 class="fw-bold mb-1"><i class="fas fa-bullseye text-warning me-1"></i>Archers of Nand</h6>
+                      <p class="text-muted small mb-0">
+                        Juego de mesa 1 vs 1 (Online, Local e IA): Arqueras vs Horda Orca sobre 7 hexágonos con cartas <code>AND</code>, <code>OR</code>, <code>XOR</code>, <code>NOT</code>, <code>COUNT</code>, <code>LIKE</code> y <code>BENGALA</code>.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="admin-game-body pt-2">
+                    <a href="#" id="btn-preview-archers-nand" target="_blank" class="btn btn-sm btn-outline-warning w-100">
+                      <i class="fas fa-external-link-alt me-1"></i>Vista Previa Docente
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estadísticas de la clase con selector por juego -->
+        <div class="admin-table-wrapper">
+          <div class="admin-table-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <h5 class="mb-0 me-2"><i class="fas fa-chart-pie me-2 text-warning"></i>Seguimiento de Partidas</h5>
+              <div class="btn-group btn-group-sm" role="group" id="juegos-stats-switcher">
+                <button type="button" class="btn btn-info text-dark fw-semibold" id="btn-stats-tab-wiw" onclick="window._switchJuegoStatsTab('wiw')">¿Quién es Quién?</button>
+                <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-arcade" onclick="window._switchJuegoStatsTab('arcade')">SQL Arcade</button>
+                <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-qf" onclick="window._switchJuegoStatsTab('qf')">Query Fighter</button>
+                <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-gta" onclick="window._switchJuegoStatsTab('gta')">GTASQL</button>
+                <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-poke" onclick="window._switchJuegoStatsTab('poke')">PokéSQL</button>
+                <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-mine" onclick="window._switchJuegoStatsTab('mine')">MineSQL DCL</button>
+                <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-fifa" onclick="window._switchJuegoStatsTab('fifa')">FIFASQL 26</button>
+                <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-oca" onclick="window._switchJuegoStatsTab('oca')">La Oca SQL</button>
+                <button type="button" class="btn btn-outline-secondary" id="btn-stats-tab-nand" onclick="window._switchJuegoStatsTab('nand')">Archers of Nand</button>
+              </div>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary" onclick="window._reloadAllJuegosStats()">
+              <i class="fas fa-sync-alt me-1"></i>Actualizar datos
+            </button>
+          </div>
+          <div class="p-3">
+            <!-- Panel Stats 1: ¿Quién es Quién? -->
+            <div id="stats-panel-wiw">
+              <div class="row g-3 mb-3">
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Partidas Ganadas</div>
+                    <div class="fs-4 fw-bold text-success" id="wiw-kpi-ganadas">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Alumnos Activos</div>
+                    <div class="fs-4 fw-bold text-info" id="wiw-kpi-alumnos">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Media Consultas (Victoria)</div>
+                    <div class="fs-4 fw-bold text-warning" id="wiw-kpi-media">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Precisión SQL Media</div>
+                    <div class="fs-4 fw-bold text-primary" id="wiw-kpi-precision">—</div>
+                  </div>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-dark table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Alumno</th>
+                      <th class="text-center">Ganadas</th>
+                      <th class="text-center">Otras</th>
+                      <th class="text-center">Mejor Marca</th>
+                      <th class="text-center">Media Consultas</th>
+                      <th class="text-center">Precisión SQL</th>
+                      <th class="text-center">DELETEs</th>
+                      <th class="text-end">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="whoiswho-stats-tbody">
+                    <tr><td colspan="8" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando estadísticas...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Panel Stats 2: SQL Arcade -->
+            <div id="stats-panel-arcade" class="d-none">
+              <div class="row g-3 mb-3">
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Niveles Superados</div>
+                    <div class="fs-4 fw-bold text-success" id="arcade-kpi-ganadas">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Alumnos Activos</div>
+                    <div class="fs-4 fw-bold text-info" id="arcade-kpi-alumnos">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Estrellas Medias</div>
+                    <div class="fs-4 fw-bold text-warning" id="arcade-kpi-estrellas">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Récord de Clase</div>
+                    <div class="fs-4 fw-bold text-primary" id="arcade-kpi-record">—</div>
+                  </div>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-dark table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Alumno</th>
+                      <th class="text-center">Niveles Distintos</th>
+                      <th class="text-center">Victorias</th>
+                      <th class="text-center">Estrellas (Máx. 36)</th>
+                      <th class="text-center">Mejor Puntuación</th>
+                      <th class="text-center">Fallos Totales</th>
+                    </tr>
+                  </thead>
+                  <tbody id="arcade-stats-tbody">
+                    <tr><td colspan="6" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando estadísticas...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Panel Stats 3: Query Fighter -->
+            <div id="stats-panel-qf" class="d-none">
+              <div class="row g-3 mb-3">
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Jefes Derrotados</div>
+                    <div class="fs-4 fw-bold text-success" id="qf-kpi-ganadas">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Alumnos Activos</div>
+                    <div class="fs-4 fw-bold text-info" id="qf-kpi-alumnos">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Combates Rango S</div>
+                    <div class="fs-4 fw-bold text-warning" id="qf-kpi-ranks">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Boss Rush Superados</div>
+                    <div class="fs-4 fw-bold text-danger" id="qf-kpi-rush">—</div>
+                  </div>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-dark table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Alumno</th>
+                      <th class="text-center">Jefes Distintos</th>
+                      <th class="text-center">Victorias / Intentos</th>
+                      <th class="text-center">Mejor Rango</th>
+                      <th class="text-center">Combo Máx.</th>
+                      <th class="text-center">Boss Rush</th>
+                      <th class="text-center">Mejor Puntuación</th>
+                    </tr>
+                  </thead>
+                  <tbody id="qf-stats-tbody">
+                    <tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando estadísticas...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Panel Stats 4: GTASQL: Neo-Sevilla -->
+            <div id="stats-panel-gta" class="d-none">
+              <div class="row g-3 mb-3">
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Misiones Superadas</div>
+                    <div class="fs-4 fw-bold text-success" id="gta-kpi-misiones">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Alumnos Iniciados</div>
+                    <div class="fs-4 fw-bold text-info" id="gta-kpi-alumnos">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Campañas 30/30</div>
+                    <div class="fs-4 fw-bold text-warning" id="gta-kpi-completas">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">XP Progresiva Total</div>
+                    <div class="fs-4 fw-bold text-primary" id="gta-kpi-xp">—</div>
+                  </div>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-dark table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Alumno</th>
+                      <th>Por dónde va</th>
+                      <th class="text-center">Progreso</th>
+                      <th class="text-center">XP Progresiva</th>
+                      <th class="text-center">Medallas</th>
+                      <th class="text-center">Pistas / Errores</th>
+                      <th class="text-end">Detalle</th>
+                    </tr>
+                  </thead>
+                  <tbody id="gta-stats-tbody">
+                    <tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando estadísticas...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Panel Stats 5: PokéSQL: Aventura en Kanto -->
+            <div id="stats-panel-poke" class="d-none">
+              <div class="row g-3 mb-3">
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Misiones Superadas</div>
+                    <div class="fs-4 fw-bold text-success" id="poke-kpi-misiones">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Entrenadores Iniciados</div>
+                    <div class="fs-4 fw-bold text-info" id="poke-kpi-alumnos">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Campeones Liga (30/30)</div>
+                    <div class="fs-4 fw-bold text-warning" id="poke-kpi-completas">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">XP Progresiva Total</div>
+                    <div class="fs-4 fw-bold text-primary" id="poke-kpi-xp">—</div>
+                  </div>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-dark table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Alumno</th>
+                      <th>Por dónde va en Kanto</th>
+                      <th class="text-center">Progreso</th>
+                      <th class="text-center">XP Progresiva</th>
+                      <th class="text-center">Medallas</th>
+                      <th class="text-center">Pistas / Errores</th>
+                      <th class="text-end">Detalle</th>
+                    </tr>
+                  </thead>
+                  <tbody id="poke-stats-tbody">
+                    <tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando estadísticas...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Panel Stats 6: MineSQL: Bastión DCL -->
+            <div id="stats-panel-mine" class="d-none">
+              <div class="row g-3 mb-3">
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Bloques DCL Picados</div>
+                    <div class="fs-4 fw-bold text-success" id="mine-kpi-bloques">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Mineros Iniciados</div>
+                    <div class="fs-4 fw-bold text-info" id="mine-kpi-alumnos">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Bastión Completo (80/80)</div>
+                    <div class="fs-4 fw-bold text-warning" id="mine-kpi-completas">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">XP Progresiva Total</div>
+                    <div class="fs-4 fw-bold text-primary" id="mine-kpi-xp">—</div>
+                  </div>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-dark table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Alumno</th>
+                      <th>Pico y Material</th>
+                      <th class="text-center">Progreso</th>
+                      <th class="text-center">XP MineSQL</th>
+                      <th class="text-center">Medallas</th>
+                      <th class="text-center">Pistas / Errores</th>
+                      <th class="text-end">Detalle</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mine-stats-tbody">
+                    <tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando estadísticas...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Panel Stats 7: FIFASQL 26: Mánager RA5 -->
+            <div id="stats-panel-fifa" class="d-none">
+              <div class="row g-3 mb-3">
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Retos RA5 Resueltos</div>
+                    <div class="fs-4 fw-bold text-success" id="fifa-kpi-retos">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Mánagers Activos</div>
+                    <div class="fs-4 fw-bold text-info" id="fifa-kpi-alumnos">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Partidos Simulados</div>
+                    <div class="fs-4 fw-bold text-warning" id="fifa-kpi-partidos">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">XP FIFASQL Total</div>
+                    <div class="fs-4 fw-bold text-primary" id="fifa-kpi-xp">—</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 🏆 Copa FIFASQL 26: Torneo de Eliminatorias de Clase -->
+              <div class="p-3 mb-3 rounded-3 border border-warning bg-black" id="fifa-torneo-panel">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                  <div>
+                    <h6 class="mb-0 fw-bold text-warning"><i class="fas fa-trophy me-2"></i>Copa FIFASQL 26 — Eliminatorias de Clase</h6>
+                    <div class="small text-muted">Sortea el cuadro con todos los equipos entrenados de la clase y simula partido a partido o ronda a ronda en directo.</div>
+                  </div>
+                  <div class="d-flex flex-wrap gap-2" id="fifa-torneo-header-actions"></div>
+                </div>
+                <div id="fifa-torneo-body">
+                  <div class="small text-muted">Cargando estado del torneo...</div>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-dark table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Alumno</th>
+                      <th>Club y Formación</th>
+                      <th class="text-center">OVR XI</th>
+                      <th class="text-center">Retos RA5</th>
+                      <th class="text-center">Partidos (V-E-D)</th>
+                      <th class="text-center">XP / Medallas</th>
+                      <th class="text-end">Detalle</th>
+                    </tr>
+                  </thead>
+                  <tbody id="fifa-stats-tbody">
+                    <tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando estadísticas...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Panel Stats 8: La Oca SQL -->
+            <div id="stats-panel-oca" class="d-none">
+              <div class="row g-3 mb-3">
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Partidas Ganadas</div>
+                    <div class="fs-4 fw-bold text-success" id="oca-kpi-ganadas">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Alumnos Activos</div>
+                    <div class="fs-4 fw-bold text-info" id="oca-kpi-alumnos">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Consultas Resueltas</div>
+                    <div class="fs-4 fw-bold text-warning" id="oca-kpi-consultas">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Precisión Media</div>
+                    <div class="fs-4 fw-bold text-primary" id="oca-kpi-precision">—</div>
+                  </div>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-dark table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Alumno</th>
+                      <th class="text-center">Ganadas</th>
+                      <th class="text-center">Mejor Marca</th>
+                      <th class="text-center">Consultas OK</th>
+                      <th class="text-center">Fallos</th>
+                      <th class="text-center">Precisión Media</th>
+                    </tr>
+                  </thead>
+                  <tbody id="oca-stats-tbody">
+                    <tr><td colspan="6" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando estadísticas...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Panel Stats 9: Archers of Nand -->
+            <div id="stats-panel-nand" class="d-none">
+              <div class="row g-3 mb-3">
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Duelos Jugados</div>
+                    <div class="fs-4 fw-bold text-warning" id="nand-kpi-partidas">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Alumnos Activos</div>
+                    <div class="fs-4 fw-bold text-info" id="nand-kpi-alumnos">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Victorias Arqueras</div>
+                    <div class="fs-4 fw-bold text-success" id="nand-kpi-archers">—</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 rounded border border-secondary bg-dark text-center">
+                    <div class="small text-muted">Victorias Orcas</div>
+                    <div class="fs-4 fw-bold text-danger" id="nand-kpi-orcs">—</div>
+                  </div>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-dark table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Alumno</th>
+                      <th class="text-center">Partidas</th>
+                      <th class="text-center">Victorias</th>
+                      <th class="text-center">Duelos Online</th>
+                      <th class="text-center">XP Ganada</th>
+                    </tr>
+                  </thead>
+                  <tbody id="nand-stats-tbody">
+                    <tr><td colspan="5" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Cargando estadísticas...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+
+<!-- Modal Medallas del Alumno -->
+<div class="modal fade" id="modal-medallas" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-dark text-white border-warning">
+      <div class="modal-header border-bottom border-warning">
+        <h5 class="modal-title text-warning"><i class="fas fa-medal me-2"></i>Medallero: <span id="medallas-alumno-nombre"></span></h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div id="medallas-alumno-list" class="d-flex flex-column gap-3">
+          <!-- JS rellenará esto -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Resultados Tanda -->
+<div class="modal fade" id="modal-resultados" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header border-bottom border-primary">
+        <h5 class="modal-title text-primary"><i class="fas fa-chart-bar me-2"></i><span id="resultados-tanda-title">Resultados</span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="table-responsive" id="resultados-tanda-body">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Publicar Fecha Límite -->
+<div class="modal fade" id="modal-publish-date" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header border-bottom border-success">
+        <h5 class="modal-title text-success"><i class="fab fa-google me-2"></i>Publicar Tarea</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small">Vas a publicar la tarea <strong id="publish-tanda-name" class="text-light"></strong> en Google Classroom.</p>
+        <div class="mb-3">
+          <label class="form-label text-light">Fecha Límite (Opcional):</label>
+          <input type="date" class="form-control dark-input" id="publish-due-date">
+          <div class="form-text text-muted">Por defecto se entregará a las 23:59 del día seleccionado. Si lo dejas en blanco, la tarea no tendrá fecha límite.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-success" id="btn-confirm-publish"><i class="fas fa-check me-2"></i>Publicar en Classroom</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Editar Alumno (Nombre y Apellidos separados) -->
+<div class="modal fade" id="modal-edit-alumno" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content bg-dark text-light border-primary">
+      <div class="modal-header bg-primary bg-opacity-10 border-primary">
+        <h5 class="modal-title text-primary"><i class="fas fa-user-edit me-2"></i>Editar Datos del Alumno</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-alumno-uid">
+        
+        <div class="mb-3">
+          <label class="form-label text-light small fw-bold">Correo Electrónico:</label>
+          <input type="text" id="edit-alumno-email" class="form-control dark-input bg-black opacity-75 text-muted" readonly>
+        </div>
+        
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            <label for="edit-alumno-nombre" class="form-label text-light small fw-bold">
+              Nombre de Pila:
+            </label>
+            <input type="text" id="edit-alumno-nombre" class="form-control dark-input text-white" placeholder="Ej: Axel Gabriel">
+            <div class="form-text text-muted" style="font-size:0.75rem;">Nombre propio del alumno.</div>
+          </div>
+          <div class="col-md-6">
+            <label for="edit-alumno-apellidos" class="form-label text-light small fw-bold">
+              Apellidos:
+            </label>
+            <input type="text" id="edit-alumno-apellidos" class="form-control dark-input text-white" placeholder="Ej: Balme Villagómez">
+            <div class="form-text text-muted" style="font-size:0.75rem;">Primer y segundo apellido.</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label text-light small fw-bold">Gremio / Facción:</label>
+          <div id="edit-alumno-gremio-badge" class="p-2 rounded bg-black border border-secondary text-light small d-flex align-items-center gap-2">
+            <span id="edit-alumno-gremio-icon">🛡️</span>
+            <span id="edit-alumno-gremio-name">Sin gremio</span>
+          </div>
+        </div>
+
+        <div class="alert alert-info py-2 px-3 small border-info bg-opacity-10 d-flex align-items-center gap-2">
+          <i class="fas fa-info-circle text-info fs-5"></i>
+          <div>
+            Separar nombre y apellidos permite ordenar la lista y el cuaderno docente alfabéticamente tanto por apellidos como por nombre.
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-secondary">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary fw-bold" onclick="window._saveAlumnoEdit()">
+          <i class="fas fa-save me-1"></i>Guardar Cambios
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Sincronizar Classroom -->
+<div class="modal fade" id="classroom-sync-modal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header border-bottom border-warning">
+        <h5 class="modal-title text-warning"><i class="fab fa-google me-2"></i>Sincronizar Notas con Classroom</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label text-light">Selecciona el curso destino en Classroom:</label>
+          <div id="classroom-sync-courses-list" class="list-group list-group-flush bg-transparent">
+            <div class="text-center py-4 text-muted"><i class="fas fa-spinner fa-spin"></i> Cargando tus cursos...</div>
+          </div>
+        </div>
+        <div class="mb-3" id="classroom-sync-options" style="display:none;">
+          <label class="form-label text-light">Política de Evaluación (Intentos):</label>
+          <select class="form-select dark-input" id="classroom-sync-policy">
+            <option value="best">Mejor Nota</option>
+            <option value="first">Primera Nota (Primer intento)</option>
+            <option value="last">Última Nota (Último intento)</option>
+          </select>
+        </div>
+        <div id="classroom-sync-status" class="alert alert-info mt-3" style="display:none; font-size:0.85rem;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        <button type="button" class="btn btn-warning" id="btn-execute-sync" style="display:none;" onclick="window._executeClassroomSync()">
+          <i class="fas fa-cloud-upload-alt me-1"></i> Iniciar Sincronización
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/ejercicios-data.js?v=15"></script>
+<script>window.FIREBASE_CONFIG = FIREBASE_CONFIG; window.APP_CONFIG = APP_CONFIG;</script>
+<script type="module" src="js/clase.js?v=24"></script>
+<script src="../js/load-footer.js"></script>
+  <!-- Modal Generador de Examen Test -->
+  <div class="modal fade" id="modalExamenTest" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content bg-dark text-light border-warning">
+        <div class="modal-header bg-warning bg-opacity-10 border-warning">
+          <h5 class="modal-title text-warning"><i class="fas fa-file-signature me-2"></i>Generar Nuevo Examen Test</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Módulo</label>
+              <select class="form-select bg-black text-light border-secondary" id="gen-modulo">
+                <option value="0372">0372 - Gestión de BBDD (1º)</option>
+                <option value="0377">0377 - Admin SGBD (2º)</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Título del Examen</label>
+              <input type="text" class="form-control bg-black text-light border-secondary" id="gen-titulo" placeholder="Ej: Examen Trimestral 1">
+            </div>
+            <div class="col-md-12">
+              <label class="form-label">RAs a incluir</label>
+              <div class="d-flex gap-3 flex-wrap" id="gen-ras">
+                <div class="form-check"><input class="form-check-input" type="checkbox" value="1" checked><label class="form-check-label">RA1</label></div>
+                <div class="form-check"><input class="form-check-input" type="checkbox" value="2" checked><label class="form-check-label">RA2</label></div>
+                <div class="form-check"><input class="form-check-input" type="checkbox" value="3"><label class="form-check-label">RA3</label></div>
+                <div class="form-check"><input class="form-check-input" type="checkbox" value="4"><label class="form-check-label">RA4</label></div>
+                <div class="form-check"><input class="form-check-input" type="checkbox" value="5"><label class="form-check-label">RA5</label></div>
+                <div class="form-check"><input class="form-check-input" type="checkbox" value="6"><label class="form-check-label">RA6</label></div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Número de Preguntas</label>
+              <input type="number" class="form-control bg-black text-light border-secondary" id="gen-num" value="20" min="5" max="100">
+              <div class="form-text text-muted">Se elegirán al azar del banco.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Tiempo (minutos)</label>
+              <input type="number" class="form-control bg-black text-light border-secondary" id="gen-tiempo" value="30" min="5">
+            </div>
+            <div class="col-md-12 mt-4 text-center">
+              <button class="btn btn-outline-info" id="btn-preview-examen"><i class="fas fa-random me-2"></i>Generar Borrador</button>
+            </div>
+          </div>
+          
+          <div id="gen-preview-container" class="mt-4 d-none border-top border-secondary pt-3">
+            <h6 class="text-info mb-3">Vista Previa (<span id="gen-preview-count">0</span> preguntas)</h6>
+            <div id="gen-preview-list" style="max-height: 250px; overflow-y: auto;" class="bg-black p-2 rounded small"></div>
+          </div>
+        </div>
+        <div class="modal-footer border-warning">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-warning" id="btn-save-examen" disabled>Guardar y Lanzar a la Clase</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Modal Modificar Tarea Offline -->
+  <div class="modal fade" id="modalEditTareaOffline" tabindex="-1" aria-labelledby="modalEditTareaOfflineLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content bg-dark text-light border-warning">
+        <div class="modal-header border-warning bg-black">
+          <h5 class="modal-title text-warning" id="modalEditTareaOfflineLabel">
+            <i class="fas fa-edit me-2"></i>Modificar Tarea Offline
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body p-4">
+          <!-- Selector de Tarea Offline -->
+          <div class="mb-3">
+            <label for="edit-tarea-select" class="form-label fw-bold text-light small">
+              <i class="fas fa-tasks me-1 text-warning"></i>Tarea a modificar:
+            </label>
+            <select id="edit-tarea-select" class="form-select bg-black text-light border-secondary" onchange="window._onTareaSelectChanged(this.value)">
+              <!-- Options populated dynamically -->
+            </select>
+          </div>
+
+          <div id="edit-tarea-fields-container">
+            <div class="mb-3">
+              <label for="edit-tarea-nombre" class="form-label fw-bold text-light small">
+                Título de la Tarea <span class="text-danger">*</span>
+              </label>
+              <input type="text" id="edit-tarea-nombre" class="form-control bg-black text-white border-secondary" placeholder="Ej: Tema 1: Tarea - Investigación SGBD...">
+            </div>
+
+            <div class="mb-3">
+              <label for="edit-tarea-desc" class="form-label fw-bold text-light small">
+                Descripción / Enunciado de la Tarea <span class="text-danger">*</span>
+              </label>
+              <textarea id="edit-tarea-desc" class="form-control bg-black text-white border-secondary font-monospace" rows="6" placeholder="Escribe el enunciado, requisitos e instrucciones..."></textarea>
+              <div class="form-text text-muted small mt-1">
+                <i class="fas fa-info-circle me-1"></i>Puedes utilizar saltos de línea normales y etiquetas HTML básicas (como <code>&lt;b&gt;</code>, <code>&lt;code&gt;</code>, <code>&lt;ul&gt;</code>, etc.).
+              </div>
+            </div>
+
+            <!-- Sección Rúbrica de Evaluación -->
+            <div class="mb-3 border-top border-secondary pt-3">
+              <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                <label class="form-label fw-bold text-light small mb-0">
+                  <i class="fas fa-clipboard-check me-1 text-warning"></i>Rúbrica de Evaluación
+                </label>
+                <div class="d-flex align-items-center gap-2">
+                  <span id="edit-rubrica-status-badge" class="badge bg-secondary">Total: 0.00 pts</span>
+                  <div class="btn-group btn-group-sm" role="group">
+                    <button type="button" class="btn btn-outline-warning btn-sm active" id="tab-btn-rubrica-preview" onclick="window._switchRubricaTab('preview')">
+                      <i class="fas fa-eye me-1"></i>Vista Previa
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="tab-btn-rubrica-edit" onclick="window._switchRubricaTab('edit')">
+                      <i class="fas fa-code me-1"></i>Editar / Pegar (MD o CSV)
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 1: Vista Previa -->
+              <div id="rubrica-tab-preview" class="border border-secondary rounded p-3 bg-black">
+                <div id="rubrica-preview-container" style="max-height: 420px; overflow-y: auto;">
+                  <!-- Vista previa dinámica generada -->
+                </div>
+              </div>
+
+              <!-- Tab 2: Editor / Pegado -->
+              <div id="rubrica-tab-edit" class="d-none">
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                  <button type="button" class="btn btn-outline-info btn-sm py-0 px-2" style="font-size: 0.8rem;" onclick="window._loadRubricaTemplate('sgbd')">
+                    <i class="fas fa-file-import me-1"></i>Cargar Rúbrica SGBD
+                  </button>
+                  <button type="button" class="btn btn-outline-light btn-sm py-0 px-2" style="font-size: 0.8rem;" onclick="window._loadRubricaTemplate('md')">
+                    <i class="fab fa-markdown me-1"></i>Plantilla Markdown
+                  </button>
+                  <button type="button" class="btn btn-outline-light btn-sm py-0 px-2" style="font-size: 0.8rem;" onclick="window._loadRubricaTemplate('csv')">
+                    <i class="fas fa-file-csv me-1"></i>Plantilla CSV
+                  </button>
+                  <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 ms-auto" style="font-size: 0.8rem;" onclick="window._clearRubricaText()">
+                    <i class="fas fa-eraser me-1"></i>Limpiar
+                  </button>
+                </div>
+                <textarea id="edit-tarea-rubrica" class="form-control bg-black text-white border-secondary font-monospace" rows="12" placeholder="Pega aquí la rúbrica en formato Markdown (tabla o lista desglosada con niveles) o CSV (con ;)..." oninput="window._onRubricaInputChanged()"></textarea>
+                <div class="d-flex justify-content-between align-items-center mt-1">
+                  <div class="form-text text-muted small">
+                    <i class="fas fa-magic me-1"></i>Detecta automáticamente Markdown (tablas o encabezados con viñetas) y CSV (; o ,).
+                  </div>
+                  <button type="button" class="btn btn-warning btn-sm py-1" onclick="window._switchRubricaTab('preview')">
+                    <i class="fas fa-check me-1"></i>Procesar y Ver Vista Previa
+                  </button>
+                </div>
+              </div>
+              
+              <div id="edit-rubrica-feedback" class="mt-2 small"></div>
+            </div>
+
+            <div id="edit-tarea-custom-alert" class="alert alert-warning py-2 px-3 small d-none">
+              <i class="fas fa-pen me-1"></i>Esta tarea tiene modificaciones guardadas para esta clase.
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-secondary bg-black d-flex justify-content-between">
+          <button type="button" class="btn btn-outline-danger btn-sm" id="btn-reset-tarea-offline" onclick="window._resetTareaOfflineOriginal()">
+            <i class="fas fa-undo me-1"></i>Restablecer Original
+          </button>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" class="btn btn-warning btn-sm text-dark fw-bold" id="btn-save-tarea-offline" onclick="window._saveTareaOfflineChanges()">
+              <i class="fas fa-save me-1"></i>Guardar Cambios
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Rúbrica -->
+  <div class="modal fade" id="modalRubrica" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content bg-dark text-light border-primary">
+        <div class="modal-header bg-primary bg-opacity-10 border-primary py-3">
+          <div class="d-flex align-items-center flex-grow-1 justify-content-between me-3">
+            <div>
+              <h5 class="modal-title text-primary mb-0"><i class="fas fa-clipboard-check me-2"></i>Evaluar con Rúbrica</h5>
+              <div id="rubrica-alumno-name" class="text-light opacity-75 small mt-1"></div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <div id="rubrica-modal-vis-container"></div>
+              <span class="text-secondary small d-none d-sm-inline">Puntuación Total:</span>
+              <span id="rubrica-total-display-badge" class="badge fs-5 bg-primary px-3 py-2">0.00 / 10 pts</span>
+            </div>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary gap-2">
+            <div class="small text-muted">
+              Haz clic en el nivel correspondiente a cada criterio para calificar al alumno.
+            </div>
+            <div class="btn-group btn-group-sm">
+              <button type="button" class="btn btn-outline-success" onclick="window._setRubricaAllMax()">
+                <i class="fas fa-star me-1"></i>Poner todo al Máximo (10)
+              </button>
+              <button type="button" class="btn btn-outline-secondary" onclick="window._clearRubricaSelection()">
+                <i class="fas fa-undo me-1"></i>Limpiar Criterios
+              </button>
+            </div>
+          </div>
+
+          <div id="rubrica-criterios-container"></div>
+          
+          <div class="card bg-black border-secondary mt-4 p-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <label for="rubrica-nota-final" class="form-label fw-bold text-light mb-1">Nota Final Asignada</label>
+                <div class="text-muted small">Calculada a partir de los criterios seleccionados (máx. 10). Puedes ajustarla manualmente si lo deseas.</div>
+              </div>
+              <input type="number" id="rubrica-nota-final" class="form-control bg-dark text-white border-warning fw-bold fs-4 text-center" style="width: 110px;" step="0.01" min="0" max="10">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-primary bg-black d-flex justify-content-between">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary px-4 fw-bold" onclick="window._saveRubricaGrade()">
+            <i class="fas fa-save me-1"></i>Guardar Nota
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detalle Partidas ¿Quién es Quién SQL? -->
+  <div class="modal fade" id="modal-whoiswho-detalle" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content bg-dark text-light border-info">
+        <div class="modal-header border-bottom border-info">
+          <h5 class="modal-title text-info">
+            <i class="fas fa-user-secret me-2"></i>Partidas de ¿Quién es Quién SQL?: <span id="wiw-detalle-alumno-nombre"></span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="wiw-detalle-body">
+          <div class="text-center text-muted py-4">Cargando partidas...</div>
+        </div>
+        <div class="modal-footer border-top border-secondary">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detalle Progreso GTASQL: Neo-Sevilla -->
+  <div class="modal fade" id="modal-gtasql-detalle" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content bg-dark text-light border-warning">
+        <div class="modal-header border-bottom border-warning">
+          <h5 class="modal-title text-warning">
+            <i class="fas fa-map-marked-alt me-2"></i>Seguimiento GTASQL: <span id="gta-detalle-alumno-nombre"></span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="gta-detalle-body">
+          <div class="text-center text-muted py-4">Cargando progreso...</div>
+        </div>
+        <div class="modal-footer border-top border-secondary">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detalle Progreso PokéSQL: Aventura en Kanto -->
+  <div class="modal fade" id="modal-pokesql-detalle" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content bg-dark text-light border-danger">
+        <div class="modal-header border-bottom border-danger">
+          <h5 class="modal-title text-danger">
+            <i class="fas fa-dragon me-2"></i>Seguimiento PokéSQL: <span id="poke-detalle-alumno-nombre"></span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="poke-detalle-body">
+          <div class="text-center text-muted py-4">Cargando progreso...</div>
+        </div>
+        <div class="modal-footer border-top border-secondary">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detalle Progreso MineSQL: Bastión DCL -->
+  <div class="modal fade" id="modal-minesql-detalle" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content bg-dark text-light border-success">
+        <div class="modal-header border-bottom border-success">
+          <h5 class="modal-title text-success">
+            <i class="fas fa-cubes me-2"></i>Seguimiento MineSQL DCL: <span id="mine-detalle-alumno-nombre"></span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="mine-detalle-body">
+          <div class="text-center text-muted py-4">Cargando progreso...</div>
+        </div>
+        <div class="modal-footer border-top border-secondary">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detalle Progreso FIFASQL 26: Mánager RA5 -->
+  <div class="modal fade" id="modal-fifasql-detalle" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content bg-dark text-light border-warning">
+        <div class="modal-header border-bottom border-warning">
+          <h5 class="modal-title text-warning">
+            <i class="fas fa-futbol me-2"></i>Seguimiento FIFASQL 26 (RA5): <span id="fifa-detalle-alumno-nombre"></span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="fifa-detalle-body">
+          <div class="text-center text-muted py-4">Cargando progreso...</div>
+        </div>
+        <div class="modal-footer border-top border-secondary">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Retransmisión / Crónica Partido Copa FIFASQL 26 -->
+  <div class="modal fade" id="modal-fifasql-torneo-match" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content bg-dark text-light border-warning">
+        <div class="modal-header border-bottom border-warning">
+          <h5 class="modal-title text-warning">
+            <i class="fas fa-futbol me-2"></i><span id="fifa-torneo-match-title">Partido de Eliminatoria</span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="fifa-torneo-match-body"></div>
+        <div class="modal-footer border-top border-secondary">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Modo Proyector (Pantalla Completa) Copa FIFASQL 26 -->
+  <div class="modal fade" id="modal-fifasql-torneo-proyector" tabindex="-1">
+    <div class="modal-dialog modal-fullscreen">
+      <div class="modal-content text-light" style="background: radial-gradient(circle at top center, #0c1d3d 0%, #050b18 70%);">
+        <div class="modal-header border-bottom border-warning">
+          <div>
+            <h4 class="modal-title fw-bold text-warning mb-0"><i class="fas fa-trophy me-2"></i><span id="fifa-proyector-title">Copa FIFASQL 26 — Eliminatorias</span></h4>
+            <div class="small text-secondary" id="fifa-proyector-sub">Vista de pizarra digital en directo</div>
+          </div>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <div id="fifa-proyector-controls" class="d-flex flex-wrap gap-2"></div>
+            <button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal"><i class="fas fa-compress me-1"></i>Salir</button>
+          </div>
+        </div>
+        <div class="modal-body p-4" id="fifa-proyector-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/examen-generador.js?v=5"></script>
+</body>
+</html>
